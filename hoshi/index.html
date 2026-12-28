@@ -48,6 +48,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .row{display:flex;flex-wrap:wrap;gap:12px}
 dl{display:grid;grid-template-columns:auto auto;gap:4px 22px;margin:0;font-weight:500}dd{margin:0;font-weight:900}
 h3{font:400 24px/1.2 "Dela Gothic One",sans-serif;margin:0}
+.lk{display:inline-flex;align-items:center;min-height:52px;padding:0 20px;border:1px solid #fff6;border-radius:6px;background:#fff2;color:#fff7ee;font-weight:700;text-decoration:none}.lk:focus-visible{outline:3px solid #fff}
 #sel button{font-size:14px;min-height:44px;padding:0 14px}
 #brief{flex-direction:row;align-items:flex-end;justify-content:flex-start;gap:22px;background:linear-gradient(0deg,#120a14f5 0,#120a14d0 60%,#120a1499)}
 .face{flex:none;width:min(30vw,34vh,300px);position:relative;text-align:center;font-size:14px;transition:opacity .2s}.face img{display:block;width:100%;aspect-ratio:9/11;object-fit:cover;border:2px solid #fff6;filter:saturate(.8)}.face::after{content:"";position:absolute;inset:0 0 26px;pointer-events:none;background:repeating-linear-gradient(0deg,#0003 0 2px,transparent 2px 4px)}.face.off{opacity:.4}
@@ -79,17 +80,17 @@ h3{font:400 24px/1.2 "Dela Gothic One",sans-serif;margin:0}
 <section class="scr show" id="title">
   <h1>星が落ちる前に</h1>
   <p>国境の朝から始まる、4機の長い一日。</p>
-  <div class="row"><button id="go" disabled>読み込み中</button><button class="sub inv">上下：標準</button></div>
+  <div class="row"><button id="go" disabled>読み込み中</button><button class="sub inv">上下：標準</button><a class="lk" href="../">ゲーム一覧へ</a></div>
   <div class="row" id="sel"></div>
 </section>
 <section class="scr" id="brief"><div class="face"><img id="face" src="taisa.jpg" alt="鷹取大佐の顔"><b>鷹取 大佐</b></div>
-  <div class="talk"><small><span id="bh"></span></small><div id="who"></div><p id="line"></p><div class="row"><button id="bn">次へ</button><button class="sub" id="bk">とばす</button></div></div></section>
+  <div class="talk"><small><span id="bh"></span></small><div id="who"></div><p id="line"></p><div class="row"><button id="bn">次へ</button><button class="sub" id="bk">とばす</button><button class="sub tt">トップへ</button></div></div></section>
 <section class="scr" id="hangar"><div class="pan"><h3 id="hh"></h3><p id="tip"></p>
   <fieldset><legend>ミサイル</legend><div class="opts" id="oM"></div></fieldset><fieldset><legend>機銃</legend><div class="opts" id="oG"></div></fieldset>
   <fieldset><legend>調整　残り <b id="pt"></b></legend><div id="oT"></div></fieldset><div id="spec"></div>
-  <div class="row"><button id="sortie">出撃する</button><button class="sub" id="reset">標準に戻す</button></div></div></section>
-<section class="scr" id="pause"><h2>一時停止</h2><p class="t">左側をなぞると機首が向く。印が赤くなったらミサイル。減速しながら曲がると小さく回れる。</p><p class="k">マウスか矢印キーで機首、W 加速、S 減速。左クリックかスペースで機銃、右クリックか X でミサイル。C を押す間は敵を見る。F で敵を切替、R で僚機に指示。</p><div class="row"><button id="resume">続ける</button><button class="sub" id="quit">整備に戻る</button></div></section>
-<section class="scr" id="end"><h2 id="et"></h2><p id="ep"></p><dl id="ed"></dl><div class="row"><button id="again"></button><button class="sub" id="end2">整備に戻る</button></div></section>
+  <div class="row"><button id="sortie">出撃する</button><button class="sub" id="reset">標準に戻す</button><button class="sub tt">トップへ</button></div></div></section>
+<section class="scr" id="pause"><h2>一時停止</h2><p class="t">左側をなぞると機首が向く。印が赤くなったらミサイル。減速しながら曲がると小さく回れる。</p><p class="k">マウスか矢印キーで機首、W 加速、S 減速。左クリックかスペースで機銃、右クリックか X でミサイル。C を押す間は敵を見る。F で敵を切替、R で僚機に指示。</p><div class="row"><button id="resume">続ける</button><button class="sub" id="quit">整備に戻る</button><button class="sub tt">トップへ</button></div></section>
+<section class="scr" id="end"><h2 id="et"></h2><p id="ep"></p><dl id="ed"></dl><div class="row"><button id="again"></button><button class="sub" id="end2">整備に戻る</button><button class="sub tt">トップへ</button></div></section>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 {
@@ -577,6 +578,7 @@ function drawH(){P=calc(load);mis=P.mis;for(const[id,L,k]of[['oM',MISL,'m'],['oG
  $('spec').innerHTML=[['最高速度',Math.round(P.top*10.8)],['曲がりやすさ',Math.round(P.turn/1.12*100)],['受ける傷',Math.round(P.arm*100)+'%'],['ミサイル',P.mis+'発'],['1発の威力',P.m.dmg],['届く距離',P.m.range*3+'m'],['機銃',P.gun+'発'],['重さ',['軽い','ふつう','重い','とても重い'][P.w]]].map(a=>`<div>${a[0]}<br><b>${a[1]}</b></div>`).join('')}
 function sel(){$('sel').innerHTML=open>1?STAGES.slice(0,open).map((s,i)=>`<button class="sub" data-i="${i}">第${i+1}話　${s.name}</button>`).join(''):'';$('sel').querySelectorAll('button').forEach(b=>b.onclick=()=>brief(+b.dataset.i));$('go').textContent=open>1?'続きから':'はじめる'}
 $('go').onclick=()=>brief(open-1);$('bn').onclick=bnext;$('bk').onclick=hangar;$('sortie').onclick=fly;$('reset').onclick=()=>{load={...DEF};save();drawH()};$('end2').onclick=()=>{hangar()};$('quit').onclick=()=>{paused=false;hangar()};
+document.querySelectorAll('.tt').forEach(b=>b.onclick=()=>{paused=false;st='title';stand();show('title');sel()});
 /* ---------- 毎コマ ---------- */
 const cq=new T.Quaternion(),cq2=new T.Quaternion(),ce=new T.Euler(0,0,0,'YXZ');let camInit=true,lookK=0,beepT=0;
 function update(dt){time+=dt;U.t.value+=dt;if(msgT>0&&(msgT-=dt)<=0)$('msg').style.opacity=0;const hu=+$('hurt').style.opacity;if(hu>0)$('hurt').style.opacity=Math.max(0,hu-dt*2);hitT-=dt;

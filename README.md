@@ -1,18 +1,20 @@
 # games
 
-ブラウザで遊べる3Dゲームの置き場。スマホでもパソコンでも動く。
+ブラウザで遊べるゲームの置き場。スマホでもパソコンでも動く。
 
 遊ぶ場所：https://kotaroyatabe0235.github.io/games/
 
 | ゲーム | 中身 |
 | --- | --- |
 | [星が落ちる前に](https://kotaroyatabe0235.github.io/games/hoshi/) | 全4話の空戦。国境のスクランブルから、落ちてくる宇宙ステーションまで。出撃前に武装と機体の調整を選ぶ |
+| [脳トレ](https://kotaroyatabe0235.github.io/games/noutore/) | 霧の村の見張り番になる、1日11分の練習。一瞬の影と灯の見分け、村人の顔と名前、短い話の読み取り |
 
 ## 作り
 
 - ディレクトリ1つが1本。`index.html` を直接直せる（ビルドは要らない）
-- 描画は [three.js](https://threejs.org/) r128（MIT License、CDN から読み込む）
-- 機体・街・海・音はすべてコードで作っている
-- 空の絵、大佐の絵、トップページの絵とアイコンは、画像生成モデル [Z-Image-Turbo](https://huggingface.co/Tongyi-MAI/Z-Image-Turbo)（Apache License 2.0）で描いた。登場人物と出来事は架空のもの
+- 「星が落ちる前に」の描画は [three.js](https://threejs.org/) r128（MIT License、CDN から読み込む）
+- 「星が落ちる前に」の機体・街・海・音はすべてコードで作っている
+- 空の絵、大佐の絵、見張り台と村人の絵、トップページの絵とアイコンは、画像生成モデル [Z-Image-Turbo](https://huggingface.co/Tongyi-MAI/Z-Image-Turbo)（Apache License 2.0）で描いた。登場人物と出来事は架空のもの
 - 「星が落ちる前に」は、以前「四機編隊」という題名だった。`yonki/` は新しい場所へ送るだけのページ
-- 記録と設定はブラウザの中だけに残り、どこにも送らない
+- 記録と設定はブラウザの中だけに残り、どこにも送らない。例外は「脳トレ」の通知で、自分で用意した送り元のリンクを貼ったときだけ、記録と通知の宛先をそこへ送る（送り元のプログラムは、ここには含まない）
+- 「脳トレ」の見張りは、処理速度の練習の研究（[Wolinsky ほか 2013](https://pmc.ncbi.nlm.nih.gov/articles/PMC3641082/)）の課題をもとに作り直したもの。効き目を保証するものではない

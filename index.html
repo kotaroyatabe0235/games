@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja"><head><meta charset="utf-8"><title>games</title><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="description" content="ブラウザですぐ遊べる3Dゲームの置き場。スマホでもパソコンでも動く"><meta name="theme-color" content="#14122b">
+<html lang="ja"><head><meta charset="utf-8"><title>games</title><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="description" content="ブラウザですぐ遊べるゲームの置き場。スマホでもパソコンでも動く"><meta name="theme-color" content="#14122b">
 <link rel="icon" href="icon-32.png" sizes="32x32" type="image/png"><link rel="icon" href="icon-192.png" sizes="192x192" type="image/png"><link rel="apple-touch-icon" href="icon-180.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap">
 <style>
@@ -9,7 +9,7 @@ header{display:flex;align-items:center;gap:16px;max-width:1500px;margin:0 auto 2
 header img{width:64px;height:64px;border-radius:15px}
 h1{font:400 34px/1 "Dela Gothic One",sans-serif;margin:0 0 4px}header p{margin:0;color:#c9c4e4}
 main{display:grid;gap:26px;max-width:1500px;margin:auto}
-@media(min-width:860px){body{display:grid;align-content:center}header,main{width:100%}main{grid-template-columns:repeat(auto-fit,minmax(420px,760px));justify-content:center}header{max-width:760px}}
+@media(min-width:860px){body{display:grid;align-content:center}header,main{width:100%}main{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* 絵を張った大きな押しボタン。押すと下の厚みの分だけ沈む */
 .g{--e:#ff9a3d;display:block;position:relative;color:inherit;text-decoration:none;border-radius:20px;background:var(--e);padding:3px;box-shadow:0 9px 0 var(--d,#8f3a16),0 20px 34px #0009;transition:transform .14s,box-shadow .14s;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .f{display:block;position:relative;border-radius:17px;overflow:hidden;aspect-ratio:16/9;background:#241f4a}
@@ -21,11 +21,12 @@ main{display:grid;gap:26px;max-width:1500px;margin:auto}
 .go{flex:none;font:400 18px/1 "Dela Gothic One",sans-serif;background:var(--e);color:#1c0f16;padding:14px 18px;border-radius:12px}
 .g:hover,.g:focus-visible{transform:translateY(-3px);box-shadow:0 12px 0 var(--d,#8f3a16),0 26px 40px #000a}.g:hover img,.g:focus-visible img{transform:scale(1.05)}
 .g:focus-visible{outline:4px solid #fff;outline-offset:4px}.g:active{transform:translateY(7px);box-shadow:0 2px 0 var(--d,#8f3a16),0 8px 14px #0009}
-.b{--e:#59dff0;--d:#17687e}
+.b{--e:#59dff0;--d:#17687e}.y{--e:#f2c14e;--d:#7a5514}
 @media(max-width:520px){.f{aspect-ratio:4/3.4}.c{padding:14px}}
 @media(prefers-reduced-motion:reduce){.g,.f img{transition:none}}
 </style></head><body>
-<header><img src="icon-192.png" alt=""><div><h1>games</h1><p>開いたらすぐ飛べる、3Dゲームの置き場。</p></div></header>
+<header><img src="icon-192.png" alt=""><div><h1>games</h1><p>開いたらすぐ遊べる、ゲームの置き場。</p></div></header>
 <main>
 <a class="g" href="hoshi/"><span class="f"><img src="btn-hoshi.jpg" alt=""><span class="c"><span><b>星が落ちる前に</b><small>全4話の空戦。武装を選んで、僚機と出撃する。</small></span><span class="go">出撃</span></span></span></a>
+<a class="g y" href="noutore/"><span class="f"><img src="btn-noutore.jpg" alt=""><span class="c"><span><b>脳トレ</b><small>霧の村の見張り番。見る速さと記憶と読解を、1日11分。</small></span><span class="go">見張る</span></span></span></a>
 </main></body></html>
