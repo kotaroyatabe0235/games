@@ -253,12 +253,21 @@ function body(g,S,col,o={}){const n=o.n||28,sub=o.sub||4,D=[2,.0],full=S.map(s=>
 /* 翼：前縁の点・後縁の点・厚み */
 const UU=[0,.015,.06,.15,.32,.55,.8,1],TT=[0,.3,.58,.85,1,.86,.45,.04];
 function foil(g,St,N,col){const nn=V(...N).normalize();for(const s of[1,-1])sheet(g,St.map(([a,b,t])=>UU.map((u,i)=>V(...a).lerp(V(...b),u).addScaledVector(nn,s*TT[i]*t/2))),col);return g}
+/* 傷：機体の上の場所（x,y,z）と大きさ。体力が減るほど、上から順に開いて広がる */
+const DS=[[1.95,.02,1.0,.46],[-.42,.42,1.55,.42],[-1.5,.02,.8,.50],[.95,1.05,1.75,.36],[.12,.50,-.5,.34]];
 function skin(no){const c=document.createElement('canvas');c.width=128;c.height=64;const x=c.getContext('2d');x.fillStyle='#fff';x.font='700 58px "Zen Kaku Gothic New","Hiragino Sans",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('0'+(no+1),64,35);
- return new T.ShaderMaterial({vertexColors:true,side:T.DoubleSide,extensions:{derivatives:true},uniforms:{fogC:U.fog,haze:U.haze,flash:{value:0},panel:{value:0},num:{value:new T.CanvasTexture(c)},hzC:U.hz,mdC:U.md,tpC:U.tp,snC:U.sn},
-vertexShader:`varying vec3 vC,vN,vW,vL,vM;void main(){vC=color;vL=position;vM=normal;vN=mat3(modelMatrix)*normal;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
-fragmentShader:`varying vec3 vC,vN,vW,vL,vM;uniform float flash;uniform vec3 hzC,mdC,tpC,snC;uniform sampler2D num;${FOGF}${HASH}
+ return new T.ShaderMaterial({vertexColors:true,side:T.DoubleSide,extensions:{derivatives:true},uniforms:{fogC:U.fog,haze:U.haze,flash:{value:0},panel:{value:0},num:{value:new T.CanvasTexture(c)},hzC:U.hz,mdC:U.md,tpC:U.tp,snC:U.sn,uT:U.t,dm:{value:0},sg:{value:1},shp:{value:new T.Matrix4()}},
+vertexShader:`varying vec3 vC,vN,vW,vL,vM,vS;uniform mat4 shp;void main(){vC=color;vL=position;vM=normal;vN=mat3(modelMatrix)*normal;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vS=(shp*w).xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
+fragmentShader:`varying vec3 vC,vN,vW,vL,vM,vS;uniform float flash,uT,dm,sg;uniform vec3 hzC,mdC,tpC,snC;uniform sampler2D num;${FOGF}${HASH}
 float vv(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+1.),f.x),f.y);}
 float ln(float v,float w){float f=fwidth(v);return (1.-smoothstep(w,w+f*1.3,abs(v)))*min(1.,w*2./max(f,1e-5)+.25);}
+float emb=0.,raw=0.;
+void wound(vec3 s,float r,float i,inout vec3 c){float t=dm*6.-i;if(t<=0.)return;t=mix(.42,1.,clamp(t/3.,0.,1.));vec3 g=vS*vec3(sg,1.,1.)-s;float R=r*t,l=length(g*vec3(1.,.6,1.)),nz=vv(vS.xz*4.6+vS.y*3.+i*3.)*.72+vv(vS.xz*15.+vS.y*9.)*.28,k=l/R+(nz-.5)*.95;
+ float soot=exp(-l*l/(R*R)*.62),dz=max(g.z,0.),w=length(g.xy*vec3(1.,.7,1.).xy)/(R*(.75+.35*dz));soot=max(soot,smoothstep(0.,.25,g.z)*exp(-w*w*1.6)*exp(-dz*.3)*(.55+.6*vv(vec2(vS.x*16.,vS.z*2.))));
+ c=mix(c,vec3(.045,.04,.04),clamp(soot*1.25,0.,1.)*.93);
+ float bare=smoothstep(.40,.45,k)*(1.-smoothstep(.48,.60,k));c=mix(c,vec3(.40,.39,.37)*(.5+.8*vv(vS.xz*30.)),bare*.8);raw=max(raw,bare);
+ if(k<.44){float rib=max(step(.72,fract(g.z*6.5)),step(.78,fract(g.x*5.)));if((i<.5||i>1.5&&i<2.5||i>2.5&&i<3.5)&&k<.34&&rib<.5)discard;c=mix(vec3(.018,.016,.018),vec3(.20,.18,.16),rib);}
+ emb=max(emb,smoothstep(.34,.42,k)*(1.-smoothstep(.43,.50,k))*smoothstep(.35,.7,dm)*(.35+.65*vv(vS.xz*14.+vec2(uT*1.7,-uT))));}
 void main(){vec3 e=cameraPosition-vW;float d=length(e);e/=d;vec3 n=normalize(vN);float sd=1.;if(dot(n,e)<0.){n=-n;sd=-1.;}
 vec3 c=vC,m=vM*sd,a=abs(normalize(vM));bool paint=vC.r>.3&&vC.b>.3;float gl=1.;
 vec2 q=a.y>max(a.x,.45)?vL.xz:vL.yz;
@@ -277,12 +286,16 @@ if(paint){
   vec2 u=vec2((m.x>0.?1.86-vL.z:vL.z-1.22)/.64,(y-.74)/.34);if(u.x>0.&&u.x<1.&&u.y>0.&&u.y<1.)c=mix(c,vec3(.10,.11,.14),texture2D(num,u).a);}
 }else gl=vC.r>.4?.7:.45;
 if(vL.z>1.95&&a.y+a.x>.5&&vL.y<.34&&vL.y>-.4&&abs(vL.x)<.85&&paint)c=mix(c,vec3(.36,.30,.27),smoothstep(1.95,2.45,vL.z)*.75);
+if(dm>.5&&vS.x*sg>.45&&vS.z>.6&&vS.y>.7){float cut=mix(1.75,1.02,clamp((dm-.5)*2.6,0.,1.))+(vv(vS.xz*5.)-.5)*.42+(vS.z-1.6)*.25-vS.y;if(cut<0.)discard;float ed=smoothstep(.34,.0,cut);c=mix(c,vec3(.05,.045,.045),ed*.9);c=mix(c,vec3(.6,.58,.55),(1.-smoothstep(.02,.05,cut))*.9);}
+if(dm>.02){c*=1.-.62*dm*smoothstep(.25,.7,vv(vec2(vS.x*7.,vS.z*.9))*.7+vv(vS.xz*3.)*.3);
+ vec2 cl=floor(vS.xz/.27),u2=fract(vS.xz/.27)-.5-(vec2(h1(cl+3.),h1(cl+9.))-.5)*.6;float hd=length(u2)*.27,on=step(h1(cl+.5),dm*.20)*step(.35,a.y);c=mix(c,vec3(.55,.54,.5),on*(1.-smoothstep(.045,.06,hd))*.8);c=mix(c,vec3(.02),on*(1.-smoothstep(.024,.034,hd)));
+ wound(vec3(1.95,.02,1.),.78,0.,c);wound(vec3(-.42,.42,1.55),.66,1.,c);wound(vec3(-1.5,.02,.8),.82,2.,c);wound(vec3(.95,1.05,1.75),.42,3.,c);wound(vec3(.12,.50,-.5),.50,4.,c);gl*=1.-.7*dm*(1.-raw);}
 float k=max(dot(n,normalize(vec3(-.45,.75,.55))),0.),b=max(dot(n,normalize(vec3(.6,.25,-.75))),0.),up=n.y*.5+.5;
 vec3 sun=mix(vec3(1.),snC,.3),sky=mix(vec3(.55),mix(hzC,tpC,.45),.55);
 c*=mix(mdC*.32+.08,sky*.75+.12,up)+sun*k*.85+snC*b*.35;
 vec3 r=reflect(-e,n),rf=mix(mdC*.4,mix(hzC,tpC,smoothstep(.05,.7,r.y)),smoothstep(-.12,.08,r.y));float f=pow(1.-max(dot(n,e),0.),4.);
 c+=rf*(.05+.42*f)*gl+sun*pow(max(dot(r,normalize(vec3(-.3,.8,-.4))),0.),38.)*.55*gl+snC*pow(max(dot(r,normalize(vec3(.16,.14,-1.))),0.),14.)*.3*gl;
-c=mix(c,vec3(1.),flash);gl_FragColor=vec4(fogit(c,d),1.);}`})}
+c+=vec3(1.,.30,.05)*emb*1.5;c=mix(c,vec3(1.),flash);gl_FragColor=vec4(fogit(c,d),1.);}`})}
 const glassM=new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,uniforms:{hzC:U.hz,tpC:U.tp,snC:U.sn},vertexShader:`varying vec3 n,w;void main(){n=mat3(modelMatrix)*normal;vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}`,
 fragmentShader:`varying vec3 n,w;uniform vec3 hzC,tpC,snC;void main(){vec3 e=normalize(cameraPosition-w),m=normalize(n);if(dot(m,e)<0.)m=-m;vec3 r=reflect(-e,m);float f=pow(1.-max(dot(m,e),0.),3.),s=pow(max(dot(r,normalize(vec3(-.3,.8,-.4))),0.),60.)+pow(max(dot(r,normalize(vec3(.16,.2,-1.))),0.),30.)*.6;gl_FragColor=vec4(mix(hzC,tpC,smoothstep(0.,.8,r.y))*vec3(1.,.9,.72)+snC*s,clamp(.30+.6*f+s,0.,.95));}`});
 const flameM=new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending,uniforms:{uT:U.t},vertexShader:`varying vec3 p,n,w;void main(){p=position;n=mat3(modelMatrix)*normal;vec4 q=modelMatrix*vec4(position,1.);w=q.xyz;gl_Position=projectionMatrix*viewMatrix*q;}`,
@@ -335,7 +348,20 @@ function makeJet(no){const o=new T.Group(),mat=skin(no),add=(g,p=o,m=mat)=>{cons
  const gl=add(jetG.glass,o,glassM);gl.renderOrder=2;for(const x of RX){const m=new T.Mesh(mGeo,mMat);m.position.set(x,-.24,1.02);o.add(m);J.ra.push(m)}
  for(const s of[-1,1]){const m=new T.Mesh(mGeo,mMat);m.position.set(3.08*s,-.04,1.15);o.add(m)}return{o,mat,J}}
 /* 舵と炎を、操縦と速さに合わせて動かす */
-function moveJet(p,J){const x=p.ix,y=p.iy,th=clamp((p.sp-60)/140,0,1.15);J.fl.forEach((f,i)=>{const s=i?1:-1;f.rotation.x=clamp(-x*s*.42-y*.16+(p.sp<88?.3:0),-.55,.55)});J.st.forEach((f,i)=>{const s=i?1:-1;f.rotation.x=clamp(y*-.36-x*s*.16,-.5,.5)*-1});J.ru.forEach((f,i)=>f.rotation.y=x*.34+(p.sp<82?(i?.35:-.35):0));for(const[b,w]of J.fi){b.scale.set(.9+.2*th,.9+.2*th,(.5+3.1*th*th)*R(.9,1.1));w.scale.setScalar(.8+1.2*th)}const k=time%1.3<.09;J.lt[2].visible=k}
+function moveJet(p,J){const x=p.ix,y=p.iy,th=clamp((p.sp-60)/140,0,1.15);J.fl.forEach((f,i)=>{const s=i?1:-1;f.rotation.x=clamp(-x*s*.42-y*.16+(p.sp<88?.3:0),-.55,.55)});J.st.forEach((f,i)=>{const s=i?1:-1;f.rotation.x=clamp(y*-.36-x*s*.16,-.5,.5)*-1});J.ru.forEach((f,i)=>f.rotation.y=x*.34+(p.sp<82?(i?.35:-.35):0));for(const[b,w]of J.fi){b.scale.set(.9+.2*th,.9+.2*th,(.5+3.1*th*th)*R(.9,1.1)*(p.dm>.6&&b.position.x*p.sg<0&&time*7%1<.4?.2:1));w.scale.setScalar(.8+1.2*th)}const k=time%1.3<.09;J.lt[2].visible=k;const u=p.mat.uniforms;u.dm.value=p.dm||0;u.sg.value=p.sg||1;if(p.dm){p.o.updateMatrixWorld();u.shp.value.copy(p.o.matrixWorld).invert()}}
+/* 傷からの煙と火。体力の割合で、白い漏れ、黒い煙、炎と変わる */
+const dV=V(),dP=V(),dQ=V();
+const site=(p,i)=>dP.set(DS[i][0]*p.sg,DS[i][1]+.12,DS[i][2]+.1).multiplyScalar(p.o.scale.x).applyEuler(p.o.rotation).add(p.pos);
+function hurtFx(p,dt){if(!p.on)return;const f=1-p.hp/(p.side==='e'?p.max:p===me?100:70);p.dm=Math.max(p.dm||0,clamp(f,0,.95));if(p.dm<.22)return;
+ dV.set(0,0,-1).applyEuler(p.o.rotation).multiplyScalar(p.sp);const D=p.dm,at=(i,b)=>dQ.copy(p.J?site(p,i):p.pos).addScaledVector(dV,-R(0,dt)-b),n=k=>{const x=k*dt;return Math.floor(x)+(R()<x%1?1:0)};
+ const pf=(a,b,k,l,s0,s1,c,al,sy=smoke,sp=1)=>puff(sy,at(a,b),dV.clone().multiplyScalar(k).add(rv(sp)),l,s0,s1,c,al);
+ for(let i=n(D>.45?26:46);i--;)pf(0,.002,R(.66,.8),R(.45,.8),.55,R(1.7,2.6),'g',.22+.2*D);
+ if(D>.45)for(let i=n(40+45*D);i--;)pf(1,.002,R(.68,.84),R(.55,1),R(.8,1.2),R(2.6,4.2),R()<.65?'k':'s',.34+.26*D,smoke,1.5);
+ if(D>.45)for(let i=n(26);i--;)pf(1,.02,.2,R(1.2,2.2),1.4,R(5,8),'k',.34);
+ if(D>.68){for(let i=n(95);i--;)pf(1,0,R(.80,.93),R(.14,.38),R(1.3,2.2),.4,R()<.6?'f':'y',.7,fire,1.8);for(let i=n(40);i--;)pf(2,.002,R(.7,.82),R(.45,.85),.7,R(2.2,3.4),'k',.42)}
+ if(R()<dt*(1+5*D))for(let i=0;i<5;i++)puff(fire,at(D>.45?1:0,0),dV.clone().multiplyScalar(.6).add(rv(12)),R(.12,.35),.32,.08,'y')}
+/* 当たった瞬間：火花、外板のかけら、短い煙 */
+function hurtHit(p,d){const i=Math.min(4,Math.floor(clamp(1-p.hp/100,0,.95)*6)),q=site(p,i).clone(),v=V(0,0,-1).applyEuler(p.o.rotation).multiplyScalar(p.sp),m=d>10?1:.35;for(let j=0;j<22*m;j++)puff(fire,q,v.clone().multiplyScalar(.75).add(rv(20)),R(.15,.5),.5,.08,'y');for(let j=0;j<8*m;j++)puff(fire,q,v.clone().multiplyScalar(.9).add(rv(4)),R(.1,.25),1.6,.5,'f',.8);for(let j=0;j<9*m;j++)puff(smoke,q,v.clone().multiplyScalar(.5).add(rv(4)),R(.6,1.2),1,3.6,'k',.5);for(let j=0;j<7*m&&deb.length<60;j++)deb.push({p:q.clone(),v:v.clone().multiplyScalar(.45).add(rv(12)),r:R(6),w:R(4,12),l:1.5,s:R(.25,.7)})}
 const J0=makeJet(0),ship=J0.o,shipMat=J0.mat,racks=J0.J.ra;scene.add(ship);
 const muzzle=glow('#ffd070',2.2,0);muzzle.position.set(0,.16,-3.6);ship.add(muzzle);
 
@@ -356,7 +382,7 @@ function drawShots(s,arr,k){let i=0;for(const b of arr){if(i>=s.n)break;dum.posi
 const NP=1100;function points(add){const g=new T.BufferGeometry(),a={p:new Float32Array(NP*3),c:new Float32Array(NP*4),s:new Float32Array(NP)};g.setAttribute('position',new T.BufferAttribute(a.p,3));g.setAttribute('col',new T.BufferAttribute(a.c,4));g.setAttribute('sz',new T.BufferAttribute(a.s,1));
  const m=new T.Points(g,new T.ShaderMaterial({transparent:true,depthWrite:false,blending:add?T.AdditiveBlending:T.NormalBlending,uniforms:{h:{value:1}},vertexShader:`attribute vec4 col;attribute float sz;varying vec4 c;uniform float h;void main(){c=col;vec4 m=modelViewMatrix*vec4(position,1.);gl_PointSize=min(sz*h/max(-m.z,.5),420.);gl_Position=projectionMatrix*m;}`,fragmentShader:`varying vec4 c;void main(){float r=length(gl_PointCoord-.5)*2.;if(r>1.||c.a<=.003)discard;gl_FragColor=vec4(c.rgb,c.a*pow(1.-r,1.3));}`}));m.frustumCulled=false;m.renderOrder=add?7:6;scene.add(m);return{m,a,L:Array.from({length:NP},()=>null),i:0}}
 const fire=points(1),smoke=points(0);
-const FC={f:[1,.62,.22],y:[1,.9,.55],c:[.25,.95,1],w:[1,1,1],s:[.22,.17,.23],g:[.6,.52,.54]};
+const FC={f:[1,.62,.22],y:[1,.9,.55],c:[.25,.95,1],w:[1,1,1],s:[.22,.17,.23],g:[.72,.70,.72],k:[.075,.068,.07]};
 function puff(sys,p,v,life,s0,s1,c,al=1){sys.L[sys.i]={x:p.x,y:p.y,z:p.z,vx:v.x,vy:v.y,vz:v.z,l:life,m:life,s0,s1,c:FC[c],al};sys.i=(sys.i+1)%NP}
 function stepPts(sys,dt){const{p,c,s}=sys.a;for(let i=0;i<NP;i++){const q=sys.L[i];if(!q){s[i]=0;c[i*4+3]=0;continue}q.l-=dt;if(q.l<=0){sys.L[i]=null;s[i]=0;c[i*4+3]=0;continue}const d=1-1.6*dt;q.vx*=d;q.vy*=d;q.x+=q.vx*dt;q.y+=q.vy*dt;q.z+=q.vz*dt;const k=1-q.l/q.m;p[i*3]=q.x;p[i*3+1]=q.y;p[i*3+2]=q.z;s[i]=lerp(q.s0,q.s1,Math.sqrt(k));c[i*4]=q.c[0];c[i*4+1]=q.c[1];c[i*4+2]=q.c[2];c[i*4+3]=q.al*(1-k)}
  for(const k of['position','col','sz'])sys.m.geometry.attributes[k].needsUpdate=true;sys.m.material.uniforms.h.value=innerHeight*pr/(2*Math.tan(cam.fov*Math.PI/360))}
@@ -419,7 +445,7 @@ let st='title',paused=false,time=0,played=0,shake=0,msgT=0,msgP=0,tgtE=null,lock
 const NAMES=['','ツバメ','クマ','ヒナ'];
 const SLOT=[null,V(-17,-1.5,15),V(17,1,15),V(33,0,30)];/* 指を4本ならべた形 */
 class Plane{constructor(o,mat,side,no){Object.assign(this,{o,mat,side,no,pos:o.position,h:0,p:0,b:0,ix:0,iy:0,sp:110,hp:100,on:false,vel:V(),f:V(),tr:new Trail(side==='e'?22:26,.5,.5),cd:R(3),mode:'',mt:0,tg:null,gt:0});o.rotation.order='YXZ'}
- put(x,y,z,h,sp=110){this.pos.set(x,y,z);this.h=h;this.p=this.b=this.ix=this.iy=0;this.sp=sp;this.on=true;this.o.visible=true;this.mode='';this.mt=0;this.tg=null;this.tr.clear();this.away=false;this.mat.uniforms.flash.value=0;this.fly(0,0,sp,.001)}
+ put(x,y,z,h,sp=110){this.pos.set(x,y,z);this.h=h;this.p=this.b=this.ix=this.iy=0;this.sp=sp;this.on=true;this.o.visible=true;this.mode='';this.mt=0;this.tg=null;this.tr.clear();this.away=false;this.dm=0;this.hp=this.max||(this.side==='e'?22:100);this.sg=R()<.5?-1:1;this.mat.uniforms.flash.value=0;this.fly(0,0,sp,.001)}
  fly(sx,sy,ts,dt,k=1,ac=.9){this.ix=lerp(this.ix,clamp(sx,-1,1),ease(6,dt));this.iy=lerp(this.iy,clamp(sy,-1,1),ease(6,dt));this.sp=lerp(this.sp,ts,ease(ac,dt));const t=k*clamp(1.5-this.sp/215,.55,1.2);
   this.h=wrapA(this.h-this.ix*t*dt/Math.max(.45,Math.cos(this.p)));this.p=clamp(this.p+this.iy*t*.92*dt,-1.2,1.2);this.b=lerp(this.b,-this.ix*1.32,ease(5.5,dt));
   this.f.set(-Math.sin(this.h)*Math.cos(this.p),Math.sin(this.p),-Math.cos(this.h)*Math.cos(this.p));this.vel.copy(this.f).multiplyScalar(this.sp);this.pos.addScaledVector(this.vel,dt);this.o.rotation.set(this.p+this.iy*.10,this.h-this.ix*.06,this.b);const u=this.mat.uniforms.flash;u.value=Math.max(0,u.value-dt*7)}
@@ -491,7 +517,7 @@ function finish(ok){st='done';look=false;show('end');$('et').textContent=ok?(si=
 
 /* 味方の輸送機からの補給：弾と体力が少し戻る */
 function supply(h){me.hp=Math.min(100,me.hp+h);mis=Math.min(P.mis,mis+Math.ceil(P.mis*.35));gun=Math.min(P.gun,gun+Math.round(P.gun*.25));sfx.o(520,1040,.25,.1,'triangle');ring(me.pos,12,'#7ff6ff',.5)}
-function hurtMe(d){if(st!=='play'||G.god)return;d*=P.arm*(si===1?.5:1);me.hp-=d;shake=Math.max(shake,d>10?1:.3);$('hurt').style.opacity=d>10?.95:Math.max(.4,+$('hurt').style.opacity);sfx.hurt();if(me.hp<=0){me.hp=0;boom(me.pos,2.4,0);me.o.visible=false;me.on=false;lose('カササギ、応答しろ。……カササギ！')}}
+function hurtMe(d){if(st!=='play'||G.god)return;d*=P.arm*(si===1?.5:1);me.hp-=d;shake=Math.max(shake,d>10?1:.3);$('hurt').style.opacity=d>10?.95:Math.max(.4,+$('hurt').style.opacity);sfx.hurt();if(me.hp>0)hurtHit(me,d);if(me.hp<=0){me.hp=0;boom(me.pos,2.4,0);me.o.visible=false;me.on=false;lose('カササギ、応答しろ。……カササギ！')}}
 function hit(e,d,by){if(!e.on)return;if(e===me)return hurtMe(d);if(e.k==='B'&&by!==me)d*=.12;e.hp-=d;const mt=e.mat||(e.part&&flagMat);if(mt)mt.uniforms.flash.value=e.mat?.8:.25;
  if(e.side==='f'){if(e.hp<=0&&!e.away){e.away=true;say(NAMES[e.no]+'：被弾した。すまない、先に戻る',3,2)}return}
  if(by===me){sfx.hit();if(hitT<.2||d>5){hitS='命中';hitT=.7}}
@@ -593,7 +619,7 @@ function update(dt){time+=dt;U.t.value+=dt;if(msgT>0&&(msgT-=dt)<=0)$('msg').sty
   me.fly(sx,sy,ts,dt,P.turn,P.acc);const hh=heightAt(me.pos.x,me.pos.z);if(me.pos.y<hh+1||me.pos.y<4){const wall=hh-me.pos.y>10;me.pos.y=Math.max(me.pos.y+(wall?0:2),4);me.p=Math.max(me.p,.75);if(!(me.cr>0)){me.cr=1.2;if(play){hurtMe(22);say('機体が接触した。上げろ',1.6,3)}for(let i=0;i<16;i++)puff(fire,me.pos,rv(24),.5,1,.2,'y')}}me.cr=(me.cr||0)-dt}
  for(const p of[me,...wing])if(p.o.visible)moveJet(p,p.J);racks.forEach((m,i)=>{m.visible=i<mis||st==='title';m.scale.setScalar(P.m.sz*1.15)});
  for(const w of wing)if(w.on)wingAI(w,dt);for(const e of foes)if(e.on)foeAI(e,dt);emT-=dt;if(play||st==='win'||st==='over')stageStep(dt);
- for(const p of[me,...wing,...foes]){const k=clamp((Math.abs(p.ix)+Math.abs(p.iy)-.35)*1.3,.12,1);p.tr.step(p.on?tA.set(0,.2,2.6).applyEuler(p.o.rotation).multiplyScalar(1.5).add(p.pos):null,dt,p.side==='e'?Math.max(.4,k):k);if(p.on&&p!==me&&p.hp<12&&R()<dt*12)puff(smoke,p.pos,rv(2),1,1.4,5,'s',.6)}if(me.on&&me.hp<35&&R()<dt*12)puff(smoke,me.pos,rv(2),1,1,4,'s',.5);
+ for(const p of[me,...wing,...foes]){const k=clamp((Math.abs(p.ix)+Math.abs(p.iy)-.35)*1.3,.12,1);p.tr.step(p.on?tA.set(0,.2,2.6).applyEuler(p.o.rotation).multiplyScalar(1.5).add(p.pos):null,dt,p.side==='e'?Math.max(.4,k):k);if(st!=='brief'&&st!=='hangar')hurtFx(p,dt)}
  /* ロックオン */
  if(tgtE&&!tgtE.on)tgtE=null;if(play&&!tgtE&&targets().length){nextT()}
  let can=false,td=0;if(tgtE){td=tgtE.pos.distanceTo(me.pos);can=td<P.m.range+(tgtE.part?tgtE.r:0)&&ang(me.pos,tgtE.pos,me.f)<.42}lockK=clamp(lockK+(can?dt/.85:-dt*3),0,1);const wl=locked;locked=lockK>=1&&can;if(play&&can&&(beepT-=dt)<0){beepT=locked?.32:.2;sfx.o(locked?1500:900,locked?1500:900,locked?.14:.05,.045,'square')}
