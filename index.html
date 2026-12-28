@@ -1,9 +1,32 @@
 <!DOCTYPE html>
-<html lang="ja"><head><meta charset="utf-8"><title>games</title><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="ブラウザで遊べる3Dゲームの試作置き場">
-<link rel="icon" href="yonki/icon-32.png" sizes="32x32" type="image/png"><link rel="icon" href="yonki/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="yonki/icon-180.png">
+<html lang="ja"><head><meta charset="utf-8"><title>games</title><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="description" content="ブラウザですぐ遊べる3Dゲームの置き場。スマホでもパソコンでも動く"><meta name="theme-color" content="#14122b">
+<link rel="icon" href="icon-32.png" sizes="32x32" type="image/png"><link rel="icon" href="icon-192.png" sizes="192x192" type="image/png"><link rel="apple-touch-icon" href="icon-180.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap">
-<style>*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#2b1729;color:#fff7ee;font:500 16px/1.6 "Zen Kaku Gothic New","Hiragino Sans",sans-serif;display:grid}
-a{position:relative;display:flex;flex-direction:column;justify-content:flex-end;min-height:50vh;padding:24px max(24px,5vw);color:inherit;text-decoration:none;background-size:cover;background-position:center;isolation:isolate}a::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#1d0d1be6,#1d0d1b55 55%,transparent)}
-a:hover h1,a:focus-visible h1{color:#ffd98a}a:focus-visible{outline:4px solid #fff;outline-offset:-6px}h1{font:400 clamp(38px,9vw,84px)/1.05 "Dela Gothic One",sans-serif;margin:0 0 8px}p{margin:0;max-width:34em;text-shadow:0 1px 4px #000}
-@media(min-width:900px){body{grid-template-columns:1fr 1fr}a{min-height:100vh}h1{font-size:5.4vw}}</style></head>
-<body><a href="yonki/" style="background-image:url(yonki/shot.jpg)"><h1>四機編隊</h1><p>街の上を自由に飛ぶ空戦。僚機3機と、敵の戦闘機8機を落とす。</p></a><a href="geigeki/" style="background-image:url(geigeki/shot.jpg)"><h1>迎撃高度</h1><p>奥へ飛び続けるシューティング。1分しのぐと、巨大な母艦が降りてくる。</p></a></body></html>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#14122b;color:#fff7ee;font:500 16px/1.6 "Zen Kaku Gothic New","Hiragino Sans",sans-serif;padding:max(20px,env(safe-area-inset-top)) max(18px,4vw) max(32px,env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;gap:16px;max-width:1500px;margin:0 auto 22px}
+header img{width:64px;height:64px;border-radius:15px}
+h1{font:400 34px/1 "Dela Gothic One",sans-serif;margin:0 0 4px}header p{margin:0;color:#c9c4e4}
+main{display:grid;gap:26px;max-width:1500px;margin:auto}
+@media(min-width:860px){body{display:grid;align-content:center}header,main{width:100%}main{grid-template-columns:1fr 1fr}}
+/* 絵を張った大きな押しボタン。押すと下の厚みの分だけ沈む */
+.g{--e:#ff9a3d;display:block;position:relative;color:inherit;text-decoration:none;border-radius:20px;background:var(--e);padding:3px;box-shadow:0 9px 0 var(--d,#8f3a16),0 20px 34px #0009;transition:transform .14s,box-shadow .14s;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.f{display:block;position:relative;border-radius:17px;overflow:hidden;aspect-ratio:16/9;background:#241f4a}
+.f img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.f::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#0d0a20e8 0,#0d0a2080 34%,transparent 62%)}
+.c{position:absolute;z-index:1;left:0;right:0;bottom:0;padding:16px 20px;display:flex;align-items:flex-end;justify-content:space-between;gap:14px}
+.c b{display:block;font:400 clamp(24px,3.3vw,46px)/1.1 "Dela Gothic One",sans-serif;text-shadow:0 2px 0 #0008}
+.c small{display:block;font-size:15px;line-height:1.5;margin-top:5px;text-shadow:0 1px 3px #000}
+.go{flex:none;font:400 18px/1 "Dela Gothic One",sans-serif;background:var(--e);color:#1c0f16;padding:14px 18px;border-radius:12px}
+.g:hover,.g:focus-visible{transform:translateY(-3px);box-shadow:0 12px 0 var(--d,#8f3a16),0 26px 40px #000a}.g:hover img,.g:focus-visible img{transform:scale(1.05)}
+.g:focus-visible{outline:4px solid #fff;outline-offset:4px}.g:active{transform:translateY(7px);box-shadow:0 2px 0 var(--d,#8f3a16),0 8px 14px #0009}
+.b{--e:#59dff0;--d:#17687e}
+@media(max-width:520px){.f{aspect-ratio:4/3.4}.c{padding:14px}}
+@media(prefers-reduced-motion:reduce){.g,.f img{transition:none}}
+</style></head><body>
+<header><img src="icon-192.png" alt=""><div><h1>games</h1><p>開いたらすぐ飛べる、3Dゲームの置き場。</p></div></header>
+<main>
+<a class="g" href="hoshi/"><span class="f"><img src="btn-hoshi.jpg" alt=""><span class="c"><span><b>星が落ちる前に</b><small>全4話の空戦。武装を選んで、僚機と出撃する。</small></span><span class="go">出撃</span></span></span></a>
+<a class="g b" href="geigeki/"><span class="f"><img src="btn-geigeki.jpg" alt=""><span class="c"><span><b>迎撃高度</b><small>街の上を突き進み、巨大な母艦を落とす。</small></span><span class="go">迎撃</span></span></span></a>
+</main></body></html>
