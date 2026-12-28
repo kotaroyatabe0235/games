@@ -9,7 +9,7 @@ header{display:flex;align-items:center;gap:16px;max-width:1500px;margin:0 auto 2
 header img{width:64px;height:64px;border-radius:15px}
 h1{font:400 34px/1 "Dela Gothic One",sans-serif;margin:0 0 4px}header p{margin:0;color:#c9c4e4}
 main{display:grid;gap:26px;max-width:1500px;margin:auto}
-@media(min-width:860px){body{display:grid;align-content:center}header,main{width:100%}main{grid-template-columns:1fr 1fr}}
+@media(min-width:860px){body{display:grid;align-content:center}header,main{width:100%}main{grid-template-columns:repeat(auto-fit,minmax(420px,760px));justify-content:center}header{max-width:760px}}
 /* 絵を張った大きな押しボタン。押すと下の厚みの分だけ沈む */
 .g{--e:#ff9a3d;display:block;position:relative;color:inherit;text-decoration:none;border-radius:20px;background:var(--e);padding:3px;box-shadow:0 9px 0 var(--d,#8f3a16),0 20px 34px #0009;transition:transform .14s,box-shadow .14s;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .f{display:block;position:relative;border-radius:17px;overflow:hidden;aspect-ratio:16/9;background:#241f4a}
@@ -28,5 +28,4 @@ main{display:grid;gap:26px;max-width:1500px;margin:auto}
 <header><img src="icon-192.png" alt=""><div><h1>games</h1><p>開いたらすぐ飛べる、3Dゲームの置き場。</p></div></header>
 <main>
 <a class="g" href="hoshi/"><span class="f"><img src="btn-hoshi.jpg" alt=""><span class="c"><span><b>星が落ちる前に</b><small>全4話の空戦。武装を選んで、僚機と出撃する。</small></span><span class="go">出撃</span></span></span></a>
-<a class="g b" href="geigeki/"><span class="f"><img src="btn-geigeki.jpg" alt=""><span class="c"><span><b>迎撃高度</b><small>街の上を突き進み、巨大な母艦を落とす。</small></span><span class="go">迎撃</span></span></span></a>
 </main></body></html>

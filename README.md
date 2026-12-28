@@ -7,7 +7,6 @@
 | ゲーム | 中身 |
 | --- | --- |
 | [星が落ちる前に](https://kotaroyatabe0235.github.io/games/hoshi/) | 全4話の空戦。国境のスクランブルから、落ちてくる宇宙ステーションまで。出撃前に武装と機体の調整を選ぶ |
-| [迎撃高度](https://kotaroyatabe0235.github.io/games/geigeki/) | 奥へ飛び続けるシューティング。1分しのぐと巨大な母艦が降りてくる |
 
 ## 作り
 
