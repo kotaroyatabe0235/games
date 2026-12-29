@@ -3,6 +3,14 @@
 <head>
 <meta charset="utf-8">
 <title>星が落ちる前に</title>
+<script data-ban>(()=>{const V='284e8f52',K='ban:'+location.pathname.replace(/[^/]*$/,'');let used=false;for(const e of['pointerdown','keydown'])addEventListener(e,()=>{used=true},{capture:true,passive:true});
+const get=(s,k)=>{try{return s.getItem(k)}catch{return null}},put=(s,k,v)=>{try{s.setItem(k,v)}catch{}};
+const check=async()=>{try{const r=await fetch('ban.json?'+Date.now(),{cache:'no-store'});if(!r.ok)return;const b=await r.json(),now=JSON.stringify(b.f),old=get(localStorage,K);if(b.v===V&&(!old||old===now)){put(localStorage,K,now);return}
+const o=JSON.parse(old||'{}'),L=Object.keys(b.f).filter(f=>/html$/.test(f)?b.v!==V:old&&o[f]&&o[f]!==b.f[f]).map(f=>f==='index.html'?'./':f);
+const me=await(await fetch(location.pathname,{cache:'reload'})).text();if(!me.includes("V='"+b.v+"'"))return;
+await Promise.all(L.map(f=>fetch(f,{cache:'reload'}).then(r=>r.blob())));put(localStorage,K,now);if(used||get(sessionStorage,K)===b.v)return;put(sessionStorage,K,b.v);if(b.v!==V||L.length)location.reload()}catch{}};
+check();addEventListener('pageshow',e=>{if(e.persisted){used=false;check()}})})()</script>
+
 <meta name="claude:search" content="全4話の3D空戦ゲーム。国境のスクランブル、敵旗艦との洋上戦、首都に入った高速機の追撃、落ちてくる宇宙ステーションの破壊。各話の前に大佐と隊員の通信があり、出撃前に武装と機体の調整を選ぶと戦い方が変わる。スマホ、マウス、キーボードに対応。フライトシューティング、エースコンバット風。">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link rel="icon" href="icon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="icon-180.png">
