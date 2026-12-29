@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8">
 <title>うちに隕石</title>
-<script data-ban>(()=>{const V='9cf46718',K='ban:'+location.pathname.replace(/[^/]*$/,'');let used=false;for(const e of['pointerdown','keydown'])addEventListener(e,()=>{used=true},{capture:true,passive:true});
+<script data-ban>(()=>{const V='15ba5a07',K='ban:'+location.pathname.replace(/[^/]*$/,'');let used=false;for(const e of['pointerdown','keydown'])addEventListener(e,()=>{used=true},{capture:true,passive:true});
 const get=(s,k)=>{try{return s.getItem(k)}catch{return null}},put=(s,k,v)=>{try{s.setItem(k,v)}catch{}};
 const check=async()=>{try{const r=await fetch('ban.json?'+Date.now(),{cache:'no-store'});if(!r.ok)return;const b=await r.json(),now=JSON.stringify(b.f),old=get(localStorage,K);if(b.v===V&&(!old||old===now)){put(localStorage,K,now);return}
 const o=JSON.parse(old||'{}'),L=Object.keys(b.f).filter(f=>/html$/.test(f)?b.v!==V:old&&o[f]&&o[f]!==b.f[f]).map(f=>f==='index.html'?'./':f);
@@ -22,9 +22,11 @@ check();addEventListener('pageshow',e=>{if(e.persisted){used=false;check()}})})(
 <div id="flash"></div>
 <div id="hud" hidden>
  <div id="bar"><i></i></div>
+ <div id="hp" hidden><i></i></div>
  <div id="sc"><b>0</b><span></span></div>
  <div id="cue" role="status"></div>
  <div id="arw"></div><div id="act" role="status"><i></i><div><b></b><u><s></s></u></div></div>
+ <div id="dayp" hidden><div id="dfig"></div><div class="dl"><em id="dc"></em><b id="dn"></b><span id="dh"></span></div><strong id="dt"></strong></div>
  <div id="gauge" hidden><i></i><b>0</b></div>
 </div>
 <div id="ver" role="status"></div>
@@ -32,17 +34,20 @@ check();addEventListener('pageshow',e=>{if(e.persisted){used=false;check()}})})(
 <div id="guide" role="status" hidden></div>
 <section class="page" id="top"><div class="box">
  <h1>うちに隕石</h1>
- <p>天井に裂け目が開いて、隕石が降ってくる。カメラに映った自分の手で割る。</p>
- <ul id="how"><li><i class="o"></i>手でなぐる</li><li><i class="c"></i>しゃがむ</li><li><i class="v"></i>横へよける</li></ul>
+ <div class="seg" role="group" aria-label="コース"><button data-m="play">あそぶ</button><button data-m="day">毎日の運動</button></div>
+ <p class="only-play">天井に裂け目が開いて、隕石が降ってくる。カメラに映った自分の手で割る。</p>
+ <ul id="how" class="only-play"><li><i class="o"></i>手でなぐる</li><li><i class="c"></i>しゃがむ</li><li><i class="v"></i>横へよける</li></ul>
  <div id="msg" role="status" hidden></div>
- <div class="seg" role="group" aria-label="遊び方"><button data-s="0">立って</button><button data-s="1">座って</button></div>
- <div class="stg"><button id="sl" aria-label="前のステージ">◀</button><div id="sn" aria-live="polite"></div><button id="sr" aria-label="次のステージ">▶</button></div>
+ <div class="seg only-play" role="group" aria-label="遊び方"><button data-s="0">立って</button><button data-s="1">座って</button></div>
+ <div class="stg only-play"><button id="sl" aria-label="前のステージ">◀</button><div id="sn" aria-live="polite"></div><button id="sr" aria-label="次のステージ">▶</button></div>
+ <div id="daybox" hidden><div id="week"></div><div class="seg" role="group" aria-label="きょうの中身"><button data-g="0">全身で動く</button><button data-g="1">筋トレ入り</button></div><div class="seg" role="group" aria-label="長さ"><button data-l="1">7分</button><button data-l="3">15分</button><button data-l="5">22分</button></div><p id="dd"></p></div>
  <button id="go" data-r="1">はじめる</button>
  <small><span id="how2"></span>まわりの物をどけてね。映像はこの端末の中だけで読み取り、保存も送信もしない。痛みやめまいを感じたら、すぐ止めて。</small>
  <a href="../">ゲームの一覧へ</a><button id="mute" class="t">音を消す</button>
 </div></section>
 <section class="page" id="end" hidden><div class="box">
  <h1 id="et"></h1><div id="star"></div><p id="es"></p><div class="res" id="er"></div>
+ <div id="ask" hidden><p>動いている間、どうだった？</p><div class="three"><button data-e="1">歌えるくらい<br>楽だった</button><button data-e="0">話せるけど<br>歌えない</button><button data-e="-1">話すのも<br>つらい</button></div><p id="askr" role="status"></p></div>
  <div class="two"><button id="again">もう1回</button><button id="back" class="sub">最初へ</button></div>
 </div></section>
 <button id="stop" hidden>やめる</button>
