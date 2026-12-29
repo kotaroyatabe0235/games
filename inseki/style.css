@@ -30,3 +30,4 @@ a,button.t{display:inline-flex;align-items:center;min-height:44px;color:#fff7ee;
 #star{font-size:46px;line-height:1;letter-spacing:6px;color:#ffc861;margin:4px 0 10px}#star i{font-style:normal;color:#4a4470}
 [hidden]{display:none!important}
 @media (orientation:landscape) and (max-height:520px){.page{padding:12px 24px}.box{max-width:640px}h1{font-size:34px}p{margin-bottom:8px}#how{margin-bottom:10px}button{min-height:48px}.two{margin-bottom:10px}#cue{font-size:44px;bottom:70px}#gauge{left:30%;right:30%;bottom:26px}small{margin:0}}
+.seg{display:flex;gap:6px;padding:5px;margin:0 0 12px;border-radius:16px;background:#ffffff14}.seg button{flex:1;min-height:44px;border:0;border-radius:12px;background:none;color:#fff7ee;font:700 16px/1 "Zen Kaku Gothic New","Hiragino Sans",sans-serif;box-shadow:none;padding:0}.seg button[aria-pressed=true]{background:#fff7ee;color:#1a1530}

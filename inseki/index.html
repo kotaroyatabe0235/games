@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8">
 <title>うちに隕石</title>
-<script data-ban>(()=>{const V='378c7a10',K='ban:'+location.pathname.replace(/[^/]*$/,'');let used=false;for(const e of['pointerdown','keydown'])addEventListener(e,()=>{used=true},{capture:true,passive:true});
+<script data-ban>(()=>{const V='da748679',K='ban:'+location.pathname.replace(/[^/]*$/,'');let used=false;for(const e of['pointerdown','keydown'])addEventListener(e,()=>{used=true},{capture:true,passive:true});
 const get=(s,k)=>{try{return s.getItem(k)}catch{return null}},put=(s,k,v)=>{try{s.setItem(k,v)}catch{}};
 const check=async()=>{try{const r=await fetch('ban.json?'+Date.now(),{cache:'no-store'});if(!r.ok)return;const b=await r.json(),now=JSON.stringify(b.f),old=get(localStorage,K);if(b.v===V&&(!old||old===now)){put(localStorage,K,now);return}
 const o=JSON.parse(old||'{}'),L=Object.keys(b.f).filter(f=>/html$/.test(f)?b.v!==V:old&&o[f]&&o[f]!==b.f[f]).map(f=>f==='index.html'?'./':f);
@@ -33,8 +33,9 @@ check();addEventListener('pageshow',e=>{if(e.persisted){used=false;check()}})})(
  <p>天井に裂け目が開いて、隕石が降ってくる。カメラに映った自分の手で割る。</p>
  <ul id="how"><li><i class="o"></i>手でなぐる</li><li><i class="c"></i>しゃがむ</li><li><i class="v"></i>横へよける</li></ul>
  <div id="msg" role="status" hidden></div>
+ <div class="seg" role="group" aria-label="遊び方"><button data-s="0">立って</button><button data-s="1">座って</button></div>
  <div class="two"><button data-r="1">1分</button><button data-r="3">3分</button></div>
- <small>スマホを立てて、2歩さがる。足は映らなくていい。まわりの物をどけてね。映像はこの端末の中だけで読み取り、保存も送信もしない。痛みやめまいを感じたら、すぐ止めて。</small>
+ <small><span id="how2"></span>まわりの物をどけてね。映像はこの端末の中だけで読み取り、保存も送信もしない。痛みやめまいを感じたら、すぐ止めて。</small>
  <a href="../">ゲームの一覧へ</a><button id="mute" class="t">音を消す</button>
 </div></section>
 <section class="page" id="end" hidden><div class="box">
