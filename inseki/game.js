@@ -7,6 +7,7 @@ const G={mode:'title',t:0,score:0,combo:0,best:0,rounds:1,round:0,objs:[],n:{roc
 
 /* ===== カメラと骨格（顔と両肩、見えていれば腕） ===== */
 const J={head:0,sl:11,sr:12,el:13,er:14,hl:15,hr:16,kl:25,kr:26},SW=.44;   // 長さの単位 L＝腰から足首まで。肩幅はそのおよそ0.44倍
+let tsL=0,bad=0;   // 読み取りに渡す時刻は、必ず前より進める（Safari は同じ時刻が2回来ることがあり、渡すと読み取りが止まる）
 let lm=null,Vis=null,stream=null,useCpu=false,model=null,lastV=-1,wasm=0;
 const eye={sw:0,x0:0,raw:null,ok:false,seen:0,n:0,t0:0,ms:0,hold:0,still:null,acc:[]};window.EYE=eye;
 async function load(u,say){const r=await fetch(u);if(!r.ok)throw Error(u+' '+r.status);const rd=r.body.getReader(),a=[];let n=0;for(;;){const{done,value}=await rd.read();if(done)break;a.push(value);n+=value.length;say(n)}const b=new Uint8Array(n);let i=0;for(const c of a){b.set(c,i);i+=c.length}return b}
@@ -16,7 +17,7 @@ async function make(){const u=f=>new URL(f,document.baseURI).href,files={wasmLoa
   if(!useCpu)try{lm=await Vis.PoseLandmarker.createFromOptions(files,o('GPU'));return}catch(e){useCpu=true}lm=await Vis.PoseLandmarker.createFromOptions(files,o('CPU'))}
 function look(now){ // 1コマ読む。新しい映像が来ていなければ何もしない
   if(!lm||!stream||cam.readyState<2||cam.currentTime===lastV)return false;lastV=cam.currentTime;
-  const a=performance.now();let r;try{r=lm.detectForVideo(cam,now)}catch(e){return false}eye.ms=mix(eye.ms||20,performance.now()-a,.1);if(!eye.t0)eye.t0=now;eye.n++;
+  const a=performance.now();let r;tsL=Math.max(tsL+1,Math.ceil(now));try{r=lm.detectForVideo(cam,tsL);bad=0}catch(e){if(++bad===4){const o=lm;lm=null;bad=0;try{o.close()}catch(_){}make().catch(()=>fail('読み取りの部品が止まった。もう一度ボタンを押して。'))}return false}eye.ms=mix(eye.ms||20,performance.now()-a,.1);if(!eye.t0)eye.t0=now;eye.n++;
   const p=r.landmarks[0];if(!p){eye.raw=null;return true}
   const w=cam.videoWidth,h=cam.videoHeight,q={vis:{}};for(const k in J){const m=p[J[k]];q[k]=[(1-m.x)*w,m.y*h];q.vis[k]=(m.visibility??1)>.5&&m.y>-.04&&m.y<1.04&&m.x>-.04&&m.x<1.04}
   const v=q.vis;eye.raw=q;eye.ok=v.head&&v.sl&&v.sr;if(v.head&&(v.sl||v.sr)||v.sl&&v.sr)eye.seen=now;return true}
@@ -49,7 +50,7 @@ const room=()=>Math.min(eye.x0,cam.videoWidth-eye.x0)/(eye.sw/SW);   // 立つ�
 
 /* ===== 音 ===== */
 let ac=null,out=null,nb=null;
-function audio(){try{navigator.audioSession&&(navigator.audioSession.type='playback')}catch(e){}if(!ac){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;ac=new A();out=ac.createGain();const c=ac.createDynamicsCompressor();out.connect(c);c.connect(ac.destination);nb=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}out.gain.value=G.mute?0:.8;ac.resume?.()}
+function audio(){if(!ac){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;ac=new A();out=ac.createGain();const c=ac.createDynamicsCompressor();out.connect(c);c.connect(ac.destination);nb=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}out.gain.value=G.mute?0:.8;ac.resume?.()}
 function tone(f,f2,len,vol,type='triangle',at=0,cut=0){if(!ac)return;const t=ac.currentTime+Math.max(0,at),o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2!==f)o.frequency.exponentialRampToValueAtTime(Math.max(20,f2),t+len);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.006);g.gain.exponentialRampToValueAtTime(.001,t+len);let n=o;if(cut){const b=ac.createBiquadFilter();b.type='lowpass';b.frequency.setValueAtTime(cut,t);b.frequency.exponentialRampToValueAtTime(cut*.25,t+len);o.connect(b);n=b}n.connect(g);g.connect(out);o.start(t);o.stop(t+len+.02)}
 function noise(len,vol,f,f2,at=0,type='lowpass'){if(!ac)return;const t=ac.currentTime+Math.max(0,at),s=ac.createBufferSource(),b=ac.createBiquadFilter(),g=ac.createGain();s.buffer=nb;s.loop=true;b.type=type;b.frequency.setValueAtTime(f,t);b.frequency.exponentialRampToValueAtTime(f2,t+len);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+len);s.connect(b);b.connect(g);g.connect(out);s.start(t,Math.random()*.5);s.stop(t+len)}
 const SC=[0,3,5,7,10,12,15,17,19,22];
@@ -167,7 +168,7 @@ function clear(){G.objs.forEach(kill);G.objs=[];if(G.seg?.m)scene.remove(G.seg.m
 function begin(){Object.assign(G,{mode:'play',t:0,score:0,combo:0,round:0,objs:[],seg:null,lost:false,n:{rock:0,rockAll:0,duck:0,duckAll:0,side:0,sideAll:0,step:0}});B.steps=0;nextB=0;RU.o.value=0;$('hud').hidden=false;$('bar').firstChild.style.width=0;snd.open();startSeg('chart')}
 const store={get:k=>{try{return+localStorage.getItem(k)||0}catch(e){return 0}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
 function finish(){const n=G.n,all=n.rockAll+n.duckAll+n.sideAll,r=(n.rock+n.duck+n.side)/Math.max(1,all),st=r>=.85?3:r>=.6?2:1,key='inseki-best-'+G.rounds,old=store.get(key);clear();G.mode='end';closeCam();$('hud').hidden=true;$('stop').hidden=true;
-  if(G.score>old)store.set(key,G.score);$('et').textContent=st===3?'部屋は無事だ':st===2?'なんとか守った':'屋根に穴が開いた';$('star').innerHTML='★'.repeat(st)+'<i>'+'★'.repeat(3-st)+'</i>';$('es').textContent=G.score.toLocaleString()+'点'+(old?G.score>old?'　自己ベスト更新！':'　自己ベスト '+old.toLocaleString()+'点':'');
+  if(G.score>old)store.set(key,G.score);$('et').textContent=st===3?'部屋は無事だ':st===2?'なんとか守った':'屋根に穴が！';$('star').innerHTML='★'.repeat(st)+'<i>'+'★'.repeat(3-st)+'</i>';$('es').textContent=G.score.toLocaleString()+'点'+(old?G.score>old?'　自己ベスト更新！':'　自己ベスト '+old.toLocaleString()+'点':'');
   $('er').replaceChildren(...[['割った石',n.rock+'/'+n.rockAll],['しゃがむ',n.duck+'/'+n.duckAll],['よけた',n.side+'/'+n.sideAll],['足ぶみ',n.step]].map(([a,b])=>{const d=document.createElement('div'),e=document.createElement('b');e.textContent=b;d.append(e,a);return d}));$('end').hidden=false;snd.win();voice(st===3?'部屋は無事だ。おつかれさま':'おつかれさま')}
 
 /* ===== 立つ場所を決める ===== */
