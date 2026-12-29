@@ -1,13 +1,12 @@
-<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>見てればわかるSAA</title>
-<script data-ban>(()=>{const V='556b472b',K='ban:'+location.pathname.replace(/[^/]*$/,'');let used=false;for(const e of['pointerdown','keydown'])addEventListener(e,()=>{used=true},{capture:true,passive:true});
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>SAA対策</title>
+<script data-ban>(()=>{const V='a3736e94',K='ban:'+location.pathname.replace(/[^/]*$/,'');let used=false;for(const e of['pointerdown','keydown'])addEventListener(e,()=>{used=true},{capture:true,passive:true});
 const get=(s,k)=>{try{return s.getItem(k)}catch{return null}},put=(s,k,v)=>{try{s.setItem(k,v)}catch{}};
 const check=async()=>{try{const r=await fetch('ban.json?'+Date.now(),{cache:'no-store'});if(!r.ok)return;const b=await r.json(),now=JSON.stringify(b.f),old=get(localStorage,K);if(b.v===V&&(!old||old===now)){put(localStorage,K,now);return}
 const o=JSON.parse(old||'{}'),L=Object.keys(b.f).filter(f=>/html$/.test(f)?b.v!==V:old&&o[f]&&o[f]!==b.f[f]).map(f=>f==='index.html'?'./':f);
 const me=await(await fetch(location.pathname,{cache:'reload'})).text();if(!me.includes("V='"+b.v+"'"))return;
 await Promise.all(L.map(f=>fetch(f,{cache:'reload'}).then(r=>r.blob())));put(localStorage,K,now);if(used||get(sessionStorage,K)===b.v)return;put(sessionStorage,K,b.v);if(b.v!==V||L.length)location.reload()}catch{}};
 check();addEventListener('pageshow',e=>{if(e.persisted){used=false;check()}})})()</script>
-
-<meta name="description" content="小さなお店の町のアニメで、AWS認定SAA-C03の範囲を見ていく"><meta name="theme-color" content="#fff8e7"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="icon" href="icon-32.png" sizes="32x32"><link rel="apple-touch-icon" href="icon-180.png">
+<meta name="description" content="AWS認定SAA-C03の範囲を、町のアニメと、組み立てるパズルで学ぶ"><meta name="theme-color" content="#fff8e7"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="icon" href="icon-32.png" sizes="32x32"><link rel="apple-touch-icon" href="icon-180.png">
 <style>
 :root{--ink:#1d2b3a;--paper:#fff8e7;--sky:#bfe3f2;--land:#cfe3a8;--red:#d9483b;--blue:#2f6fc4;--green:#2c8a57;--yel:#f2b632;--mute:#5b6876;color-scheme:light}
 html,body{background:var(--paper)}
@@ -59,12 +58,21 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .cl{animation:cloud 26s linear infinite}
 @keyframes bob{50%{transform:translateY(-2px)}}@keyframes leg{0%,100%{transform:rotate(24deg)}50%{transform:rotate(-24deg)}}@keyframes cloud{from{transform:translateX(-90px)}to{transform:translateX(400px)}}
 .pulse{animation:pl .5s ease-in-out 3}@keyframes pl{50%{opacity:.35}}
+#home h2{font-size:21px;margin:6px 0 4px}#kq{border:3px solid var(--ink);border-radius:18px;background:#fff;padding:12px 14px 6px;margin:0 0 24px}#kq p{font-size:15px;margin:0 0 8px}
+#kq .pl{display:grid;grid-template-columns:40px 1fr;gap:10px;align-items:center;width:100%;text-align:left;min-height:60px;border-top:2px solid #ecdfc0}#kq i{font-style:normal;width:36px;height:36px;border-radius:10px;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:700}#kq b{display:block;font-size:17px;line-height:1.35}#kq em{font-style:normal;font-size:14px;color:var(--mute)}#kq u{text-decoration:none;color:#b77900;margin-right:6px}
+#kumi[hidden],#ks[hidden]{display:none}#kumi{display:flex;flex-direction:column;min-height:100dvh}#kb{display:block;width:100%;max-height:calc(100dvh - 176px);touch-action:manipulation}#kb text{font-family:"Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif;pointer-events:none}#kb [data-k]{cursor:pointer;outline:none}#kb [data-k]:focus-visible rect{stroke:#1d2b3a;stroke-width:4}#kt{pointer-events:none}
+#kl{margin:0;padding:8px 14px;font-size:16px;font-weight:700;min-height:62px;line-height:1.45}.kf{display:grid;grid-template-columns:1fr auto 1.2fr;gap:10px;align-items:center;padding:0 14px calc(12px + env(safe-area-inset-bottom));margin-top:auto}.kf button{min-height:54px;border-radius:14px;background:#efe3c4;font-weight:700}#kr{background:var(--red);color:#fff;font-size:19px}.kf span{font-size:14px;text-align:center;line-height:1.2}.kf span b{display:block;font-size:22px}.go1 .kf{opacity:.4;pointer-events:none}
+#ks{position:fixed;inset:0;background:#1d2b3a99;z-index:9;padding-top:10dvh}#ks .in{max-width:480px;height:90dvh;overflow-y:auto;overscroll-behavior:contain;margin:0 auto;background:var(--paper);border-radius:20px 20px 0 0;padding:0 16px 36px;box-sizing:border-box}#ks .tp{position:sticky;top:0;background:var(--paper);display:flex;align-items:center;gap:10px;padding:12px 0 8px;border-radius:20px 20px 0 0;z-index:1}#ks h2{flex:1;font-size:20px;margin:0;line-height:1.35;outline:none}#ks h3{font-size:16px;margin:18px 0 8px}#ks p{margin:0 0 10px;font-size:16px}#ks .q{font-size:18px}#ks .sm{min-height:46px;padding:0 16px;border-radius:12px;background:var(--ink);color:#fff;font-weight:700;white-space:nowrap}#ks .ms{color:#a3322a;font-weight:700}#ks .ms:empty,#ks .wh:empty{display:none}
+#ks .c{display:block;width:100%;text-align:left;background:#fff;border:2px solid #cdbf98;border-radius:14px;padding:12px 14px;margin:0 0 10px;font-size:16px;font-weight:700;min-height:52px}#ks .dl{margin-top:22px;color:#a3322a}#ks .go{margin-top:16px;font-size:18px}
+#ks .pt{display:grid;grid-template-columns:1fr auto;gap:2px 10px;width:100%;text-align:left;background:#fff;border:2px solid #dccfa9;border-radius:12px;padding:10px 12px;margin:0 0 8px;min-height:60px}#ks .pt b{font-size:16px;line-height:1.35}#ks .pt i{font-style:normal;font-size:14px;color:var(--mute);white-space:nowrap}#ks .pt span{grid-column:1/-1;font-size:14px;line-height:1.5}
+#ks .ch button{display:block;width:100%;text-align:left;background:#fff;border:2px solid #dccfa9;border-radius:12px;padding:10px 12px;margin:0 0 7px;font-size:16px;min-height:48px}#ks .ch button[aria-pressed=true]{background:#e2ecfa;border-color:var(--blue);font-weight:700}#ks .ch button:disabled{opacity:.55}
+#ks ul{list-style:none;margin:0 0 12px;padding:0}#ks .dt li{padding:8px 0;border-top:2px solid #ecdfc0;font-size:16px}#ks .rs li{display:grid;grid-template-columns:44px 1fr;gap:10px;padding:10px 0;border-top:2px solid #ecdfc0;font-size:16px}#ks .rs small{display:block;font-size:15px;color:#a3322a}#ks .y b{color:var(--green)}#ks .n b{color:#a3322a}#ks .st{font-size:36px;color:#b77900;margin:0;letter-spacing:4px}#ks .st s{text-decoration:none;color:#ddd0ae}
 @media(prefers-reduced-motion:reduce){.bob,.walk .bob,.cl,.pulse{animation:none}}
 #home .ft{font-size:14px;margin:26px 0 0}.ft a{color:var(--blue);display:inline-block;padding:12px 0}
 *{box-sizing:border-box}body{margin:0}[hidden]{display:none!important}
 </style>
 </head><body><div class="wrap">
-<main id="home"><h1>見てればわかるSAA</h1><p>小さなお店の町で、AWSの係たちが働く話。1本1分くらい。見終わったら、2問だけタップしてね。</p>
+<main id="home"><h1>SAA対策</h1><section id="kq"></section><h2>見てればわかる</h2><p>小さなお店の町で、AWSの係たちが働く話。1本1分くらい。見終わったら、2問だけタップしてね。</p>
 <button class="go" id="next"></button><p id="cnt" style="font-weight:700;margin:0"></p><ul id="list"></ul><p class="ft">AWS認定ソリューションアーキテクト アソシエイト（SAA-C03）の勉強用。個人が作ったもので、AWSの公式のものではない。中身は2026年12月に公式の資料で確かめた。問題はすべて自作。見た記録は、このブラウザの中だけに残る。<br><a href="../">ゲームの一覧へ</a></p></main>
 <main id="play" hidden>
 <div class="bar"><button id="back">もどる</button><b id="ttl"></b><button id="voice" aria-pressed="true">声 あり</button></div>
@@ -73,7 +81,11 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 <div id="cap" aria-live="polite"></div>
 <div class="ctl"><button id="prev">まえ</button><button id="pause" class="main">とめる</button><button id="fwd">つぎ</button></div>
 <section id="quiz" hidden></section>
-</main></div>
+</main>
+<main id="kumi" hidden><div class="bar"><button id="kx">もどる</button><b id="kn"></b><button id="ka">依頼</button></div>
+<svg id="kb" viewBox="0 0 360 462" aria-label="組み立てる町"></svg><p id="kl" aria-live="polite"></p>
+<div class="kf"><button id="kp">部品の棚</button><span>費用<b id="kc">0</b></span><button id="kr">動かす</button></div></main></div>
+<div id="ks" role="dialog" aria-modal="true" hidden></div>
 <script>
 'use strict';
 const $=i=>document.getElementById(i),NS='http://www.w3.org/2000/svg',R='#d9483b',B='#2f6fc4',G='#2c8a57',Y='#f2b632',K='#1d2b3a',P='#8a5fb0',W='#fff',GR='#8b97a3';
@@ -1544,6 +1556,195 @@ const EP=[
 ];
 
 /*END*/
+/* ---- 組み立てて動かす：まっさらなAWSに部品を置き、動かして確かめる（12/29）。判定は正解との照らし合わせではなく、道・入口・権限・AZの停止を1つずつたどる ---- */
+const KUMI=(()=>{
+/* 部品：n名前 j何をするか g棚の段 at置き場所 y費用の目安 l短い名 x効いていないときの一言。how=設定として使う物 */
+const PT={
+vpc:{n:'VPC',l:'VPC',j:'AWSの中に、自分だけの敷地を作る。',g:0,at:'vpc',y:0,c:B},
+sub:{n:'サブネット',l:'部屋',j:'敷地の中の部屋。1つの部屋は、1つのAZの中に作る。',g:0,at:'sub',y:0,c:B},
+rt:{n:'ルートテーブル',j:'部屋ごとの道の決まり。外へ行く道を決める。',g:0,how:'サブネットごとの設定だよ。作った部屋を押して、「外への道」で選ぶ。'},
+igw:{n:'インターネットゲートウェイ',l:'出入口',j:'敷地とインターネットをつなぐ出入口。',g:0,at:'edge',y:0,c:R},
+nat:{n:'NATゲートウェイ',l:'NAT',j:'中から外へ出かけるだけの扉。外からは入れない。',g:0,at:'in',y:3,c:Y},
+eip:{n:'パブリックIP',j:'外から見える住所。',g:0,how:'サーバーごとの設定だよ。置いたサーバーを押して選ぶ。'},
+gep:{n:'ゲートウェイエンドポイント（S3用）',l:'裏口',j:'敷地からS3へ直接行く裏口。追加の料金はかからない。',g:0,at:'edge',y:0,c:G},
+iep:{n:'インターフェイスエンドポイント（S3用）',l:'小窓',j:'部屋の中に置く、S3への小窓。置いている時間と通った量で料金がかかる。',g:0,at:'in',y:2,c:G},
+ec2:{n:'EC2（サーバー）',l:'サーバー',j:'お店のプログラムを動かす。',g:1,at:'in',y:2,c:B},
+alb:{n:'Application Load Balancer',l:'ALB',j:'お客さんを、元気なサーバーへ振り分ける。2つ以上のAZの部屋に置く。',g:1,at:'in',y:2,c:R},
+lam:{n:'Lambda',l:'Lambda',j:'サーバーを用意せずに、小さなプログラムを動かす。',g:1,at:'reg',y:1,x:'お店のプログラムは、サーバーで動かすと決まっている。'},
+sqs:{n:'SQS',l:'SQS',j:'仕事を順番待ちの列に並べる。',g:1,at:'reg',y:1,x:'仕事をためて待たせる話は、出ていない。'},
+rds:{n:'RDS（MySQLの帳簿）',l:'帳簿',j:'商品と注文を書く帳簿。2つ以上のAZの部屋を指定する。',g:2,at:'in',y:4,c:G},
+s3:{n:'S3（写真の倉庫）',l:'S3',j:'写真などのファイルをしまう倉庫。',g:2,at:'reg',y:1,c:G},
+ddb:{n:'DynamoDB',l:'Dynamo',j:'決まった鍵で引く、表の帳簿。',g:2,at:'reg',y:2,x:'お店の帳簿は、MySQLと決まっている。'},
+sg:{n:'セキュリティグループ',j:'サーバーなどの1つずつに付く、入口の決まり。通すものだけを書く。',g:3,how:'サーバー・ALB・帳簿ごとの設定だよ。置いた物を押して、「入口」で選ぶ。'},
+nacl:{n:'ネットワークACL',j:'部屋の境目の関所。通す決まりも、止める決まりも書ける。',g:3,how:'サブネットごとの設定だよ。作った部屋を押して、「関所」で選ぶ。'},
+role:{n:'IAMロール',j:'サーバーに着せるマント。短い間だけ使える権限が付く。',g:3,how:'サーバーごとの設定だよ。置いたサーバーを押して、「権限」で選ぶ。'},
+usr:{n:'IAMユーザー',l:'身分証',j:'人やプログラムに、長く使う身分証を作る。',g:3,at:'reg',y:0,x:'新しい人を増やす話は、出ていない。サーバーに渡すなら、ロールのほう。'},
+waf:{n:'AWS WAF',l:'WAF',j:'Webの荷物の中身や、送り主の番地を見る門番。ALBなどに付ける。',g:3,at:'reg',y:2,c:P},
+shd:{n:'Shield Advanced',l:'Shield',j:'大群で押しよせる攻撃から、手厚く守る。',g:3,at:'reg',y:9,x:'大群が押しよせる話は、出ていない。'},
+gd:{n:'GuardDuty',l:'探偵',j:'あやしい動きを見つけて、知らせる。',g:3,at:'reg',y:2,x:'見つけて知らせる係。置いただけでは、通信は止まらない。'},
+trl:{n:'CloudTrail',l:'日記',j:'だれが何を操作したかを、記録する。',g:3,at:'reg',y:1,x:'操作の記録を残す係。通信の道は変わらない。'},
+kms:{n:'KMS',l:'鍵の係',j:'暗号の鍵を作って、管理する。使った記録は、CloudTrailに残る。',g:3,at:'reg',y:1,x:'鍵を自分で管理したい、という話は出ていない。'},
+sec:{n:'Secrets Manager',l:'金庫',j:'合言葉をしまい、自動で入れかえる。',g:3,at:'reg',y:1,x:'合言葉を入れかえる話は、出ていない。'},
+cf:{n:'CloudFront',l:'出張所',j:'世界の出張所から、近いお客さんへ速く配る。',g:4,at:'reg',y:2,x:'遠いお客さんに速く届けたい、という話は出ていない。'},
+r53:{n:'Route 53',l:'名前係',j:'お店の名前を、行き先の住所に変える。',g:4,at:'reg',y:1,x:'お店の名前の話は、出ていない。'},
+prg:{n:'VPCピアリング',l:'ろうか',j:'別の敷地と、1対1でつなぐ。',g:4,at:'edge',y:1,x:'つなぐ相手の敷地が無い。'},
+tgw:{n:'Transit Gateway',l:'中継所',j:'たくさんの敷地を、まん中でつなぐ。',g:4,at:'reg',y:3,x:'敷地は1つだけ。まとめてつなぐ相手がいない。'},
+vpn:{n:'Site-to-Site VPN',l:'VPN',j:'会社と敷地を、暗号の通路でつなぐ。',g:4,at:'edge',y:2,x:'会社の中とつなぐ話は、出ていない。'},
+dx:{n:'Direct Connect',l:'専用線',j:'会社とAWSを、自分だけの線でつなぐ。',g:4,at:'reg',y:9,x:'会社の中とつなぐ話は、出ていない。'}};
+const GN=['敷地と道','はたらく係','しまう所','守る係','遠くと結ぶ'];
+const FROM=[['','だれも通さない'],['any','だれでも通す'],['alb','ALBの制服だけ通す'],['app','サーバーの制服だけ通す'],['db','帳簿の制服だけ通す']];
+const PERM=[['','何も着せない'],['key','長く使う鍵を、サーバーの中に書いておく'],['photo','ロール：写真を読むことだけ'],['all','ロール：S3のことは何でも'],['adm','ロール：AWSのことは何でも']];
+const PQ=[
+{id:'k1',t:'町に店を開く',ask:'小さな花屋です。ネットの店を開きたい。店のプログラムはサーバー（EC2）で、帳簿はMySQLで動きます。場所が1つ停電しても、店は閉めたくありません。',par:14,
+ rq:['お客さんが買い物できる','どちらのAZが止まっても、買い物できる','サーバーに、外から直接さわれない','帳簿に、外から直接さわれない'],
+ h:['まずVPCを作り、中に部屋（サブネット）を作る。外から見えるのは、受付だけでいい。','受付はALB。2つのAZに1つずつ部屋を作り、その部屋の「外への道」をインターネットの出入口にする。','サーバーは、外への道が無い部屋に1台ずつ。入口は「ALBの制服だけ」。ALBの行き先に、2台とも入れる。','帳簿は、2つのAZの部屋を指定して「予備を置く」。入口は「サーバーの制服だけ」。'],
+ k:[['受付の係','ALB（2つ以上のAZ）'],['外への道がある部屋','パブリックサブネット'],['外への道が無い部屋','プライベートサブネット'],['制服で通す入口','セキュリティグループの参照'],['別のAZの予備の帳簿','RDSのマルチAZ']],m:'外に見せるのは受付だけ。あとは2つのAZに分ける。'},
+{id:'k2',t:'倉庫の写真を、安全に読む',ask:'サーバーから、S3の倉庫にある商品写真を読みたい。ただし、サーバーのいる部屋からインターネットへ出る道は作らないで。サーバーに、長く使う鍵も置かないで。',par:3,
+ rq:['サーバーが、写真を読める','サーバーの部屋に、インターネットへの道が無い','長く使う鍵を、サーバーに置いていない','サーバーにできるのは、写真を読むことだけ','よその人が、倉庫をのぞけない'],
+ h:['S3は、敷地の外にある。「敷地の外」の段に置く。','サーバーを押すと「権限」がある。着せるのは、必要な分だけのロール。','敷地からS3へ行く専用の道は、2つある。料金のかからないほうは、敷地のふちに置く。どの部屋から使うかも選ぶ。'],
+ k:[['S3への無料の裏口','ゲートウェイエンドポイント'],['料金のかかる小窓','インターフェイスエンドポイント'],['借りもののマント','IAMロール（一時的な認証情報）'],['読むことだけ許す','最小権限']],m:'道は裏口、権限はマント。両方そろって、はじめて読める。'},
+{id:'k3',t:'止めるものと、通すもの',ask:'花屋に、いつも同じ番地からいたずらが来ます。その番地だけ止めたい。それと、サーバーが更新のファイルを外へ取りにいけるようにして。会社の決まりで、サーバーにパブリックIPは付けられません。',par:20,prev:true,
+ rq:['お客さんが買い物できる','どちらのAZが止まっても、買い物できる','いたずらの番地だけ、店に入れない','サーバーが更新を取りにいける。AZが1つ止まっても','サーバーにパブリックIPが無く、サーバーにも帳簿にも、外から直接さわれない'],
+ h:['「前の店を持ってくる」から始めると早い。','セキュリティグループには、止める決まりが書けない。止める決まりが書けるのは、部屋の境目の関所。','いたずらが最初に通るのは、受付（ALB）の部屋。サーバーの部屋に来るころには、送り主はALBになっている。','関所は、番号の小さい決まりから見る。全部通す100番より、前か、あとか。','外へ出かけるだけの扉は、外への道がある部屋に置く。AZが止まると、そのAZの扉も止まる。'],
+ k:[['止める決まりを書ける関所','ネットワークACL'],['番号の小さい順に見る','ルール番号'],['出かけるだけの扉','NATゲートウェイ'],['AZごとに1つずつ','NATゲートウェイの冗長化']],m:'止めるのは関所。出かけるだけなら扉。扉はAZごとに置く。'}];
+let mem={};try{mem=JSON.parse(localStorage.getItem('saa-kumi')||'{}')}catch(e){}mem.star=mem.star||{};mem.st=mem.st||{};
+const keep=()=>{mem.st[Q.id]=S;try{localStorage.setItem('saa-kumi',JSON.stringify(mem))}catch(e){}};
+const NEW=()=>({vpc:0,edge:['','',''],reg:['','','','',''],sub:{},it:[],alb:null,rds:null,gep:[],s3pub:0,waf:0,no:1,prev:0});
+const SK=['a0','c0','a1','c1','a2','c2'],SN=k=>'AZ'+(k[0]==='a'?1:2)+'の'+'上中下'[k[1]];
+let Q=null,S=null,busy=0,hint=0,hold=null,tok=0;
+const cp=o=>JSON.parse(JSON.stringify(o)),azs=l=>new Set(l.map(k=>k[0])).size;
+const inSub=(s,k)=>[...(s.alb&&s.alb.subs.includes(k)?[{t:'alb',id:'alb'}]:[]),...s.it.filter(i=>i.k===k),...(s.rds&&s.rds.subs.includes(k)?[{t:'rds',id:'rds',sb:k!==s.rds.subs[0],on:k===s.rds.subs[0]||s.rds.multi&&k===stand(s)}]:[])];
+const stand=s=>s.rds.subs.find(k=>k[0]!==s.rds.subs[0][0]);
+const cost=s=>[...s.edge,...s.reg,...s.it.map(i=>i.t)].reduce((a,t)=>a+(t?PT[t].y:0),0)+(s.alb?2:0)+(s.rds?(s.rds.multi?8:4):0);
+/* ---- 判定：道をたどる ---- */
+const open_=(s,k)=>s.edge.includes('igw')&&s.sub[k]&&s.sub[k].rt==='igw';
+const no=(why,path,ep)=>({ok:false,why,path,ep}),yes=(path,why='')=>({ok:true,why,path});
+const srv=(s,d)=>s.it.filter(i=>i.t==='ec2'&&i.k[0]!==d);
+function toDb(s,a,d,path){const r=s.rds;if(!r)return no('帳簿が無い。注文を書く所がない。',path);if(azs(r.subs)<2)return no('帳簿（RDS）は、2つ以上のAZの部屋を指定しないと作れない。',path,'az');
+ let k=r.subs[0];if(k[0]===d){if(!r.multi)return no('帳簿のあるAZが止まった。予備が無いので、注文を書けない。',path,'az');k=stand(s)}
+ path=[...path,'rds@'+k];return r.from==='any'||r.from==='app'?yes(path):no('帳簿の入口が、サーバーを通していない。',path,'sg')}
+function buy(s,d,who){const p=['net'];if(!s.vpc)return no('まだ何も無い。空き地のまま。',p);const A=s.alb;
+ if(!A){const l=srv(s,d).filter(i=>i.pub&&open_(s,i.k)&&i.from==='any'),a=who&&l.find(i=>s.sub[i.k].nacl!=='b')||l[0];if(a){if(who&&s.sub[a.k].nacl==='b')return no('関所で止まった',[...p,'igw',a.id]);return toDb(s,a,d,[...p,'igw',a.id])}return no('お客さんを受けるものが無い。外から入れる受付がいる。',p,'three')}
+ if(!s.edge.includes('igw'))return no('敷地に、インターネットの出入口が無い。',p,'igw');
+ if(azs(A.subs)<A.subs.length)return no('ALBを、同じAZの2部屋に置いている。1つのAZにつき1部屋だけ。',[...p,'igw'],'az');
+ if(azs(A.subs)<2)return no('ALBは、2つ以上のAZの部屋に置かないと作れない。',[...p,'igw'],'az');
+ const nd=A.subs.filter(k=>k[0]!==d),bad=nd.find(k=>!open_(s,k));if(bad)return no('ALBのいる部屋（'+SN(bad)+'）に、出入口への道が無い。',[...p,'igw'],'igw');
+ let k=nd[0];if(who){const th=nd.filter(x=>s.sub[x].nacl!=='b');if(!th.length)return no('関所で止まった',[...p,'igw','sub@'+k]);k=th[0];if(s.reg.includes('waf')&&s.waf)return no('WAFで止まった',[...p,'igw','alb@'+k])}
+ const q=[...p,'igw','alb@'+k];if(A.from!=='any')return no('ALBの入口が、お客さんを通していない。',q,'sg');
+ const tg=srv(s,d).filter(i=>A.tg.includes(i.id));if(!tg.length)return no(A.tg.length?'動いているサーバーが、もう無い。':'ALBの行き先に、サーバーが入っていない。',q,'az');
+ const a=tg.find(i=>i.from==='any'||i.from==='alb');if(!a)return no('サーバーの入口が、ALBを通していない。',[...q,tg[0].id],'sg');return toDb(s,a,d,[...q,a.id])}
+function twoAz(s){for(const d of['a','c']){const r=buy(s,d);if(!r.ok)return{...r,d};}return{...buy(s,'a'),d:'a'}}
+function pokeApp(s){const a=s.it.find(i=>i.t==='ec2'&&i.pub&&open_(s,i.k)&&i.from==='any');if(a)return no('サーバーに、外から直接入れた。',['net','igw',a.id],'three');const b=s.it.find(i=>i.t==='ec2');return b?yes(['net'],'サーバーまでたどり着けない。'):no('サーバーが無い。',['net'])}
+function pokeDb(s){const r=s.rds;if(!r)return no('帳簿が無い。',['net']);if(r.pub&&r.from==='any'&&r.subs.every(k=>open_(s,k)))return no('帳簿に、外から直接入れた。',['net','igw','rds@'+r.subs[0]],'three');return yes(['net'],'帳簿までたどり着けない。')}
+function out(s,i,d){const t=s.sub[i.k].rt;if(!t)return no(SN(i.k)+'のサーバーから、外への道が無い。',[i.id],'nat');if(t==='igw')return s.edge.includes('igw')&&i.pub?yes([i.id,'igw','net']):no(SN(i.k)+'のサーバーは、パブリックIPが無いので、出入口を通れない。',[i.id,'igw'],'igw');
+ const n=s.it.find(x=>x.id===t);if(!n)return no('外への道の先が無い。',[i.id],'nat');if(n.k[0]===d)return no('止まったAZに、扉（NAT）があった。'+SN(i.k)+'のサーバーまで、外に出られない。',[i.id,n.id],'nat');
+ return open_(s,n.k)?yes([i.id,n.id,'igw','net']):no('扉（NAT）のいる部屋に、出入口への道が無い。',[i.id,n.id],'nat')}
+function upd(s){if(!srv(s).length)return no('サーバーが無い。',[]);let last;for(const d of['','a','c']){const l=srv(s,d);if(!l.length)return{...no('AZが止まると、更新するサーバーが1台も残らない。',[]),d};for(const i of l){const r=out(s,i,d);if(!r.ok)return{...r,d};last={...r,d}}}return last}
+function photo(s){const l=srv(s);if(!l.length)return no('サーバーが無い。',[]);if(!s.reg.includes('s3'))return no('写真の倉庫（S3）が無い。',[l[0].id]);let r;for(const i of l){let p;if(s.gep.includes(i.k)&&s.edge.includes('gep'))p=[i.id,'gep','s3'];else{const w=s.it.find(x=>x.t==='iep');if(w)p=[i.id,w.id,'s3'];else{const o=out(s,i);if(!o.ok)return no('サーバーから倉庫まで、道が無い。S3は敷地の外にある。',[i.id],'endp');p=[...o.path.slice(0,-1),'s3']}}
+ if(!i.perm&&!s.s3pub)return no('倉庫には着いた。でも、サーバーに読む権限が無い。',p,'role');r=yes(p)}return r}
+const all=(l,f,w,ep)=>{const b=l.find(i=>!f(i));return b?no(w,[b.id],ep):yes(l.length?[l[0].id]:[])};
+function tests(q,s){const e=srv(s),none=()=>no('サーバーが無い。',[]);
+ const shop=()=>[buy(s),twoAz(s),pokeApp(s),pokeDb(s)];
+ if(q.id==='k1')return shop();
+ if(q.id==='k2'){const l=[photo(s),e.length?all(e,i=>!s.sub[i.k].rt,'サーバーの部屋に、外への道がある。','endp'):none(),e.length?all(e,i=>i.perm!=='key','長く使う鍵が、サーバーの中にある。ぬすまれたら、ずっと使われる。','role'):none(),e.length?all(e,i=>i.perm==='photo','写真を読むことだけ、になっていない。','role'):none(),!s.reg.includes('s3')?no('写真の倉庫（S3）が無い。',[]):s.s3pub?no('だれでも倉庫をのぞける。',['net','s3'],'lock'):yes(['net'],'倉庫は閉まっている。')];
+  if(s.prev){const b=shop().find(r=>!r.ok);l.push(b||yes(buy(s).path))}return l}
+ const t=buy(s,'','troll'),b=buy(s),pub=s.it.find(i=>i.t==='ec2'&&i.pub),x=pokeApp(s),y=pokeDb(s);
+ return[b,twoAz(s),!b.ok?no('先に、お客さんが買える店にしよう。',['net']):t.ok?no('いたずらも、店に入れた。'+(s.alb&&s.alb.subs.some(k=>s.sub[k].nacl==='z')?'全部通す決まりが、先に見られている。':s.alb&&s.alb.subs.some(k=>s.sub[k].nacl==='b')?'ALBのいる部屋のうち、関所の無いほうから入った。':''),t.path,'nacl'):yes(t.path,t.why+'。ほかのお客さんは通れる。'),upd(s),pub?no('サーバーに、パブリックIPが付いている。',[pub.id],'igw'):!x.ok?x:!y.ok?y:yes(['net'],'どちらにもたどり着けない。')]}
+const RQ=()=>[...Q.rq,...(Q.id==='k2'&&S.prev?['前の店が、今までどおり動く']:[])];
+const par=()=>Q.par+(Q.id==='k2'&&S.prev?12:0);
+function drop(s,id){if(id==='alb'){s.alb=null;s.waf=0}else if(id==='rds')s.rds=null;else if(id==='multi')s.rds.multi=0;else if(id[0]==='e'&&id[1]===':'){const i=+id.slice(2),t=s.edge[i];s.edge[i]='';if(t==='igw')Object.values(s.sub).forEach(b=>{if(b.rt==='igw')b.rt=''});if(t==='gep')s.gep=[]}else if(id[0]==='r'&&id[1]===':'){const i=+id.slice(2),t=s.reg[i];s.reg[i]='';if(t==='waf')s.waf=0;if(t==='s3')s.s3pub=0}
+ else{s.it=s.it.filter(i=>i.id!==id);Object.values(s.sub).forEach(b=>{if(b.rt===id)b.rt=''});if(s.alb)s.alb.tg=s.alb.tg.filter(x=>x!==id)}return s}
+function judge(){const res=tests(Q,S),pass=res.every(r=>r.ok),w=[],t=[];if(pass){const c=[];S.edge.forEach((x,i)=>x&&c.push(['e:'+i,x]));S.reg.forEach((x,i)=>x&&c.push(['r:'+i,x]));S.it.forEach(i=>c.push([i.id,i.t,i.k]));if(S.alb)c.push(['alb','alb']);if(S.rds)c.push(['rds','rds']);if(S.rds&&S.rds.multi)c.push(['multi','予備の帳簿']);
+  for(const[id,n,k]of c)if(tests(Q,drop(cp(S),id)).every(r=>r.ok))w.push(PT[n]?PT[n].n+(k?'（'+SN(k)+'）':'')+'。'+(PT[n].x||'外しても、依頼は全部かなう。'):n+'。外しても、依頼は全部かなう。');
+  const e=srv(S);if(e.some(i=>i.from==='any'))t.push('サーバーの入口が「だれでも」。いまは道が無いから届かないだけ。通す相手をしぼると、守りが二重になる。');
+  if(e.some(i=>i.pub))t.push('サーバーにパブリックIPが付いている。要らないなら外そう。');if(e.some(i=>open_(S,i.k)))t.push('サーバーが、外への道がある部屋にいる。道の無い部屋に移すと、もっと安全。');
+  if(S.rds&&S.rds.from==='any')t.push('帳簿の入口が「だれでも」。サーバーの制服だけにしよう。');if(S.rds&&(S.rds.pub||S.rds.subs.some(k=>open_(S,k))))t.push('帳簿が、外に近すぎる。外への道が無い部屋で、「外から見えない」にしよう。');
+  if(!w.length&&cost(S)>par())t.push(S.it.some(i=>i.t==='iep')?'小窓でも読める。でも、S3へ行くだけなら、料金のかからない裏口がある。':S.reg.includes('waf')?'WAFでも止まる。でも、番地1つを止めるだけなら、追加の料金がかからない関所で足りる。':'依頼はかなった。でも、もっと安い組み方がある。')}
+ return{res,pass,w,t,star:!pass?0:w.length?1:t.length?2:3}}
+/* ---- 絵 ---- */
+const GL={ec2:'<path d="M-11-10h22v8h-22zM-11 1h22v8h-22z" fill="#fff"/><path d="M-7-6h2M-7 5h2" stroke="#2f6fc4" stroke-width="3"/>',alb:'<path d="M-12 0H-2M-2 0L9-8M-2 0L9 8M-2 0H11" stroke="#fff" stroke-width="3.500" fill="none"/>',rds:'<path d="M-11-7v14q0 5 11 5t11-5v-14z" fill="#fff"/><ellipse cy="-7" rx="11" ry="4" fill="#cfe9da" stroke="#2c8a57"/>',nat:'<path d="M-9-11h12v22h-12z" fill="#fff"/><path d="M-3 0h14M7-5l5 5-5 5" stroke="#1d2b3a" stroke-width="3" fill="none"/>',s3:'<path d="M-12-9h24l-4 20h-16z" fill="#fff"/><path d="M-12-9h24" stroke="#1d2b3a" stroke-width="2"/>',igw:'<path d="M-11 11V-3a11 11 0 0 1 22 0v14h-6V-2a5 5 0 0 0-10 0v13z" fill="#fff"/>',gep:'<path d="M-9 11V-11H9V11z" fill="#fff"/><circle cx="5" r="2" fill="#2c8a57"/>',iep:'<rect x="-11" y="-9" width="22" height="18" fill="#fff"/><path d="M0-9V9M-11 0h22" stroke="#2c8a57" stroke-width="2.500"/>',waf:'<path d="M0-12L11-8V1Q10 8 0 12Q-10 8-11 1V-8z" fill="#fff"/>'};
+const piece=(k,t,x,y,w,o={})=>{const p=PT[t],c=p.c||'#75818d';return `<g data-k="${k}" role="button" tabindex="0" aria-label="${esc(o.a||p.n)}"><rect x="${x}" y="${y}" width="${w}" height="46" rx="8" fill="${o.gh?'#fffdf6':c}" ${o.gh?`stroke="${c}" stroke-dasharray="4 3" stroke-width="2"`:''}/><g transform="translate(${x+w/2} ${y+17})">${o.gh?'':GL[t]||'<circle r="9" fill="#fff" opacity=".9"/>'}</g>`+T(x+w/2,y+(o.gh?28:41),o.l||p.l,12,o.gh?K:c===Y?K:W,'text-anchor="middle" font-weight="700"')+'</g>'};
+const slot=(k,x,y,w,h,l)=>`<g data-k="${k}" role="button" tabindex="0" aria-label="${l}に部品を置く"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="#fffdf6" fill-opacity=".6" stroke="#8b97a3" stroke-width="2" stroke-dasharray="5 4"/>${T(x+w/2,y+h/2+7,'＋',18,'#5b6876','text-anchor="middle"')}</g>`;
+const SX=k=>k[0]==='a'?14:184,SY=k=>192+k[1]*85;
+let PO={};
+function draw(){const h=[];PO={net:[180,30],s3:[0,0]};const pt=(k,x,y)=>PO[k]=[x,y];
+ h.push('<rect width="360" height="462" fill="#bfe3f2"/><rect width="360" height="44" fill="#a9b1b8"/>'+T(10,18,'インターネット',13,K,'font-weight="700"')+`<g transform="translate(180 40) scale(.62)"><circle cy="-34" r="11" fill="#f8d7b0"/><rect x="-11" y="-23" width="22" height="22" rx="8" fill="#5b6876"/></g>`+(Q.id==='k3'?`<g transform="translate(236 40) scale(.62)"><circle cy="-34" r="11" fill="#f8d7b0"/><path d="M-11-38h22v6h-22z" fill="#1d2b3a"/><rect x="-11" y="-23" width="22" height="22" rx="8" fill="#1d2b3a"/></g>`+T(250,32,'いたずら',13):''));
+ h.push('<rect x="4" y="48" width="352" height="410" rx="12" fill="#dff0d0" stroke="#7fa35b" stroke-width="3"/>'+T(12,64,'AWS（東京リージョン）　ここは敷地の外',13,K,'font-weight="700"'));
+ S.reg.forEach((t,i)=>{const x=12+i*68;h.push(t?piece('r:'+i,t,x,70,64):slot('r:'+i,x,70,64,46,'敷地の外'));if(t)pt(t,x+32,93)});
+ if(!S.vpc)h.push(`<g data-k="vpc" role="button" tabindex="0" aria-label="空き地に部品を置く"><rect x="10" y="126" width="340" height="326" rx="12" fill="#fffdf6" fill-opacity=".5" stroke="#8b97a3" stroke-width="3" stroke-dasharray="8 6"/>${T(180,280,'＋ まだ何も無い空き地',18,K,'text-anchor="middle" font-weight="700"')}${T(180,306,'押して、部品を選ぶ',14,K,'text-anchor="middle"')}</g>`);
+ else{h.push('<rect x="8" y="122" width="344" height="332" rx="10" fill="#cfe3a8" stroke="#2f6fc4" stroke-width="3"/>'+T(16,142,'VPC',15,B,'font-weight="700"')+T(16,160,'敷地のふち',12.5));
+  S.edge.forEach((t,i)=>{const x=122+i*76;h.push(t?piece('e:'+i,t,x,126,70):slot('e:'+i,x,126,70,46,'敷地のふち'));if(t)pt(t,x+35,149)});
+  h.push(T(95,188,'AZ 1',13,K,'text-anchor="middle" font-weight="700"')+T(265,188,'AZ 2',13,K,'text-anchor="middle" font-weight="700"'));
+  for(const k of SK){const x=SX(k),y=SY(k),b=S.sub[k];pt('sub@'+k,x+81,y+4);if(!b){h.push(slot('s:'+k,x,y,162,80,SN(k)));continue}
+   const c=b.rt==='igw'?R:b.rt?'#9a6b00':B,l=b.rt==='igw'?'外への道あり':b.rt?'NATへの道':'外への道なし';
+   h.push(`<g data-k="s:${k}" role="button" tabindex="0" aria-label="${SN(k)}の部屋。${l}"><rect x="${x}" y="${y}" width="162" height="80" rx="8" fill="#fffdf6" stroke="${c}" stroke-width="3"/><path d="M${x} ${y+20}v-12q0-8 8-8h146q8 0 8 8v12z" fill="${c}"/>${T(x+8,y+15,l,13,W,'font-weight="700"')}${b.nacl?T(x+154,y+15,'関所',13,W,'text-anchor="end" font-weight="700"'):''}</g>`);
+   const l2=inSub(S,k);l2.forEach((i,n)=>{const px=x+5+n*51;h.push(piece(i.t==='alb'||i.t==='rds'?i.t:'i:'+i.id,i.t,px,y+27,49,i.t==='rds'&&i.sb?{gh:!i.on,l:i.on?'予備':'候補',a:'帳簿の部屋（'+SN(k)+'）'}:{a:PT[i.t].n+'（'+SN(k)+'）'}));pt(i.t==='alb'||i.t==='rds'?i.t+'@'+k:i.id,px+25,y+50)});
+   if(l2.length<3){const px=x+5+l2.length*51;h.push(`<g data-k="p:${k}" role="button" tabindex="0" aria-label="${SN(k)}の部屋に部品を置く"><rect x="${px}" y="${y+27}" width="49" height="46" rx="8" fill="#fffdf6" stroke="#8b97a3" stroke-width="2" stroke-dasharray="4 3"/>${T(px+25,y+57,'＋',17,'#5b6876','text-anchor="middle"')}</g>`)}}}
+ $('kb').innerHTML=h.join('')+'<g id="kt"></g>';$('kc').textContent=cost(S)}
+const line=t=>{$('kl').textContent=t};
+/* ---- 手前に出る紙 ---- */
+const box=h=>{$('ks').innerHTML='<div class="in">'+h+'</div>';$('ks').hidden=false;document.body.style.overflow='hidden';$('ks').querySelector('h2')?.focus()};
+const shut=()=>{$('ks').hidden=true;$('ks').innerHTML='';document.body.style.overflow='';hold=null};
+const bt=(a,t,c='c')=>`<button class="${c}" data-a="${a}">${t}</button>`;
+function shelf(pl,msg=''){hold=pl;const w=!pl?'':pl==='vpc'?'空き地':pl[0]==='r'?'敷地の外':pl[0]==='e'?'敷地のふち':SN(pl.slice(2));
+ box(`<div class="tp"><h2 tabindex="-1">部品の棚</h2>${bt('x','とじる','sm')}</div><p class="wh">${w?'置く所：'+w:'何ができる部品か、ここで見られる。置くときは、町の「＋」を押してね。'}</p><p class="ms" role="status">${esc(msg)}</p>`+GN.map((g,i)=>`<h3>${g}</h3>`+Object.keys(PT).filter(k=>PT[k].g===i).map(k=>`<button class="pt" data-a="put:${k}"><b>${esc(PT[k].n)}</b><i>${PT[k].how?'設定':PT[k].y?'費用 '+PT[k].y:'無料'}</i><span>${esc(PT[k].j)}</span></button>`).join('')).join(''))}
+const full=k=>inSub(S,k).length>=3;
+function put(t){const p=PT[t],pl=hold;if(p.how)return say(p.how);if(!pl)return say('置くときは、町の「＋」を押してね。');const nw=pl==='vpc'?'vpc':pl[0]==='r'?'reg':pl[0]==='e'?'edge':'in',k=pl.slice(2);
+ if(p.at==='vpc'){if(S.vpc)return say('敷地は、もうある。');if(nw!=='vpc')return say('VPCは、下の空き地に作るよ。');S.vpc=1;return done()}
+ if(p.at==='reg'){if(S.reg.includes(t))return say('それは、もう置いてある。');if(nw!=='reg')return say(p.n+'は、敷地（VPC）の外にいる係。上の段の「＋」に置くよ。');S.reg[+k]=t;return t==='s3'||t==='waf'?done('r:'+k):done()}
+ if(!S.vpc)return say('先に、VPCで敷地を作ろう。');
+ if(p.at==='edge'){if(S.edge.includes(t))return say('それは、もう置いてある。');if(nw!=='edge')return say(p.n+'は、敷地のふちに付けるもの。「敷地のふち」の「＋」に置くよ。');S.edge[+k]=t;return t==='gep'?done('e:'+k):done()}
+ if(nw!=='in')return say(t==='sub'?'部屋は、AZの中に作る。AZの下の「＋」を押してね。':p.n+'は、部屋（サブネット）の中に置くもの。');
+ if(t==='sub'){if(S.sub[k])return say('そこには、もう部屋がある。');S.sub[k]={rt:'',nacl:''};return done('s:'+k)}
+ if(!S.sub[k])return say('まだ部屋が無い。先に、サブネットを作ろう。');if(full(k))return say('この部屋は、もういっぱい。');
+ if(t==='alb'||t==='rds'){if(S[t]){if(S[t].subs.includes(k))return say('この部屋には、もうある。');if(t==='alb'&&S.alb.subs.some(x=>x[0]===k[0]))return say('ALBを置けるのは、1つのAZにつき1部屋だけ。');S[t].subs.push(k)}else S[t]=t==='alb'?{subs:[k],from:'',tg:[]}:{subs:[k],from:'',multi:0,pub:0};return done(t)}
+ const i={id:'n'+S.no++,t,k};if(t==='ec2')Object.assign(i,{pub:0,from:'',perm:''});S.it.push(i);return done(t==='ec2'?'i:'+i.id:'')}
+const say=t=>{const m=$('ks').querySelector('.ms');if(m){m.textContent=t;$('ks').firstChild.scrollTop=0}else line(t)};
+const done=o=>{beep(true);shut();keep();draw();if(o)setup(o)};
+const rad=(f,l,v)=>'<div class="ch">'+l.map(([x,t,off])=>`<button data-a="set:${f}:${x}" aria-pressed="${v===x}" ${off?'disabled':''}>${esc(t)}</button>`).join('')+'</div>';
+const chk=(f,l,v)=>'<div class="ch">'+l.map(([x,t])=>`<button data-a="tog:${f}:${x}" aria-pressed="${v.includes(x)}">${v.includes(x)?'✓ ':''}${esc(t)}</button>`).join('')+'</div>';
+let now='';
+function setup(o){now=o;let n,j,b='';const subs=Object.keys(S.sub).sort().map(k=>[k,SN(k)]);
+ if(o[0]==='s'){const k=o.slice(2),u=S.sub[k];n='サブネット（'+SN(k)+'）';j=PT.sub.j;b='<h3>外への道（ルートテーブル）</h3>'+rad('rt',[['','外への道なし'],['igw','インターネットの出入口へ'+(S.edge.includes('igw')?'':'（まだ無い）'),!S.edge.includes('igw')],...S.it.filter(i=>i.t==='nat').map(i=>[i.id,'NATへ（'+SN(i.k)+'）'])],u.rt)+'<h3>関所（ネットワークACL）</h3><p>番号の小さい決まりから順に見て、当てはまったら、そこで決まる。</p>'+rad('nacl',[['','100番：全部通す'],['b','90番：いたずらの番地を止める　100番：全部通す'],['z','100番：全部通す　110番：いたずらの番地を止める']],u.nacl)}
+ else if(o==='alb'){n=PT.alb.n;j=PT.alb.j;b='<h3>置く部屋</h3>'+chk('subs',subs,S.alb.subs)+'<h3>入口（セキュリティグループ）</h3>'+rad('from',FROM,S.alb.from)+'<h3>行き先のサーバー</h3>'+(srv(S).length?chk('tg',srv(S).map((i,x)=>[i.id,'サーバー'+(x+1)+'（'+SN(i.k)+'）']),S.alb.tg):'<p>まだサーバーが無い。置いたら、ここで選ぶ。</p>')}
+ else if(o==='rds'){n=PT.rds.n;j=PT.rds.j;b='<h3>使ってよい部屋</h3><p>最初に選んだ部屋で動く。いまは'+SN(S.rds.subs[0])+'。</p>'+chk('subs',subs,S.rds.subs)+'<h3>予備（マルチAZ）</h3>'+rad('multi',[['0','予備なし　費用 4'],['1','別のAZに予備を置く　費用 8']],String(S.rds.multi))+'<h3>入口（セキュリティグループ）</h3>'+rad('from',FROM,S.rds.from)+'<h3>外からの見え方</h3>'+rad('pub',[['0','外から見えない'],['1','外から見える（パブリックアクセス）']],String(S.rds.pub))}
+ else if(o[0]==='i'){const i=S.it.find(x=>x.id===o.slice(2)),p=PT[i.t];n=p.n+'（'+SN(i.k)+'）';j=p.j;if(i.t==='ec2')b='<h3>入口（セキュリティグループ）</h3>'+rad('from',FROM,i.from)+'<h3>パブリックIP</h3>'+rad('pub',[['0','付けない'],['1','付ける']],String(i.pub))+'<h3>権限</h3>'+rad('perm',PERM,i.perm)+(S.alb?'<p>ALBの行き先に入れるのは、ALBの設定から。</p>':'');if(i.t==='nat')b='<p>この扉を使う部屋のほうを押して、「外への道」でこのNATを選ぶ。ここで使うのは、AZごとに置く型。</p>'}
+ else{const t=o[0]==='e'?S.edge[+o.slice(2)]:S.reg[+o.slice(2)];n=PT[t].n;j=PT[t].j;if(t==='gep')b='<h3>この裏口を使う部屋</h3>'+(subs.length?chk('gep',subs,S.gep):'<p>まだ部屋が無い。</p>');if(t==='s3')b='<h3>倉庫の見せ方</h3>'+rad('s3pub',[['0','公開しない'],['1','だれでも読める']],String(S.s3pub));if(t==='waf')b='<h3>付ける相手</h3>'+(S.alb?rad('waf',[['0','付けない'],['1','ALBに付けて、いたずらの番地を止める']],String(S.waf)):'<p>付ける相手（ALB）が、まだ無い。</p>');if(t==='igw')b='<p>置いただけでは通れない。通したい部屋を押して、「外への道」で選ぶ。</p>'}
+ box(`<div class="tp"><h2 tabindex="-1">${esc(n)}</h2>${bt('x','できた','sm')}</div><p>${esc(j)}</p><p class="ms" role="status"></p>${b}${bt('del','これを片づける','c dl')}`)}
+function change(kind,f,v){const o=now,st=$('ks').firstChild.scrollTop,tgt=o[0]==='s'?S.sub[o.slice(2)]:o==='alb'?S.alb:o==='rds'?S.rds:o[0]==='i'?S.it.find(x=>x.id===o.slice(2)):S;
+ if(kind==='set')tgt[f]=['pub','multi','s3pub','waf'].includes(f)?+v:v;
+ else{const l=f==='gep'?S.gep:tgt[f],i=l.indexOf(v);if(i>=0){if(f==='subs'&&l.length===1)return say('最後の1部屋は外せない。要らないなら、片づけよう。');l.splice(i,1)}else{if(f==='subs'&&full(v))return say('その部屋は、もういっぱい。');if(o==='alb'&&f==='subs'&&l.some(k=>k[0]===v[0]))return say('ALBを置けるのは、1つのAZにつき1部屋だけ。');l.push(v)}}
+ keep();draw();setup(o);$('ks').firstChild.scrollTop=st}
+function del(){const o=now;if(o[0]==='s'){const k=o.slice(2);if(inSub(S,k).length)return say('中に物がある。先に、中の物を片づけよう。');delete S.sub[k];S.gep=S.gep.filter(x=>x!==k)}else drop(S,o[0]==='i'?o.slice(2):o);shut();keep();draw()}
+/* ---- 動かす ---- */
+const nap=ms=>new Promise(r=>setTimeout(r,ms));
+async function run(){if(busy)return;busy=1;const my=++tok,J=judge(),rq=RQ(),slow=matchMedia('(prefers-reduced-motion:reduce)').matches?0:1;$('kumi').classList.add('go1');$('kb').scrollIntoView({block:'nearest'});draw();
+ for(let i=0;i<J.res.length;i++){const r=J.res[i];if(my!==tok)return;line(rq[i]+'？');const t=$('kt');t.innerHTML='';
+  if(r.d)t.innerHTML=`<rect x="${r.d==='a'?12:182}" y="176" width="166" height="272" rx="8" fill="#1d2b3a" opacity=".72"/>${T(r.d==='a'?95:265,316,'停電',26,W,'text-anchor="middle" font-weight="700"')}`;
+  const pts=(r.path||[]).map(k=>PO[k]).filter(Boolean),col=r.ok?G:R;if(pts.length){const g=document.createElementNS(NS,'g');g.innerHTML=`<path d="M${pts.map(p=>p.join(' ')).join('L')}" fill="none" stroke="${col}" stroke-width="5" stroke-linejoin="round" stroke-dasharray="1 9" stroke-linecap="round"/><circle r="9" fill="${Y}" stroke="${K}" stroke-width="3"/>`;t.append(g);const c=g.lastChild;c.setAttribute('transform',`translate(${pts[0]})`);
+   if(slow)for(let j=1;j<pts.length;j++){const[a,b]=[pts[j-1],pts[j]],t0=performance.now();await new Promise(q=>{const f=n=>{const k=Math.min(1,(n-t0)/300);c.setAttribute('transform',`translate(${a[0]+(b[0]-a[0])*k} ${a[1]+(b[1]-a[1])*k})`);k<1&&my===tok?requestAnimationFrame(f):q()};requestAnimationFrame(f)})}
+   if(my!==tok)return;const e=pts[pts.length-1];c.setAttribute('transform',`translate(${e})`);t.insertAdjacentHTML('beforeend',`<g transform="translate(${e[0]} ${e[1]})"><circle r="15" fill="${col}" stroke="#fff" stroke-width="3"/>${r.ok?'<path d="M-7 0l5 6 9-11" stroke="#fff" stroke-width="4" fill="none"/>':'<path d="M-6-6L6 6M6-6L-6 6" stroke="#fff" stroke-width="4"/>'}</g>`)}
+  beep(r.ok);line((r.ok?'まる。':'ばつ。')+(r.why||rq[i]));await nap(slow?(r.ok?750:1500):60)}
+ if(my!==tok)return;busy=0;$('kumi').classList.remove('go1');result(J)}
+function result(J){const rq=RQ(),best=mem.star[Q.id]||0;if(J.star>best)mem.star[Q.id]=J.star;if(J.pass){mem.win=mem.win||{};mem.win[Q.id]=cp(S)}keep();line(J.pass?'依頼は全部かなった。':'足りないところを直そう。');
+ const ep=[...new Set(J.res.filter(r=>!r.ok&&r.ep).map(r=>r.ep))].slice(0,2).map(id=>EP.findIndex(e=>e.id===id)).filter(i=>i>=0),nx=PQ[PQ.indexOf(Q)+1];
+ box(`<div class="tp"><h2 tabindex="-1">${J.pass?'依頼が、全部かなった':'まだ、かなっていない'}</h2>${bt('x','町を見る','sm')}</div>${J.pass?`<p class="st" role="img" aria-label="星${J.star}つ">${'★'.repeat(J.star)}<s>${'★'.repeat(3-J.star)}</s></p>`:''}<ul class="rs">${J.res.map((r,i)=>`<li class="${r.ok?'y':'n'}"><b>${r.ok?'まる':'ばつ'}</b><span>${esc(rq[i])}${r.ok?'':`<small>${esc(r.why)}</small>`}</span></li>`).join('')}</ul>`
+ +(J.w.length?`<h3>効いていない部品</h3>${J.w.map(t=>`<p>${esc(t)}</p>`).join('')}`:'')+(J.t.length?`<h3>もっと良くするなら</h3>${J.t.map(t=>`<p>${esc(t)}</p>`).join('')}`:'')
+ +(J.pass?`<h3>絵と、試験の言葉</h3><p>${esc(Q.m)}</p><dl class="key">${Q.k.map(a=>`<div><dt>${esc(a[0])}</dt><dd>${esc(a[1])}</dd></div>`).join('')}</dl>${J.star===3&&nx?bt('q:'+nx.id,'つぎの依頼：'+nx.t,'go'):bt('x',J.star<3?'星3つをねらう':'町を見る','go')}`:bt('x','組み直す','go')+ep.map(i=>bt('ep:'+i,'この話を見る：'+esc(EP[i].t))).join(''))+bt('home','一覧へ'))}
+function ask(){box(`<div class="tp"><h2 tabindex="-1">${esc(Q.t)}</h2>${bt('x','町へ','sm')}</div><p class="q">${esc(Q.ask)}</p><h3>かなえること</h3><ul class="dt">${RQ().map(t=>`<li>${esc(t)}</li>`).join('')}</ul>${Q.prev||Q.id==='k2'?mem.win&&mem.win.k1?bt('prev','前の店（町に店を開く）を持ってくる'):Q.prev?'<p>「町に店を開く」をかなえると、その店をここに持ってこられる。</p>':'':''}${bt('hint','手がかりを見る')}<div id="kh">${Q.h.slice(0,hint).map(t=>`<p>${esc(t)}</p>`).join('')}</div>${bt('wipe','まっさらにする')}<h3>星の付き方</h3><p>星1つ：依頼が全部かなう。星2つ：効いていない部品が無い。星3つ：いちばん安くて、守りも二重。</p><h3>ゲームで省いたこと</h3><p>費用の数字は、高い安いの順をまねた目安で、本当の料金ではない。番地の範囲、ポート番号、出ていく側の決まりは省いた。棚にあるのは、AWSの部品の一部だけ。</p>`)}
+function start(id){stop();tok++;busy=0;Q=PQ.find(q=>q.id===id);S=mem.st[id]||NEW();hint=0;$('home').hidden=$('play').hidden=true;$('kumi').hidden=false;$('kumi').classList.remove('go1');$('kn').textContent=Q.t;line('「＋」を押して、部品を置いていこう。');draw();scrollTo(0,0);if(!S.vpc)ask()}
+function leave(){tok++;busy=0;shut();$('kumi').hidden=true}
+function menu(){const m=$('kq');m.innerHTML='<h2>組み立てて動かす</h2><p>まっさらなAWSに、自分で部品を選んで置く。動かして、依頼がかなうか確かめよう。1日目から6日目の話で、ほとんど解ける。帳簿の予備の話は25日目だけど、手がかりに書いてある。</p>'+PQ.map((q,i)=>`<button class="pl" data-q="${q.id}"><i>${i+1}</i><span><b>${esc(q.t)}</b><em>${mem.star[q.id]?'<u aria-hidden="true">'+'★'.repeat(mem.star[q.id])+'</u>星'+mem.star[q.id]+'つ':'まだ'}</em></span></button>`).join('');m.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>start(b.dataset.q))}
+function tap(k){if(busy)return;if(k==='vpc'||k[0]==='p')return shelf(k==='vpc'?k:'s:'+k.slice(2));if(k[0]==='s')return S.sub[k.slice(2)]?setup(k):shelf(k);if(k[0]==='e'&&k[1]===':')return S.edge[+k.slice(2)]?setup(k):shelf(k);if(k[0]==='r'&&k[1]===':')return S.reg[+k.slice(2)]?setup(k):shelf(k);setup(k)}
+$('kb').addEventListener('click',e=>{const g=e.target.closest('[data-k]');if(g)tap(g.dataset.k)});$('kb').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const g=e.target.closest('[data-k]');if(g){e.preventDefault();tap(g.dataset.k)}}});
+$('ks').addEventListener('click',e=>{if(e.target===$('ks'))return shut();const b=e.target.closest('[data-a]');if(!b)return;const[a,x,...y]=b.dataset.a.split(':');
+ if(a==='x')shut();else if(a==='put')put(x);else if(a==='set'||a==='tog')change(a,x,y.join(':'));else if(a==='del')del();else if(a==='hint'){hint=Math.min(Q.h.length,hint+1);$('kh').innerHTML=Q.h.slice(0,hint).map(t=>`<p>${esc(t)}</p>`).join('');if(hint===Q.h.length)b.hidden=true}
+ else if(a==='wipe'||a==='prev'){if(S.vpc&&b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='いまの町は消える。もう一度押すと決まり';return}S=a==='wipe'?NEW():{...cp(mem.win.k1),prev:1};keep();shut();draw();line(a==='wipe'?'まっさらになった。':'前の店を持ってきた。足りない物を足そう。')}
+ else if(a==='q'){shut();start(x)}else if(a==='ep'){leave();play(+x)}else if(a==='home')home()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('ks').hidden)shut()});
+$('kr').onclick=run;$('ka').onclick=()=>{if(!busy)ask()};$('kp').onclick=()=>{if(!busy)shelf('')};$('kx').onclick=()=>home();
+return{menu,leave,start,PQ,_:{get S(){return S},set S(v){S=v},get Q(){return Q},judge,NEW,draw,tests,cost,PT}}})();
+
 const DAYS={1:'AWSの土台',2:'IAMの基本',3:'権限を借りる',4:'VPCの骨組み',5:'通信をしぼる、内側でつなぐ',6:'組織と、データを守る',7:'鍵と証明書',8:'外の攻撃から守る',9:'見つける、調べる、記録する',10:'利用者、秘密、サーバーへの入り方',11:'社内とつなぐ',13:'S3の置き場所と寿命',14:'ブロックとファイル',15:'バックアップと災害対策',16:'EC2の選び方',17:'振り分けと台数の調整',19:'待ち行列と通知',20:'イベントと手順の管理',21:'サーバーレス',22:'コンテナ',23:'分けて作る、まとめて配る',25:'RDSを止めない、のばす',26:'Auroraで伸ばす',27:'DynamoDB',28:'用途に合わせたDB',29:'移す',31:'Route 53で行き先を決める',32:'エッジで速くする',33:'多くのネットワークをつなぐ',34:'データをAWSへ運ぶ',35:'流れ続けるデータを受ける',37:'たまったデータを分析する',38:'AIの部品と、監視',39:'計算の費用を下げる',40:'保存とDBの費用を下げる',41:'通信の費用と、費用を見る道具'};
 /* ---- 進行 ---- */
 const show=t=>esc(t).replace(/\{(.+?)\}/g,'<mark>$1</mark>');
@@ -1572,7 +1773,7 @@ function nextUp(){const seen=e=>store[e.id]?.seen||0;let nx=EP.findIndex(e=>!isR
 const isRead=e=>!!store[e.id]?.read;
 function readBtn(e,after){const b=document.createElement('button');b.className='rd';const d=()=>{const v=isRead(e);b.textContent=v?'✓ 読んだよ':'読んだよ';b.setAttribute('aria-pressed',v);b.setAttribute('aria-label',e.t+'：読んだよマーク'+(v?'（付いている。押すと外す）':'（押すと付く）'))};
  b.onclick=()=>{store[e.id]={...store[e.id],read:!isRead(e),at:Date.now()};save();sync();d();after&&after()};d();return b}
-function home(){stop();$('play').hidden=true;$('home').hidden=false;list();scrollTo(0,0);sync()}
+function home(){stop();KUMI.leave();KUMI.menu();$('play').hidden=true;$('home').hidden=false;list();scrollTo(0,0);sync()}
 let openDay=null;
 function list(){const nx=nextUp();if(openDay===null)openDay=EP[nx].day;
  $('list').innerHTML='';EP.forEach((e,i)=>{if(!i||EP[i-1].day!==e.day){const h=document.createElement('li'),d=e.day,all=EP.filter(x=>x.day===d),b=document.createElement('button');h.className='day';const op=openDay===d;b.setAttribute('aria-expanded',op);b.innerHTML=`<span>${op?'▼':'▶'} ${d}日目：${DAYS[d]}</span><small>${all.filter(isRead).length} / ${all.length}</small>`;b.onclick=()=>{openDay=op?0:d;list()};h.append(b);$('list').append(h)}if(openDay!==e.day)return;const o=store[e.id],li=document.createElement('li');li.innerHTML=`<button class="pl"><i style="background:${e.c}">${i+1}</i><span><b>${esc(e.t)}</b>${esc(e.d)}${o?.seen?` <em>${o.ok?'問題まる':'見た'}</em>`:''}</span></button>`;li.firstChild.onclick=()=>play(i);li.append(readBtn(e,list));$('list').append(li)})}

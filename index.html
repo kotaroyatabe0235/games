@@ -1,13 +1,12 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8"><title>games</title>
-<script data-ban>(()=>{const V='72d721c2',K='ban:'+location.pathname.replace(/[^/]*$/,'');let used=false;for(const e of['pointerdown','keydown'])addEventListener(e,()=>{used=true},{capture:true,passive:true});
+<script data-ban>(()=>{const V='7a6eb621',K='ban:'+location.pathname.replace(/[^/]*$/,'');let used=false;for(const e of['pointerdown','keydown'])addEventListener(e,()=>{used=true},{capture:true,passive:true});
 const get=(s,k)=>{try{return s.getItem(k)}catch{return null}},put=(s,k,v)=>{try{s.setItem(k,v)}catch{}};
 const check=async()=>{try{const r=await fetch('ban.json?'+Date.now(),{cache:'no-store'});if(!r.ok)return;const b=await r.json(),now=JSON.stringify(b.f),old=get(localStorage,K);if(b.v===V&&(!old||old===now)){put(localStorage,K,now);return}
 const o=JSON.parse(old||'{}'),L=Object.keys(b.f).filter(f=>/html$/.test(f)?b.v!==V:old&&o[f]&&o[f]!==b.f[f]).map(f=>f==='index.html'?'./':f);
 const me=await(await fetch(location.pathname,{cache:'reload'})).text();if(!me.includes("V='"+b.v+"'"))return;
 await Promise.all(L.map(f=>fetch(f,{cache:'reload'}).then(r=>r.blob())));put(localStorage,K,now);if(used||get(sessionStorage,K)===b.v)return;put(sessionStorage,K,b.v);if(b.v!==V||L.length)location.reload()}catch{}};
 check();addEventListener('pageshow',e=>{if(e.persisted){used=false;check()}})})()</script>
-
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="description" content="ブラウザですぐ遊べるゲームの置き場。スマホでもパソコンでも動く"><meta name="theme-color" content="#14122b">
 <link rel="icon" href="icon-32.png" sizes="32x32" type="image/png"><link rel="icon" href="icon-192.png" sizes="192x192" type="image/png"><link rel="apple-touch-icon" href="icon-180.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap">
@@ -36,8 +35,8 @@ main{display:grid;gap:26px;max-width:1500px;margin:auto}
 </style></head><body>
 <header><img src="icon-192.png" alt=""><div><h1>games</h1><p>開いたらすぐ遊べる、ゲームの置き場。</p></div></header>
 <main>
-<a class="g r" href="wangan/"><span class="f"><img src="btn-wangan.jpg" alt=""><span class="c"><span><b>湾岸スプリント</b><small>橋を渡って湾岸線へ。6台で競う首都高のレース。</small></span><span class="go">走る</span></span></span></a>
+<a class="g r" href="wangan/"><span class="f"><img src="btn-wangan.jpg" alt=""><span class="c"><span><b>湾岸スプリント</b><small>首都高といろは坂を6台で競う。救急車もパトカーもいる。</small></span><span class="go">走る</span></span></span></a>
 <a class="g" href="hoshi/"><span class="f"><img src="btn-hoshi.jpg" alt=""><span class="c"><span><b>星が落ちる前に</b><small>全4話の空戦。武装を選んで、僚機と出撃する。</small></span><span class="go">出撃</span></span></span></a>
 <a class="g y" href="noutore/"><span class="f"><img src="btn-noutore.jpg" alt=""><span class="c"><span><b>脳トレ</b><small>見る、覚える、読む。1日7分の練習。</small></span><span class="go">始める</span></span></span></a>
-<a class="g s" href="saa/"><span class="f"><img src="btn-saa.jpg" alt=""><span class="c"><span><b>見てればわかるSAA</b><small>AWSの試験の中身を、町のアニメで。1本1分、全146本。</small></span><span class="go">見る</span></span></span></a>
+<a class="g s" href="saa/"><span class="f"><img src="btn-saa.jpg" alt=""><span class="c"><span><b>SAA対策</b><small>まっさらなAWSを組み立てるパズルと、1本1分のアニメ146本。</small></span><span class="go">見る</span></span></span></a>
 </main></body></html>
