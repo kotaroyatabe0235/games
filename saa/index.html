@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>SAA対策</title>
-<script data-ban>(()=>{const V='a3736e94',K='ban:'+location.pathname.replace(/[^/]*$/,'');let used=false;for(const e of['pointerdown','keydown'])addEventListener(e,()=>{used=true},{capture:true,passive:true});
+<script data-ban>(()=>{const V='8dbbaf53',K='ban:'+location.pathname.replace(/[^/]*$/,'');let used=false;for(const e of['pointerdown','keydown'])addEventListener(e,()=>{used=true},{capture:true,passive:true});
 const get=(s,k)=>{try{return s.getItem(k)}catch{return null}},put=(s,k,v)=>{try{s.setItem(k,v)}catch{}};
 const check=async()=>{try{const r=await fetch('ban.json?'+Date.now(),{cache:'no-store'});if(!r.ok)return;const b=await r.json(),now=JSON.stringify(b.f),old=get(localStorage,K);if(b.v===V&&(!old||old===now)){put(localStorage,K,now);return}
 const o=JSON.parse(old||'{}'),L=Object.keys(b.f).filter(f=>/html$/.test(f)?b.v!==V:old&&o[f]&&o[f]!==b.f[f]).map(f=>f==='index.html'?'./':f);
@@ -1768,6 +1768,7 @@ function end(n,clean){const e=EP[n],o=store[e.id]||{};store[e.id]={...o,seen:(o.
  const mk=(t,f,c='go')=>{const b=document.createElement('button');b.className=c;b.textContent=t;b.onclick=f;box.append(b)};
  box.append(readBtn(e));if(n+1<EP.length)mk('つぎ：'+EP[n+1].t,()=>play(n+1));mk('もう一度見る',()=>play(n),'c');mk('一覧へ',home,'c');scrollTo(0,0)}
 const sync=()=>{};   // 記録はこのブラウザの中だけ
+{const h=/^#k=([\w.-]+)$/.exec(location.hash);if(h){h[1].split('-').forEach(x=>{const[i,f]=x.split('.');if(!EP.some(e=>e.id===i)||!/^[01]{3}$/.test(f||''))return;const o=store[i]||{};store[i]={...o,read:!!o.read||f[0]==='1',seen:Math.max(o.seen||0,+f[1]),ok:Math.max(o.ok||0,+f[2])}});save();history.replaceState(null,'',location.pathname)}}   // 家のページから持ってきた印を足す
 function nextUp(){const seen=e=>store[e.id]?.seen||0;let nx=EP.findIndex(e=>!isRead(e)&&!seen(e));if(nx<0)nx=EP.findIndex(e=>!isRead(e));const all=nx<0;if(all)nx=EP.reduce((a,e,i)=>seen(e)<seen(EP[a])?i:a,0);
  $('next').innerHTML=`<small>${all?'全部読んだ。もう一度見るなら':'つぎに見る'}</small>${esc(EP[nx].t)}`;$('next').onclick=()=>play(nx);$('cnt').textContent=`読んだよ ${EP.filter(isRead).length} / ${EP.length}`;return nx}
 const isRead=e=>!!store[e.id]?.read;
