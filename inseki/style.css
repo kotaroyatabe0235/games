@@ -45,3 +45,9 @@ a,button.t{display:inline-flex;align-items:center;min-height:44px;color:#fff7ee;
 @keyframes ver{0%{opacity:0;transform:scale(1.12)}10%{opacity:1;transform:none}65%{opacity:1}100%{opacity:0}}
 @media (orientation:landscape) and (max-height:520px){#ver{font-size:44px}#ver i{font-size:140px}}
 #act.now i,#act.good i{background:#0b0a1c;border-radius:12px}
+
+.stg{display:flex;align-items:center;gap:8px;margin-bottom:10px}.stg button{flex:none;width:56px;min-height:56px;padding:0;font-size:22px;background:#ffffff1f;color:#fff7ee;box-shadow:none}#sn{flex:1;text-align:center;font:400 25px/1.2 var(--D)}#sn small{display:block;font:700 16px/1.4 "Zen Kaku Gothic New","Hiragino Sans",sans-serif;margin:0;color:#fff7ee}#sn em{display:block;font:400 19px/1.2 sans-serif;letter-spacing:3px;color:#ffc861}#sn i{font-style:normal;color:#4a4470}#go{width:100%;margin-bottom:16px}
+#cue{white-space:pre-line;font-size:clamp(28px,8.4vw,54px)}#cue.sm{font-size:clamp(23px,6.6vw,38px);bottom:45%}
+@media (orientation:landscape) and (max-height:520px){#cue{font-size:36px;bottom:112px}#cue.sm{font-size:30px;bottom:34%}.stg{margin-bottom:6px}#go{margin-bottom:8px}#sn{font-size:21px}#sn small{display:inline;margin-left:10px}#sn em{font-size:15px}}
+
+#et{font-size:clamp(30px,9.2vw,50px);white-space:nowrap}.res b{font-size:clamp(20px,5.8vw,28px)}

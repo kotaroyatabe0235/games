@@ -3,7 +3,7 @@ import * as T from './three.min.js';
 const $=i=>document.getElementById(i),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t,rnd=(a,b)=>a+Math.random()*(b-a);
 const cam=$('cam'),bone=$('bone'),bc=bone.getContext('2d');
 let W=1,H=1;const V={x:0,y:0,w:1,h:1,s:1};   // 映像を画面のどこに、何倍で置いたか
-const G={mode:'title',t:0,score:0,combo:0,best:0,rounds:1,round:0,objs:[],n:{rock:0,rockAll:0,duck:0,duckAll:0,side:0,sideAll:0,step:0},seg:null,lost:false,mute:false};window.G=G;
+const G={mode:'title',t:0,score:0,combo:0,best:0,stage:1,round:0,done:0,base:null,objs:[],n:{rock:0,rockAll:0,duck:0,duckAll:0,side:0,sideAll:0,step:0},seg:null,lost:false,mute:false};window.G=G;
 
 /* ===== カメラと骨格（顔と両肩、見えていれば腕） ===== */
 const J={head:0,sl:11,sr:12,el:13,er:14,hl:15,hr:16,pl:23,pr:24,kl:25,kr:26},SW=.44;   // 長さの単位 L＝腰から足首まで。肩幅はそのおよそ0.44倍
@@ -79,7 +79,7 @@ function voice(t){if(stream||busy){if(ac){tone(784,784,.12,.3);tone(1175,1175,.2
 /* ===== 絵 ===== */
 const rn=new T.WebGLRenderer({canvas:$('cv'),alpha:true,antialias:true,powerPreference:'high-performance'});rn.setClearColor(0,0);
 const scene=new T.Scene(),F=1000,camera=new T.PerspectiveCamera(50,1,20,9000);camera.position.z=F;scene.add(new T.HemisphereLight(0xcfc4ff,0x2a1830,1.5));const sun=new T.DirectionalLight(0xffd9b0,2.6);sun.position.set(-.5,1,.9);scene.add(sun);
-const FAR=5000,LEAD=2,LD=k=>k==='rock'?LEAD:3.2;   // 出てから当たるまでの秒。体ごと動くものは長め
+const FAR=5000,LEAD=2,LD=k=>(k==='rock'?LEAD:3.2)*ST[G.stage-1].ld;   // 出てから当たるまでの秒。体ごと動くものは長め
 function size(){W=innerWidth;H=innerHeight;const r=Math.min(devicePixelRatio||1,1.6);rn.setPixelRatio(r);rn.setSize(W,H,false);camera.fov=2*Math.atan(H/2/F)*180/Math.PI;camera.aspect=W/H;camera.updateProjectionMatrix();place()}
 function place(){const w=cam.videoWidth||3,h=cam.videoHeight||4;V.s=Math.min(W/w,H/h);V.w=w*V.s;V.h=h*V.s;V.x=(W-V.w)/2;V.y=(H-V.h)*.5;document.body.classList.toggle('wide',V.x>4);for(const e of[cam,$('fade')]){e.style.left=V.x+'px';e.style.top=V.y+'px';e.style.width=V.w+'px';e.style.height=V.h+'px'}const f=$('fade').style;f.left=V.x-1+'px';f.width=V.w+2+'px';
   // 裂け目の置き場所：顔より上に入るならまん中に1つ。入らなければ、顔をよけて左右に2つ（石と壁は、来る側の裂け目から出る）
@@ -129,13 +129,15 @@ function drawHands(now){hands.forEach((o,i)=>{const h=B.hand[i],on=!!h&&G.mode==
 
 /* ===== ゲームの流れ ===== */
 const POS=[[.82,.16],[.66,.74],[.6,-.36],[.28,.98]];
-function chart(r){ // 1回ぶんの並び。時刻は拍。少しずつ混ざっていく
-  const L=[];let b=LEAD/BEAT+1,s=1;const rock=(p,d=0)=>{L.push({k:'rock',b,x:s*POS[p][0],y:POS[p][1]});if(d)L.push({k:'rock',b,x:-s*POS[p][0],y:POS[p][1]});s=-s};
-  const pick=n=>[0,1,0,2,1,3][(n*5+r*2)%6];let n=0;
-  for(let i=0;i<8;i++){rock(i<2?0:pick(n++));b+=r?1.5:2}b=Math.ceil(b)+1;
-  for(let i=0;i<4;i++){L.push({k:'beam',b});b+=3;if(i%2||r){rock(1,r>1);b+=2}else b+=1}b+=1;
-  for(let i=0;i<4;i++){const d=i%2?-1:1;L.push({k:'wall',b,d});b+=3;if(r){s=-d;rock(0);b+=2}}b+=1;
-  for(let i=0;i<(r?5:4);i++){rock(pick(n++),i%2);b+=2;rock(pick(n++));b+=r?1:2;rock(pick(n++));b+=2.5;b=Math.ceil(b);L.push(i%2?{k:'wall',b,d:i%4===1?1:-1}:{k:'beam',b});b+=3}
+/* ステージ。q は並び（r 石、d 両手で2つ、b 梁、w 壁）。g は石の、m は梁と壁のあとの間（拍）。ld は出てから当たるまでの長さの倍率。hit は石の当たりの広さ。need は足ぶみの数 */
+const ST=[{n:'石を たたく',q:'rrrrrrrrrrrr',g:3,m:4,ld:1.35,hit:.43,need:8},
+ {n:'しゃがむ',q:'rrrbrrbrrbrrb',g:2.5,m:4,ld:1.25,hit:.4,need:10},
+ {n:'よける',q:'rrwrrwrrwrrwrb',g:2.5,m:4,ld:1.15,hit:.37,need:12},
+ {n:'ぜんぶ まざる',q:'rrbrrwrdbrwrrbrwrd',g:2,m:3.5,ld:1,hit:.35,need:14},
+ {n:'両手で はやく',q:'rdbrwrrdbwrrdwbrdrbdr',g:1.5,m:3,ld:.9,hit:.33,need:17},
+ {n:'隕石の あらし',q:'drrbwrdrbdwrrdbwrddrbrwdrrd',g:1,m:2.5,ld:.8,hit:.33,need:20}],MAXS=ST.length,SESS=3;G.sess=SESS;   // SESS：続けて進むステージの数。休みを入れて約3分半で一区切り
+function chart(n){const c=ST[n-1],L=[];let b=Math.ceil(LD('beam')/BEAT)+1,s=1,w=1,k=0;const P=n===1?[0,1]:n===2?[0,1,2]:[0,1,0,2,1,3];
+  for(const q of c.q){if(q==='b')L.push({k:'beam',b});else if(q==='w'){L.push({k:'wall',b,d:w});w=-w}else{const p=POS[P[k++%P.length]];L.push({k:'rock',b,x:s*p[0],y:p[1]});if(q==='d')L.push({k:'rock',b,x:-s*p[0],y:p[1]});s=-s}b+=q==='b'||q==='w'?c.m:c.g}
   return{L:L.sort((a,c)=>a.b*BEAT-LD(a.k)-c.b*BEAT+LD(c.k)),end:b}}
 /* いま何をすればいいか：次に来るものの絵と、ひとこと。来るまでの残りを帯で出す */
 const PIC={rock:'<circle cx="76" cy="24" r="15" fill="#ff8a3a"/><circle cx="38" cy="28" r="10"/><path d="M38 40v28M38 68l-13 24M38 68l13 24M38 46l26-14M38 46l-17 14"/>',
@@ -149,16 +151,16 @@ let cueT=0;function cue(t,l=1.3){const e=$('cue');e.textContent=t;e.classList.to
 const pops=[...Array(8)].map(()=>{const s=document.createElement('span');$('pops').append(s);return s});let pi=0;
 function pop(t,x,y,c='#ffe27a',z=30){const s=pops[pi=(pi+1)%8];s.className='';s.textContent=t;s.style.cssText=`left:${clamp(x,70,W-70)}px;top:${y}px;color:${c};font-size:${z}px`;void s.offsetWidth;s.className='go'}
 function add(p){G.score+=Math.round(p*(1+Math.min(G.combo,20)*.05));G.combo++}
-function startSeg(k){const t=Math.ceil((G.t+.01)/(BEAT*2))*BEAT*2;if(k==='chart'){const c=chart(G.round);G.seg={k,t,L:c.L,i:0,end:c.end,said:{}}}
-  if(k==='boss'){G.seg={k,t,n0:B.steps,need:14+G.round*3,cnt:0,power:0,ph:0,m:null};snd.open();snd.call('beam');$('gauge').hidden=false}
-  if(k==='rest'){G.seg={k,t,left:15};cue(G.seat?'ひと息':'ひと息。歩いて',15);voice('ひと息。歩きながら、息をととのえて')}}
+function startSeg(k){const t=Math.ceil((G.t+.01)/(BEAT*2))*BEAT*2;if(k==='chart'){G.base={...G.n};cue('ステージ'+G.stage+'\n'+ST[G.stage-1].n,2.4);const c=chart(G.stage);G.seg={k,t,L:c.L,i:0,end:c.end,said:{}}}
+  if(k==='boss'){G.seg={k,t,n0:B.steps,need:ST[G.stage-1].need,cnt:0,power:0,ph:0,m:null};snd.open();snd.call('beam');$('gauge').hidden=false}
+  if(k==='rest'){G.seg={k,t,left:14};$('cue').classList.add('on','sm')}}
 function spawn(d,t){const o={...d,t:t+d.b*BEAT,born:G.t,done:false},g=o.k;const mk=(geo,mat)=>{const m=new T.Mesh(geo,mat);scene.add(m);return m};
   if(g==='rock'){const hw=Math.max(.45,room()-.3),up=B.top/(eye.sw/SW)-.3;o.side=o.x<0?-1:1;const bx=clamp(B.x,-.3,.3);o.y=Math.min(o.y,up);if(o.y>-.15&&o.y<.74&&Math.abs(o.x)<.56)o.x=o.side*.56;o.x=clamp(bx+o.x,-hw,hw);o.m=mk(GR[Math.random()*3|0],M.rock);o.g=spr(TG,0xff7a2a);o.a=spr(TR,0xffc46a);o.b2=spr(TR,0xffffff);o.w=[rnd(-3,3),rnd(-3,3)];G.n.rockAll++}
   if(g==='beam'){o.m=mk(GBeam,M.beam);o.x=0;o.y=.5;G.n.duckAll++}if(g==='wall'){o.m=mk(GWall,M.wall);o.x=o.d*.52;o.y=-.15;o.side=o.d;G.n.sideAll++}
   G.objs.push(o)}
 function kill(o){scene.remove(o.m);for(const s of[o.g,o.a,o.b2])if(s){scene.remove(s);s.material.dispose()}o.dead=true}
 const at=(o,p)=>{const k=(F+FAR)/F,tx=SX(o.x)-W/2,ty=H/2-SY(o.y),mid=split&&o.k==='beam',sx=split&&!mid?SX(0)-W/2+(o.side||1)*riftX:0,sy=mid?H*.05:riftY;return[mix(sx*k,tx,p),mix((H/2-sy)*k,ty,p),mix(-FAR,0,p)]};
-function near(o){for(const h of B.hand){if(!h)continue;const ex=h.x+(h.vx||0)*.04,ey=h.y+(h.vy||0)*.04,dx=ex-h.px,dy=ey-h.py,l=dx*dx+dy*dy,u=l?clamp(((o.x-h.px)*dx+(o.y-h.py)*dy)/l,0,1):0;if(Math.hypot(h.px+dx*u-o.x,h.py+dy*u-o.y)<.33)return h}return null}
+function near(o){for(const h of B.hand){if(!h)continue;const ex=h.x+(h.vx||0)*.04,ey=h.y+(h.vy||0)*.04,dx=ex-h.px,dy=ey-h.py,l=dx*dx+dy*dy,u=l?clamp(((o.x-h.px)*dx+(o.y-h.py)*dy)/l,0,1):0;if(Math.hypot(h.px+dx*u-o.x,h.py+dy*u-o.y)<ST[G.stage-1].hit)return h}return null}
 // くぐれた・ぶつかったの判定を、画面いっぱいで見せる。ぶつかったら、一瞬止まって砕ける
 let stop=0;function verdict(ok,t){const e=$('ver');e.className='';e.innerHTML='<i>'+(ok?'○':'×')+'</i>'+t;void e.offsetWidth;e.className=ok?'ok':'ng'}
 function miss(t,x,y){G.combo=0;hurtA=.35;shake=.6;snd.ouch();pop(t,x,y,'#ff9b86',34)}
@@ -167,7 +169,7 @@ function step(dt,now){
   G.t+=dt;const U=px(),S=G.seg;if(cueT&&G.t>cueT){cueT=0;$('cue').classList.remove('on')}
   if(S&&S.k==='chart'){
     while(S.i<S.L.length&&S.t+S.L[S.i].b*BEAT-LD(S.L[S.i].k)<=G.t){const d=S.L[S.i++];spawn(d,S.t);if(d.k!=='rock')snd.call(d.k)}
-    $('bar').firstChild.style.width=(G.round+clamp((G.t-S.t)/BEAT/S.end,0,1)*.85)/G.rounds*100+'%';if(S.i>=S.L.length&&!G.objs.length)startSeg('boss')}
+    $('bar').firstChild.style.width=clamp((G.t-S.t)/BEAT/S.end,0,1)*85+'%';if(S.i>=S.L.length&&!G.objs.length)startSeg('boss')}
   for(const o of G.objs){const p=1+(G.t-o.t)/LD(o.k),c=at(o,p);o.m.position.set(...c);const k=clamp((G.t-o.born)*5,0,1);
     if(o.k==='rock'){const r=U*.21*k;o.m.scale.setScalar(r);o.m.rotation.x+=o.w[0]*dt;o.m.rotation.y+=o.w[1]*dt;o.g.visible=true;o.g.position.set(...c);o.g.scale.setScalar(r*3.4);o.g.material.opacity=.5;
       const q=clamp((o.t-G.t)/LEAD,0,1),x=SX(o.x)-W/2,y=H/2-SY(o.y);o.a.visible=o.b2.visible=p<1.02;o.a.position.set(x,y,0);o.a.scale.setScalar(U*.5);o.a.material.opacity=.25+.5*(1-q);o.b2.position.set(x,y,0);o.b2.scale.setScalar(U*(.5+q*1.1));o.b2.material.opacity=clamp(1.1-q*1.4,0,.9);
@@ -179,7 +181,7 @@ function step(dt,now){
   G.objs=G.objs.filter(o=>!o.dead);
   {const L=G.objs.filter(o=>!o.done),b=L.filter(o=>o.k!=='rock').sort((a,c)=>a.t-c.t)[0],q=L.filter(o=>o.k==='rock').sort((a,c)=>a.t-c.t)[0],o=b&&(!q||b.t-q.t<.5)?b:q;act(S&&S.k==='boss'?S.ph===0?'step':S.ph===1?'up':null:o,o?(o.t-G.t)/LD(o.k):1)}
   if(S&&S.k==='boss')boss(S,dt,U);
-  if(S&&S.k==='rest'){S.left-=dt;if(S.left<=0){$('cue').classList.remove('on');startSeg('chart')}else $('cue').textContent='ひと息　'+Math.ceil(S.left)}
+  if(S&&S.k==='rest'){S.left-=dt;if(S.left<=0){$('cue').classList.remove('on','sm');startSeg('chart')}else $('cue').textContent=S.left>12.6?'':(G.pass?'つぎは ステージ'+G.stage:'もう1回 ステージ'+G.stage)+'\n'+ST[G.stage-1].n+'\nひと息　'+Math.ceil(S.left)}
   $('sc').firstChild.textContent=G.score.toLocaleString();$('sc').lastChild.textContent=G.combo>1?G.combo+' 連続':''}
 function boss(S,dt,U){
   if(!S.m){S.m=new T.Mesh(GB,M.boss);scene.add(S.m);S.g=spr(TG,0xff4020);S.age=0}
@@ -189,14 +191,21 @@ function boss(S,dt,U){
     if(S.power>=1||S.age>15){S.ph=1;S.at=G.t;snd.full();snd.call('wall')}}
   else if(S.ph===1){const up=B.hand.filter(h=>h&&h.y>.38).length;if(G.t-S.at>.35&&(up===2||up===1&&G.t-S.at>1.6)||G.t-S.at>6){S.ph=2;S.at=G.t;$('cue').classList.remove('on');beam3(U,S)}}
   else if(S.ph===2&&G.t-S.at>.22){S.ph=3;S.at=G.t;const p=S.m.position;burst(p.x,p.y,p.z,U*1.2,0xff5a20,120,U*3.4);burst(0,H/2-py,0,U*.8,0xffd27a,60,U*3);ring(0,H/2-py,0,U*3,0xffffff,.8);shake=1.5;snd.boom();G.score+=Math.round(1000*S.power);G.combo+=3;pop(S.power>=1?'粉々だ！':'なんとか割れた',W/2,SY(.5),'#fff',46);scene.remove(S.m,S.g);RU.hot.value=0;$('gauge').hidden=true;$('gauge').firstChild.style.width=0}
-  else if(S.ph===3){S.m.visible=S.g.visible=false;if(G.t-S.at>1.9){G.round++;if(G.round>=G.rounds)finish();else startSeg('rest')}}}
+  else if(S.ph===3){S.m.visible=S.g.visible=false;if(G.t-S.at>1.9){stageEnd()}}}
 function beam3(U,S){tone(200,1600,.22,.5,'sawtooth',0,5000);const ty=S.m.position.y*F/(F-S.m.position.z);for(const h of B.hand)if(h){const x=SX(h.x)-W/2,y=H/2-SY(h.y);for(let i=0;i<26;i++){const k=si=(si+1)%SN,s=sk[k],u=i/26;s.a=0;s.l=.35;sp.set([mix(x,0,u),mix(y,ty,u),10],k*3);s.v=[rnd(-60,60),rnd(-60,60),0];s.c=[1.3,1.1,.7]}ring(x,y,20,U*.5,0xffffff,.3)}}
 function clear(){act(null);G.objs.forEach(kill);G.objs=[];if(G.seg?.m)scene.remove(G.seg.m,G.seg.g);G.seg=null;RU.hot.value=0;$('gauge').hidden=true;$('gauge').firstChild.style.width=0;$('cue').classList.remove('on')}
-function begin(){Object.assign(G,{mode:'play',t:0,score:0,combo:0,round:0,objs:[],seg:null,lost:false,n:{rock:0,rockAll:0,duck:0,duckAll:0,side:0,sideAll:0,step:0}});B.steps=run.s0=0;run.at=0;nextB=0;RU.o.value=0;$('hud').hidden=false;$('bar').firstChild.style.width=0;snd.open();place();startSeg('chart')}
+function begin(){Object.assign(G,{mode:'play',t:0,score:0,combo:0,round:0,done:0,pass:true,objs:[],seg:null,lost:false,n:{rock:0,rockAll:0,duck:0,duckAll:0,side:0,sideAll:0,step:0}});B.steps=run.s0=0;run.at=0;nextB=0;RU.o.value=0;$('hud').hidden=false;$('bar').firstChild.style.width=0;snd.open();place();startSeg('chart')}
 const store={get:k=>{try{return+localStorage.getItem(k)||0}catch(e){return 0}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
-function finish(){const n=G.n,all=n.rockAll+n.duckAll+n.sideAll,r=(n.rock+n.duck+n.side)/Math.max(1,all),st=r>=.85?3:r>=.6?2:1,key='inseki-best-'+G.rounds,old=store.get(key);clear();G.mode='end';closeCam();$('hud').hidden=true;$('stop').hidden=true;
-  if(G.score>old)store.set(key,G.score);$('et').textContent=st===3?'部屋は無事だ':st===2?'なんとか守った':'屋根に穴が！';$('star').innerHTML='★'.repeat(st)+'<i>'+'★'.repeat(3-st)+'</i>';$('es').textContent=G.score.toLocaleString()+'点'+(old?G.score>old?'　自己ベスト更新！':'　自己ベスト '+old.toLocaleString()+'点':'');
-  $('er').replaceChildren(...[['割った石',n.rock+'/'+n.rockAll],['しゃがむ',n.duck+'/'+n.duckAll],['よけた',n.side+'/'+n.sideAll],[G.seat?'腕ふり':'足ぶみ',n.step]].map(([a,b])=>{const d=document.createElement('div'),e=document.createElement('b');e.textContent=b;d.append(e,a);return d}));$('end').hidden=false;snd.win();voice(st===3?'部屋は無事だ。おつかれさま':'おつかれさま')}
+const stars=n=>'★'.repeat(n)+'<i>'+'★'.repeat(3-n)+'</i>';
+function stageEnd(){const d=k=>G.n[k]-G.base[k],r=(d('rock')+d('duck')+d('side'))/Math.max(1,d('rockAll')+d('duckAll')+d('sideAll')),st=r>=.85?3:r>=.65?2:1,key='inseki-st-'+G.stage;
+  G.pass=r>=.5;G.last={stage:G.stage,st,pass:G.pass};if(G.pass){G.done++;if(st>store.get(key))store.set(key,st)}G.round++;const top=G.stage===MAXS&&G.pass;if(G.pass&&!top)G.stage++;
+  if(top||G.round>=G.sess)return finish();verdict(G.pass,G.pass?'クリア！ '+'★'.repeat(st):'もうすこし！');snd.win();startSeg('rest')}
+function finish(){const n=G.n,l=G.last,all=l.stage===MAXS&&l.pass;clear();G.mode='end';closeCam();$('hud').hidden=true;$('stop').hidden=true;$('ver').className='';
+  $('et').textContent=all?'うちを 守りきった！':l.pass?'ステージ'+l.stage+' クリア！':'ステージ'+l.stage+' もうすこし';$('star').innerHTML=stars(l.st);$('es').textContent=G.score.toLocaleString()+'点';$('again').textContent=all?'もう1回':l.pass?'ステージ'+G.stage+'へ':'もう1回';
+  $('er').replaceChildren(...[['割った石',n.rock+'/'+n.rockAll],['しゃがむ',n.duck+'/'+n.duckAll],['よけた',n.side+'/'+n.sideAll],[G.seat?'腕ふり':'足ぶみ',n.step]].map(([a,b])=>{const d=document.createElement('div'),e=document.createElement('b');e.textContent=b;d.append(e,a);return d}));$('end').hidden=false;snd.win();voice(l.pass?'クリア。おつかれさま':'おつかれさま')}
+// 最初の画面のステージ選び。どれでも選べる。はじめは、クリアした次のステージを出す
+function pickS(n){G.stage=(n-1+MAXS)%MAXS+1;const st=store.get('inseki-st-'+G.stage);$('sn').innerHTML='ステージ'+G.stage+'<small>'+ST[G.stage-1].n+'</small><em>'+stars(st)+'</em>'}window.STAGE=pickS;
+{let n=1;while(n<MAXS&&store.get('inseki-st-'+n))n++;pickS(n)}$('sl').onclick=()=>pickS(G.stage-1);$('sr').onclick=()=>pickS(G.stage+1);
 
 /* ===== 立つ場所を決める ===== */
 function guide(t){$('guide').hidden=!t;$('guide').innerText=t||''}
@@ -216,16 +225,16 @@ function setup(now){if(!look(now)&&eye.n)return;drawBone();const q=eye.raw;if(!s
   eye.acc.push([wd,m[0],th]);const ts=eye.acc.map(a=>a[2]).filter(a=>a!=null).sort((a,b)=>a-b);eye.thigh=ts.length>eye.acc.length*.7?ts[ts.length>>1]:null;G.seat=eye.thigh==null?pref:eye.thigh<.88?true:eye.thigh>1.08?false:pref;guide(G.seat?'座って遊ぶ形だね。そのまま':'いいよ。そのまま');
   if(now-eye.hold>900&&eye.acc.length>5){const f=i=>eye.acc.map(a=>a[i]).sort((a,b)=>a-b)[eye.acc.length>>1];eye.sw=f(0);eye.x0=f(1);eye.near=false;eye.sw0=eye.sw;eye.ws=[];eye.off=0;calm();body(q,now);eye.n=0;eye.t0=now;guide('');bone.hidden=true;if(resume){resume=false;eye.seen=now;G.lost=false;G.mode='play';place()}else begin()}}
 function closeCam(){stream?.getTracks().forEach(t=>t.stop());stream=null;cam.srcObject=null;cam.hidden=bone.hidden=$('fade').hidden=true;lastV=-1}
-function home(){resume=false;clear();closeCam();guide('');G.mode='title';split=false;RU.o.value=1;$('hud').hidden=$('end').hidden=$('stop').hidden=true;$('top').hidden=false;place();try{speechSynthesis.cancel()}catch(e){}}
+function home(){resume=false;clear();closeCam();guide('');G.mode='title';pickS(G.stage);split=false;RU.o.value=1;$('hud').hidden=$('end').hidden=$('stop').hidden=true;$('top').hidden=false;place();try{speechSynthesis.cancel()}catch(e){}}
 function fail(t){home();$('msg').textContent=t;$('msg').hidden=false}
 let busy=false,warm=false;   // warm：重い初回の読み取りを、映像を見せる前に済ませる（見せてからだと、映像が固まって見える）
-async function start(r){if(busy)return;busy=true;G.rounds=r;audio();voice('スマホを立てて、2歩さがってね');$('msg').hidden=true;
+async function start(){if(busy)return;busy=true;audio();voice('スマホを立てて、2歩さがってね');$('msg').hidden=true;
   try{if(!navigator.mediaDevices?.getUserMedia)throw Object.assign(Error(),{name:'NotAllowedError'});
     clear();stream=await navigator.mediaDevices.getUserMedia(WANT());cam.style.opacity=0;stall=tried=remade=0;
     G.mode='wait';$('top').hidden=$('end').hidden=true;$('stop').hidden=false;guide('準備しているよ');cam.srcObject=stream;cam.hidden=bone.hidden=$('fade').hidden=false;await cam.play();place();await prepare();if(!stream)return;if(!warm){guide('体を読む準備。少し待ってね');await new Promise(r=>setTimeout(r,60));const k=document.createElement('canvas');k.width=640;k.height=480;k.getContext('2d').fillRect(0,0,640,480);for(let i=0;i<3;i++){tsL=Math.max(tsL+1,Math.ceil(performance.now()));try{lm.detectForVideo(k,tsL)}catch(e){}await new Promise(r=>setTimeout(r,20))}warm=true;if(!stream)return}
     try{await navigator.wakeLock?.request('screen')}catch(e){}Object.assign(eye,{hold:0,raw:null,n:0,t0:0});setT=0;cam.style.opacity=1;G.mode='setup'}
   catch(e){const n=e?.name;fail(n==='NotAllowedError'?'カメラがまだ使えない。いま許可したなら、もう一度ボタンを押して。だめなら、SafariかChromeで開いてね。':n==='NotFoundError'?'カメラが見つからなかった。':'準備に失敗した。電波のいいところで、もう一度押してみて。（'+String(e?.message||n).slice(0,80)+'）')}finally{busy=false}}
-document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>start(+b.dataset.r));$('again').onclick=()=>start(G.rounds);$('back').onclick=$('stop').onclick=home;
+document.querySelectorAll('[data-r]').forEach(b=>b.onclick=start);$('again').onclick=start;$('back').onclick=$('stop').onclick=home;
 $('mute').onclick=()=>{G.mute=!G.mute;$('mute').textContent=G.mute?'音を出す':'音を消す';if(out)out.gain.value=G.mute?0:.8};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&G.mode!=='title'&&G.mode!=='end')home()});
 addEventListener('resize',size);let vk='';cam.addEventListener('resize',()=>{place();const k=cam.videoWidth>cam.videoHeight?'w':'h';if(G.mode==='play'&&vk&&k!==vk){ // 遊んでいる途中で向きを変えた：立つ場所を合わせ直して、続きから
