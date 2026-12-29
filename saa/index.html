@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>SAA対策</title>
-<script data-ban>(()=>{const V='8dbbaf53',K='ban:'+location.pathname.replace(/[^/]*$/,'');let used=false;for(const e of['pointerdown','keydown'])addEventListener(e,()=>{used=true},{capture:true,passive:true});
+<script data-ban>(()=>{const V='781c871f',K='ban:'+location.pathname.replace(/[^/]*$/,'');let used=false;for(const e of['pointerdown','keydown'])addEventListener(e,()=>{used=true},{capture:true,passive:true});
 const get=(s,k)=>{try{return s.getItem(k)}catch{return null}},put=(s,k,v)=>{try{s.setItem(k,v)}catch{}};
 const check=async()=>{try{const r=await fetch('ban.json?'+Date.now(),{cache:'no-store'});if(!r.ok)return;const b=await r.json(),now=JSON.stringify(b.f),old=get(localStorage,K);if(b.v===V&&(!old||old===now)){put(localStorage,K,now);return}
 const o=JSON.parse(old||'{}'),L=Object.keys(b.f).filter(f=>/html$/.test(f)?b.v!==V:old&&o[f]&&o[f]!==b.f[f]).map(f=>f==='index.html'?'./':f);
@@ -20,16 +20,16 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .go{display:block;width:100%;background:var(--red);color:#fff;font-weight:700;font-size:20px;border-radius:16px;padding:16px;margin:0 0 20px;box-shadow:0 5px 0 #a3322a}
 .go:active{transform:translateY(4px);box-shadow:0 1px 0 #a3322a}
 .go small{display:block;font-size:15px;font-weight:400}
-#list{list-style:none;margin:0;padding:0}
-#list li{border-top:2px solid #ecdfc0}
-#list li{display:flex;align-items:center;gap:8px}
-#list .pl{flex:1;min-width:0;display:grid;grid-template-columns:40px 1fr;gap:10px;align-items:center;width:100%;text-align:left;padding:12px 2px;min-height:64px}
-#list .day button{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:54px;text-align:left;font-weight:700;font-size:17px}
-#list .day button span{color:var(--ink);font-size:17px}
-#list .day small{font-size:14px;color:var(--mute);white-space:nowrap}
-#list i{font-style:normal;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700}
-#list b{display:block;font-size:18px;line-height:1.3}#list span{font-size:14px;color:var(--mute)}
-#list em{font-style:normal;font-weight:700;color:var(--green)}
+ul:is(#list,#ql){list-style:none;margin:0;padding:0}
+ul:is(#list,#ql) li{border-top:2px solid #ecdfc0}
+ul:is(#list,#ql) li{display:flex;align-items:center;gap:8px}
+ul:is(#list,#ql) .pl{flex:1;min-width:0;display:grid;grid-template-columns:40px 1fr;gap:10px;align-items:center;width:100%;text-align:left;padding:12px 2px;min-height:64px}
+ul:is(#list,#ql) .day button{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:54px;text-align:left;font-weight:700;font-size:17px}
+ul:is(#list,#ql) .day button span{color:var(--ink);font-size:17px}
+ul:is(#list,#ql) .day small{font-size:14px;color:var(--mute);white-space:nowrap}
+ul:is(#list,#ql) i{font-style:normal;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700}
+ul:is(#list,#ql) b{display:block;font-size:18px;line-height:1.3}ul:is(#list,#ql) span{font-size:14px;color:var(--mute)}
+ul:is(#list,#ql) em{font-style:normal;font-weight:700;color:var(--green)}
 .rd{flex:none;min-width:84px;min-height:44px;border:2px solid #cdbf98;border-radius:22px;font-size:14px;font-weight:700;color:var(--mute);background:#fff}
 .rd[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}
 #quiz .rd{display:block;width:100%;min-height:54px;font-size:17px;border-radius:14px;margin:0 0 14px}
@@ -61,19 +61,27 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 #home h2{font-size:21px;margin:6px 0 4px}#kq{border:3px solid var(--ink);border-radius:18px;background:#fff;padding:12px 14px 6px;margin:0 0 24px}#kq p{font-size:15px;margin:0 0 8px}
 #kq .pl{display:grid;grid-template-columns:40px 1fr;gap:10px;align-items:center;width:100%;text-align:left;min-height:60px;border-top:2px solid #ecdfc0}#kq i{font-style:normal;width:36px;height:36px;border-radius:10px;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:700}#kq b{display:block;font-size:17px;line-height:1.35}#kq em{font-style:normal;font-size:14px;color:var(--mute)}#kq u{text-decoration:none;color:#b77900;margin-right:6px}
 #kumi[hidden],#ks[hidden]{display:none}#kumi{display:flex;flex-direction:column;min-height:100dvh}#kb{display:block;width:100%;max-height:calc(100dvh - 176px);touch-action:manipulation}#kb text{font-family:"Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif;pointer-events:none}#kb [data-k]{cursor:pointer;outline:none}#kb [data-k]:focus-visible rect{stroke:#1d2b3a;stroke-width:4}#kt{pointer-events:none}
-#kl{margin:0;padding:8px 14px;font-size:16px;font-weight:700;min-height:62px;line-height:1.45}.kf{display:grid;grid-template-columns:1fr auto 1.2fr;gap:10px;align-items:center;padding:0 14px calc(12px + env(safe-area-inset-bottom));margin-top:auto}.kf button{min-height:54px;border-radius:14px;background:#efe3c4;font-weight:700}#kr{background:var(--red);color:#fff;font-size:19px}.kf span{font-size:14px;text-align:center;line-height:1.2}.kf span b{display:block;font-size:22px}.go1 .kf{opacity:.4;pointer-events:none}
-#ks{position:fixed;inset:0;background:#1d2b3a99;z-index:9;padding-top:10dvh}#ks .in{max-width:480px;height:90dvh;overflow-y:auto;overscroll-behavior:contain;margin:0 auto;background:var(--paper);border-radius:20px 20px 0 0;padding:0 16px 36px;box-sizing:border-box}#ks .tp{position:sticky;top:0;background:var(--paper);display:flex;align-items:center;gap:10px;padding:12px 0 8px;border-radius:20px 20px 0 0;z-index:1}#ks h2{flex:1;font-size:20px;margin:0;line-height:1.35;outline:none}#ks h3{font-size:16px;margin:18px 0 8px}#ks p{margin:0 0 10px;font-size:16px}#ks .q{font-size:18px}#ks .sm{min-height:46px;padding:0 16px;border-radius:12px;background:var(--ink);color:#fff;font-weight:700;white-space:nowrap}#ks .ms{color:#a3322a;font-weight:700}#ks .ms:empty,#ks .wh:empty{display:none}
+#kl{margin:0;padding:8px 14px;font-size:16px;font-weight:700;min-height:62px;line-height:1.45}.kf{display:grid;grid-template-columns:1.25fr .8fr 1.25fr;gap:10px;align-items:center;padding:0 14px calc(12px + env(safe-area-inset-bottom));margin-top:auto}.kf button{min-height:54px;border-radius:14px;background:#efe3c4;font-weight:700}#kr{background:var(--red);color:#fff;font-size:19px}.kf span{font-size:14px;text-align:center;line-height:1.2}.kf span b{display:block;font-size:22px}.go1 #kp,.go1 #ku{opacity:.35;pointer-events:none}
+#ks{position:fixed;inset:0;background:#1d2b3a99;z-index:9;display:flex;align-items:flex-end;justify-content:center}#ks .in{width:100%;max-width:480px;max-height:88dvh;overflow-y:auto;overscroll-behavior:contain;margin:0 auto;background:var(--paper);border-radius:20px 20px 0 0;padding:0 16px 36px;box-sizing:border-box}#ks .tp{position:sticky;top:0;background:var(--paper);display:flex;align-items:center;gap:10px;padding:12px 0 8px;border-radius:20px 20px 0 0;z-index:1}#ks h2{flex:1;font-size:20px;margin:0;line-height:1.35;outline:none}#ks h3{font-size:16px;margin:18px 0 8px}#ks p{margin:0 0 10px;font-size:16px}#ks .q{font-size:18px}#ks .sm{min-height:46px;padding:0 16px;border-radius:12px;background:var(--ink);color:#fff;font-weight:700;white-space:nowrap}#ks .ms{color:#a3322a;font-weight:700}#ks .ms:empty,#ks .wh:empty{display:none}
 #ks .c{display:block;width:100%;text-align:left;background:#fff;border:2px solid #cdbf98;border-radius:14px;padding:12px 14px;margin:0 0 10px;font-size:16px;font-weight:700;min-height:52px}#ks .dl{margin-top:22px;color:#a3322a}#ks .go{margin-top:16px;font-size:18px}
 #ks .pt{display:grid;grid-template-columns:1fr auto;gap:2px 10px;width:100%;text-align:left;background:#fff;border:2px solid #dccfa9;border-radius:12px;padding:10px 12px;margin:0 0 8px;min-height:60px}#ks .pt b{font-size:16px;line-height:1.35}#ks .pt i{font-style:normal;font-size:14px;color:var(--mute);white-space:nowrap}#ks .pt span{grid-column:1/-1;font-size:14px;line-height:1.5}
-#ks .ch button{display:block;width:100%;text-align:left;background:#fff;border:2px solid #dccfa9;border-radius:12px;padding:10px 12px;margin:0 0 7px;font-size:16px;min-height:48px}#ks .ch button[aria-pressed=true]{background:#e2ecfa;border-color:var(--blue);font-weight:700}#ks .ch button:disabled{opacity:.55}
+#ks .ch{display:flex;flex-wrap:wrap;gap:7px}#ks .ch button{text-align:left;background:#fff;border:2px solid #dccfa9;border-radius:12px;padding:9px 13px;margin:0;font-size:16px;min-height:46px}#ks .ch button[aria-pressed=true]{background:#e2ecfa;border-color:var(--blue);font-weight:700}#ks .ch button:disabled{opacity:.55}
 #ks ul{list-style:none;margin:0 0 12px;padding:0}#ks .dt li{padding:8px 0;border-top:2px solid #ecdfc0;font-size:16px}#ks .rs li{display:grid;grid-template-columns:44px 1fr;gap:10px;padding:10px 0;border-top:2px solid #ecdfc0;font-size:16px}#ks .rs small{display:block;font-size:15px;color:#a3322a}#ks .y b{color:var(--green)}#ks .n b{color:#a3322a}#ks .st{font-size:36px;color:#b77900;margin:0;letter-spacing:4px}#ks .st s{text-decoration:none;color:#ddd0ae}
-@media(prefers-reduced-motion:reduce){.bob,.walk .bob,.cl,.pulse{animation:none}}
+#kp{background:var(--ink)!important;color:#fff;font-size:18px}#ku:disabled{opacity:.4}.bar b small{display:block;font-size:14px;font-weight:400;color:var(--mute);line-height:1.2}
+#kl.on{background:#ffe28a}#kb.arm [data-k]:not(.hit){opacity:.45}#kb .hit>rect:first-child{stroke:#e08a00;stroke-width:4;stroke-dasharray:none;fill:#fff3bf;fill-opacity:1;animation:hit .7s ease-in-out infinite alternate}#kb .hit[data-k^=i]>rect:first-child,#kb .hit[data-k=alb]>rect:first-child,#kb .hit[data-k=rds]>rect:first-child{fill:#b36b00}@keyframes hit{to{stroke:#ffc21a}}
+#ks .tb{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}#ks .tb button{min-height:44px;padding:0 13px;border-radius:22px;border:2px solid #cdbf98;background:#fff;font-size:15px;font-weight:700}#ks .tb button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+#ks .td{background:#ffe28a;border-radius:12px;padding:9px 13px}#ks .td b{display:block;font-size:14px}#ks .en{margin-top:22px}#ks .en .dl{margin-top:0}#ks .hw{margin:0 0 10px;padding-left:24px;font-size:16px}#ks .hw li{padding:3px 0}#ks details{margin-top:12px}#ks summary{min-height:44px;line-height:44px;font-size:16px;color:var(--mute);font-weight:700}
+.pk{display:grid;grid-template-columns:56px 1fr;gap:14px;align-items:center;width:100%;text-align:left;background:#fff;border:3px solid var(--ink);border-radius:20px;padding:20px 16px;margin:16px 0 0;font-size:15px;box-shadow:0 5px 0 var(--ink)}.pk:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}.pk svg{width:56px}.pk b{display:block;font-size:23px;line-height:1.35}.pk em{display:block;font-style:normal;font-weight:700;color:var(--green);margin-top:4px}
+.up{min-height:44px;padding:0 16px 0 0;margin:-10px 0 4px;font-weight:700;color:var(--blue);font-size:16px}.dl2 .q1{display:block;width:100%;background:var(--ink);color:#fff;font-weight:700;border-radius:14px;min-height:52px;margin:4px 0 10px}#qb .c{display:block;width:100%;background:#fff;border:3px solid #dccfa9;border-radius:14px;min-height:52px;font-weight:700;margin:0 0 16px}
+@media(prefers-reduced-motion:reduce){#kb .hit>rect:first-child{animation:none}.bob,.walk .bob,.cl,.pulse{animation:none}}
 #home .ft{font-size:14px;margin:26px 0 0}.ft a{color:var(--blue);display:inline-block;padding:12px 0}
 *{box-sizing:border-box}body{margin:0}[hidden]{display:none!important}
 </style>
 </head><body><div class="wrap">
-<main id="home"><h1>SAA対策</h1><section id="kq"></section><h2>見てればわかる</h2><p>小さなお店の町で、AWSの係たちが働く話。1本1分くらい。見終わったら、2問だけタップしてね。</p>
-<button class="go" id="next"></button><p id="cnt" style="font-weight:700;margin:0"></p><ul id="list"></ul><p class="ft">AWS認定ソリューションアーキテクト アソシエイト（SAA-C03）の勉強用。個人が作ったもので、AWSの公式のものではない。中身は2026年12月に公式の資料で確かめた。問題はすべて自作。見た記録は、このブラウザの中だけに残る。<br><a href="../">ゲームの一覧へ</a></p></main>
+<main id="home"><section id="top"><h1>SAA対策</h1><button class="pk" id="gm"><svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="14" fill="#d9483b"/><path d="M18 13l18 11-18 11z" fill="#fff"/></svg><span><b>動画を見る</b>町のアニメで、しくみが分かる。1本1分くらい。<em id="cm"></em></span></button><button class="pk" id="gq"><svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="14" fill="#2f6fc4"/><path d="M13 25l8 8 15-18" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>問題を解く</b>選んで答える問題と、組み立てるパズル。<em id="cq"></em></span></button></section>
+<section id="mov"><button class="up">トップへ</button><h1>動画を見る</h1><p>小さなお店の町で、AWSの係たちが働く話。見終わったら、2問だけタップしてね。</p>
+<button class="go" id="next"></button><p id="cnt" style="font-weight:700;margin:0"></p><ul id="list"></ul></section>
+<section id="que"><button class="up">トップへ</button><h1>問題を解く</h1><section id="kq"></section><h2>選んで答える</h2><p>本番の言い方の問題。1つの話に1問ずつ。動画を見ずに、問題だけ解ける。</p><div id="qb"></div><ul id="ql" class="dl2"></ul></section><p class="ft">AWS認定ソリューションアーキテクト アソシエイト（SAA-C03）の勉強用。個人が作ったもので、AWSの公式のものではない。中身は2026年12月に公式の資料で確かめた。問題はすべて自作。見た記録は、このブラウザの中だけに残る。<br><a href="../">ゲームの一覧へ</a></p></main>
 <main id="play" hidden>
 <div class="bar"><button id="back">もどる</button><b id="ttl"></b><button id="voice" aria-pressed="true">声 あり</button></div>
 <div id="prog"></div>
@@ -82,9 +90,9 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 <div class="ctl"><button id="prev">まえ</button><button id="pause" class="main">とめる</button><button id="fwd">つぎ</button></div>
 <section id="quiz" hidden></section>
 </main>
-<main id="kumi" hidden><div class="bar"><button id="kx">もどる</button><b id="kn"></b><button id="ka">依頼</button></div>
+<main id="kumi" hidden><div class="bar"><button id="kx">もどる</button><b><span id="kn"></span><small>費用 <span id="kc">0</span></small></b><button id="ka">依頼</button></div>
 <svg id="kb" viewBox="0 0 360 462" aria-label="組み立てる町"></svg><p id="kl" aria-live="polite"></p>
-<div class="kf"><button id="kp">部品の棚</button><span>費用<b id="kc">0</b></span><button id="kr">動かす</button></div></main></div>
+<div class="kf"><button id="kp">部品を置く</button><button id="ku">もどす</button><button id="kr">動かす</button></div></main></div>
 <div id="ks" role="dialog" aria-modal="true" hidden></div>
 <script>
 'use strict';
@@ -1608,7 +1616,8 @@ const PQ=[
  h:['「前の店を持ってくる」から始めると早い。','セキュリティグループには、止める決まりが書けない。止める決まりが書けるのは、部屋の境目の関所。','いたずらが最初に通るのは、受付（ALB）の部屋。サーバーの部屋に来るころには、送り主はALBになっている。','関所は、番号の小さい決まりから見る。全部通す100番より、前か、あとか。','外へ出かけるだけの扉は、外への道がある部屋に置く。AZが止まると、そのAZの扉も止まる。'],
  k:[['止める決まりを書ける関所','ネットワークACL'],['番号の小さい順に見る','ルール番号'],['出かけるだけの扉','NATゲートウェイ'],['AZごとに1つずつ','NATゲートウェイの冗長化']],m:'止めるのは関所。出かけるだけなら扉。扉はAZごとに置く。'}];
 let mem={};try{mem=JSON.parse(localStorage.getItem('saa-kumi')||'{}')}catch(e){}mem.star=mem.star||{};mem.st=mem.st||{};
-const keep=()=>{mem.st[Q.id]=S;try{localStorage.setItem('saa-kumi',JSON.stringify(mem))}catch(e){}};
+const store_=()=>{try{localStorage.setItem('saa-kumi',JSON.stringify(mem))}catch(e){}};
+const keep=()=>{const n=JSON.stringify(S);if(n!==last){if(last)hist.push(last);if(hist.length>60)hist.shift();last=n;bad=''}mem.st[Q.id]=S;store_()};
 const NEW=()=>({vpc:0,edge:['','',''],reg:['','','','',''],sub:{},it:[],alb:null,rds:null,gep:[],s3pub:0,waf:0,no:1,prev:0});
 const SK=['a0','c0','a1','c1','a2','c2'],SN=k=>'AZ'+(k[0]==='a'?1:2)+'の'+'上中下'[k[1]];
 let Q=null,S=null,busy=0,hint=0,hold=null,tok=0;
@@ -1663,31 +1672,53 @@ function judge(){const res=tests(Q,S),pass=res.every(r=>r.ok),w=[],t=[];if(pass)
  return{res,pass,w,t,star:!pass?0:w.length?1:t.length?2:3}}
 /* ---- 絵 ---- */
 const GL={ec2:'<path d="M-11-10h22v8h-22zM-11 1h22v8h-22z" fill="#fff"/><path d="M-7-6h2M-7 5h2" stroke="#2f6fc4" stroke-width="3"/>',alb:'<path d="M-12 0H-2M-2 0L9-8M-2 0L9 8M-2 0H11" stroke="#fff" stroke-width="3.500" fill="none"/>',rds:'<path d="M-11-7v14q0 5 11 5t11-5v-14z" fill="#fff"/><ellipse cy="-7" rx="11" ry="4" fill="#cfe9da" stroke="#2c8a57"/>',nat:'<path d="M-9-11h12v22h-12z" fill="#fff"/><path d="M-3 0h14M7-5l5 5-5 5" stroke="#1d2b3a" stroke-width="3" fill="none"/>',s3:'<path d="M-12-9h24l-4 20h-16z" fill="#fff"/><path d="M-12-9h24" stroke="#1d2b3a" stroke-width="2"/>',igw:'<path d="M-11 11V-3a11 11 0 0 1 22 0v14h-6V-2a5 5 0 0 0-10 0v13z" fill="#fff"/>',gep:'<path d="M-9 11V-11H9V11z" fill="#fff"/><circle cx="5" r="2" fill="#2c8a57"/>',iep:'<rect x="-11" y="-9" width="22" height="18" fill="#fff"/><path d="M0-9V9M-11 0h22" stroke="#2c8a57" stroke-width="2.500"/>',waf:'<path d="M0-12L11-8V1Q10 8 0 12Q-10 8-11 1V-8z" fill="#fff"/>'};
-const piece=(k,t,x,y,w,o={})=>{const p=PT[t],c=p.c||'#75818d';return `<g data-k="${k}" role="button" tabindex="0" aria-label="${esc(o.a||p.n)}"><rect x="${x}" y="${y}" width="${w}" height="46" rx="8" fill="${o.gh?'#fffdf6':c}" ${o.gh?`stroke="${c}" stroke-dasharray="4 3" stroke-width="2"`:''}/><g transform="translate(${x+w/2} ${y+17})">${o.gh?'':GL[t]||'<circle r="9" fill="#fff" opacity=".9"/>'}</g>`+T(x+w/2,y+(o.gh?28:41),o.l||p.l,12,o.gh?K:c===Y?K:W,'text-anchor="middle" font-weight="700"')+'</g>'};
+const piece=(k,t,x,y,w,o={})=>{const p=PT[t],c=p.c||'#75818d';return `<g data-k="${k}" role="button" tabindex="0" aria-label="${esc(o.a||p.n)}${o.td?'。設定がまだ':''}"><rect x="${x}" y="${y}" width="${w}" height="46" rx="8" fill="${o.gh?'#fffdf6':c}" ${o.gh?`stroke="${c}" stroke-dasharray="4 3" stroke-width="2"`:''}/><g transform="translate(${x+w/2} ${y+17})">${o.gh?'':GL[t]||'<circle r="9" fill="#fff" opacity=".9"/>'}</g>`+T(x+w/2,y+(o.gh?28:41),o.l||p.l,12,o.gh?K:c===Y?K:W,'text-anchor="middle" font-weight="700"')+(o.td?`<circle cx="${x+w-6}" cy="${y+5}" r="9" fill="#ffd338" stroke="${K}" stroke-width="2"/>${T(x+w-6,y+10,'!',14,K,'text-anchor="middle" font-weight="700"')}`:'')+'</g>'};
 const slot=(k,x,y,w,h,l)=>`<g data-k="${k}" role="button" tabindex="0" aria-label="${l}に部品を置く"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="#fffdf6" fill-opacity=".6" stroke="#8b97a3" stroke-width="2" stroke-dasharray="5 4"/>${T(x+w/2,y+h/2+7,'＋',18,'#5b6876','text-anchor="middle"')}</g>`;
 const SX=k=>k[0]==='a'?14:184,SY=k=>192+k[1]*85;
 let PO={};
 function draw(){const h=[];PO={net:[180,30],s3:[0,0]};const pt=(k,x,y)=>PO[k]=[x,y];
  h.push('<rect width="360" height="462" fill="#bfe3f2"/><rect width="360" height="44" fill="#a9b1b8"/>'+T(10,18,'インターネット',13,K,'font-weight="700"')+`<g transform="translate(180 40) scale(.62)"><circle cy="-34" r="11" fill="#f8d7b0"/><rect x="-11" y="-23" width="22" height="22" rx="8" fill="#5b6876"/></g>`+(Q.id==='k3'?`<g transform="translate(236 40) scale(.62)"><circle cy="-34" r="11" fill="#f8d7b0"/><path d="M-11-38h22v6h-22z" fill="#1d2b3a"/><rect x="-11" y="-23" width="22" height="22" rx="8" fill="#1d2b3a"/></g>`+T(250,32,'いたずら',13):''));
  h.push('<rect x="4" y="48" width="352" height="410" rx="12" fill="#dff0d0" stroke="#7fa35b" stroke-width="3"/>'+T(12,64,'AWS（東京リージョン）　ここは敷地の外',13,K,'font-weight="700"'));
- S.reg.forEach((t,i)=>{const x=12+i*68;h.push(t?piece('r:'+i,t,x,70,64):slot('r:'+i,x,70,64,46,'敷地の外'));if(t)pt(t,x+32,93)});
+ S.reg.forEach((t,i)=>{const x=12+i*68;h.push(t?piece('r:'+i,t,x,70,64,{td:todo('r:'+i).length}):slot('r:'+i,x,70,64,46,'敷地の外'));if(t)pt(t,x+32,93)});
  if(!S.vpc)h.push(`<g data-k="vpc" role="button" tabindex="0" aria-label="空き地に部品を置く"><rect x="10" y="126" width="340" height="326" rx="12" fill="#fffdf6" fill-opacity=".5" stroke="#8b97a3" stroke-width="3" stroke-dasharray="8 6"/>${T(180,280,'＋ まだ何も無い空き地',18,K,'text-anchor="middle" font-weight="700"')}${T(180,306,'押して、部品を選ぶ',14,K,'text-anchor="middle"')}</g>`);
  else{h.push('<rect x="8" y="122" width="344" height="332" rx="10" fill="#cfe3a8" stroke="#2f6fc4" stroke-width="3"/>'+T(16,142,'VPC',15,B,'font-weight="700"')+T(16,160,'敷地のふち',12.5));
-  S.edge.forEach((t,i)=>{const x=122+i*76;h.push(t?piece('e:'+i,t,x,126,70):slot('e:'+i,x,126,70,46,'敷地のふち'));if(t)pt(t,x+35,149)});
+  S.edge.forEach((t,i)=>{const x=122+i*76;h.push(t?piece('e:'+i,t,x,126,70,{td:todo('e:'+i).length}):slot('e:'+i,x,126,70,46,'敷地のふち'));if(t)pt(t,x+35,149)});
   h.push(T(95,188,'AZ 1',13,K,'text-anchor="middle" font-weight="700"')+T(265,188,'AZ 2',13,K,'text-anchor="middle" font-weight="700"'));
   for(const k of SK){const x=SX(k),y=SY(k),b=S.sub[k];pt('sub@'+k,x+81,y+4);if(!b){h.push(slot('s:'+k,x,y,162,80,SN(k)));continue}
    const c=b.rt==='igw'?R:b.rt?'#9a6b00':B,l=b.rt==='igw'?'外への道あり':b.rt?'NATへの道':'外への道なし';
    h.push(`<g data-k="s:${k}" role="button" tabindex="0" aria-label="${SN(k)}の部屋。${l}"><rect x="${x}" y="${y}" width="162" height="80" rx="8" fill="#fffdf6" stroke="${c}" stroke-width="3"/><path d="M${x} ${y+20}v-12q0-8 8-8h146q8 0 8 8v12z" fill="${c}"/>${T(x+8,y+15,l,13,W,'font-weight="700"')}${b.nacl?T(x+154,y+15,'関所',13,W,'text-anchor="end" font-weight="700"'):''}</g>`);
-   const l2=inSub(S,k);l2.forEach((i,n)=>{const px=x+5+n*51;h.push(piece(i.t==='alb'||i.t==='rds'?i.t:'i:'+i.id,i.t,px,y+27,49,i.t==='rds'&&i.sb?{gh:!i.on,l:i.on?'予備':'候補',a:'帳簿の部屋（'+SN(k)+'）'}:{a:PT[i.t].n+'（'+SN(k)+'）'}));pt(i.t==='alb'||i.t==='rds'?i.t+'@'+k:i.id,px+25,y+50)});
+   const l2=inSub(S,k);l2.forEach((i,n)=>{const px=x+5+n*51,td=todo(i.t==='alb'||i.t==='rds'?i.t:'i:'+i.id).length;h.push(piece(i.t==='alb'||i.t==='rds'?i.t:'i:'+i.id,i.t,px,y+27,49,i.t==='rds'&&i.sb?{gh:!i.on,l:i.on?'予備':'候補',a:'帳簿の部屋（'+SN(k)+'）'}:{td,a:PT[i.t].n+'（'+SN(k)+'）'}));pt(i.t==='alb'||i.t==='rds'?i.t+'@'+k:i.id,px+25,y+50)});
    if(l2.length<3){const px=x+5+l2.length*51;h.push(`<g data-k="p:${k}" role="button" tabindex="0" aria-label="${SN(k)}の部屋に部品を置く"><rect x="${px}" y="${y+27}" width="49" height="46" rx="8" fill="#fffdf6" stroke="#8b97a3" stroke-width="2" stroke-dasharray="4 3"/>${T(px+25,y+57,'＋',17,'#5b6876','text-anchor="middle"')}</g>`)}}}
- $('kb').innerHTML=h.join('')+'<g id="kt"></g>';$('kc').textContent=cost(S)}
+ $('kb').innerHTML=h.join('')+'<g id="kt"></g>';$('kb').classList.toggle('arm',!!arm);if(arm)$('kb').querySelectorAll('[data-k]').forEach(g=>{const k=g.dataset.k;if(arm.l.includes(k)||k[0]==='p'&&arm.l.includes('s:'+k.slice(2)))g.classList.add('hit')});$('ku').disabled=!hist.length;$('kc').textContent=cost(S)}
 const line=t=>{$('kl').textContent=t};
+/* ---- 操作：部品を選ぶ→置ける所が光る→押す。＋から選んでもよい。設定がまだの物には「！」 ---- */
+let arm=null,tab=0,bad='',hist=[],last='';
+function spots(t){const p=PT[t],subs=Object.keys(S.sub),ec=S.it.filter(i=>i.t==='ec2').map(i=>'i:'+i.id),em=(a,c)=>a.map((x,i)=>x?'':c+i).filter(Boolean);
+ if(p.at==='vpc')return S.vpc?'敷地は、もうある。':['vpc'];if(p.at==='reg')return S.reg.includes(t)?'それは、もう置いてある。':em(S.reg,'r:').length?em(S.reg,'r:'):'敷地の外の段は、もういっぱい。要らない物を片づけよう。';
+ if(!S.vpc)return '先に、VPCで敷地を作ろう。';if(p.at==='edge')return S.edge.includes(t)?'それは、もう置いてある。':em(S.edge,'e:').length?em(S.edge,'e:'):'敷地のふちは、もういっぱい。要らない物を片づけよう。';
+ if(t==='sub'){const l=SK.filter(k=>!S.sub[k]).map(k=>'s:'+k);return l.length?l:'部屋を作れる所は、もう無い。'}if(!subs.length)return 'まだ部屋が無い。先に、サブネットを作ろう。';
+ if(t==='rt'||t==='nacl')return subs.map(k=>'s:'+k);if(t==='eip'||t==='role')return ec.length?ec:'まだサーバーが無い。先に、EC2を置こう。';if(t==='sg'){const l=[...ec,...S.alb?['alb']:[],...S.rds?['rds']:[]];return l.length?l:'まだ、入口の決まりを付ける物が無い。'}
+ const l=subs.filter(k=>!full(k)&&!(t==='alb'&&S.alb&&S.alb.subs.some(x=>x[0]===k[0]))&&!(t==='rds'&&S.rds&&S.rds.subs.includes(k))).map(k=>'s:'+k);return l.length?l:t==='alb'&&S.alb?'ALBは、もう置いてある。置けるのは、1つのAZにつき1部屋だけ。':'置ける部屋が無い。部屋を増やすか、物を片づけよう。'}
+const WH={vpc:'空き地に作る',reg:'敷地（VPC）の外に置く',edge:'敷地のふちに付ける',sub:'AZの中に作る',in:'部屋の中に置く'};
+function setArm(a){arm=a;draw();const k=$('kl');k.classList.toggle('on',!!a);$('kp').textContent=a?'やめる':'部品を置く';line(a?a.m:guide());if(a)$('kumi').scrollIntoView({block:'start'})}
+function take(t){const l=spots(t),p=PT[t];if(typeof l==='string')return say(l);if(hold&&l.includes(hold))return put(t);const off=hold&&!p.how;shut();
+ setArm({t,l,m:p.how?'「'+p.n+'」は、置いた物に付ける設定。光っている物を押してね。':(off?'そこには置けない。':'')+'「'+p.n+'」は、'+WH[p.at]+'。光っている所を押してね。'})}
+function fire(k){const a=arm;let x=k[0]==='p'&&k[1]===':'?'s:'+k.slice(2):k;if(!a.l.includes(x)&&k[0]==='i'&&k[1]===':'){const i=S.it.find(i=>i.id===k.slice(2));if(i)x='s:'+i.k}
+ if(!a.l.includes(x))return line('そこではないよ。'+a.m.replace('そこには置けない。',''));setArm(null);if(a.mv){S.it.find(i=>i.id===a.mv).k=x.slice(2);beep(true);keep();draw();return line(guide())}if(PT[a.t].how)return setup(x);hold=x;put(a.t)}
+/* まだ決めていないこと。答えは言わない */
+function todo(o){if(o==='alb'){const a=S.alb;return[a.subs.length<2&&'2つ目の部屋',!a.from&&'入口',!a.tg.length&&'行き先のサーバー'].filter(Boolean)}if(o==='rds')return[azs(S.rds.subs)<2&&'2つ目のAZの部屋',!S.rds.from&&'入口'].filter(Boolean);
+ if(o[0]==='i'){const i=S.it.find(x=>x.id===o.slice(2));return i.t==='ec2'?!i.from&&!i.perm&&!i.pub?['入口や権限']:[]:i.t==='nat'&&!Object.values(S.sub).some(b=>b.rt===i.id)?['この扉を使う部屋']:[]}
+ const t=o[0]==='e'?S.edge[+o.slice(2)]:o[0]==='r'?S.reg[+o.slice(2)]:'';return t==='gep'&&!S.gep.length?['この裏口を使う部屋']:t==='igw'&&!Object.values(S.sub).some(b=>b.rt==='igw')?['この出入口を使う部屋']:t==='waf'&&!S.waf?['付ける相手']:[]}
+const things=()=>[...S.edge.map((t,i)=>t&&'e:'+i),...S.reg.map((t,i)=>t&&'r:'+i),...S.it.map(i=>'i:'+i.id),S.alb&&'alb',S.rds&&'rds'].filter(Boolean);
+const guide=()=>!S.vpc?'まず「部品を置く」を押して、VPCで敷地を作ろう。':!Object.keys(S.sub).length?'つぎは、敷地の中に部屋（サブネット）を作ろう。':things().some(o=>todo(o).length)?'「！」は、設定がまだの物。押すと決められる。':bad?'さっきのばつ：'+bad:!things().length?'部屋ができた。はたらく物を置いていこう。':'いいと思ったら「動かす」。足りない所は、そこで分かる。';
+function undo(){if(busy||!hist.length)return;last=hist.pop();S=JSON.parse(last);mem.st[Q.id]=S;store_();setArm(null);line('ひとつ前に戻した。')}
 /* ---- 手前に出る紙 ---- */
 const box=h=>{$('ks').innerHTML='<div class="in">'+h+'</div>';$('ks').hidden=false;document.body.style.overflow='hidden';$('ks').querySelector('h2')?.focus()};
-const shut=()=>{$('ks').hidden=true;$('ks').innerHTML='';document.body.style.overflow='';hold=null};
+const shut=()=>{if(now&&Q&&!busy&&!arm&&!$('ks').hidden)setTimeout(()=>{if(!arm&&!busy&&$('ks').hidden&&!$('kumi').hidden)line(guide())});now='';$('ks').hidden=true;$('ks').innerHTML='';document.body.style.overflow='';hold=null};
 const bt=(a,t,c='c')=>`<button class="${c}" data-a="${a}">${t}</button>`;
-function shelf(pl,msg=''){hold=pl;const w=!pl?'':pl==='vpc'?'空き地':pl[0]==='r'?'敷地の外':pl[0]==='e'?'敷地のふち':SN(pl.slice(2));
- box(`<div class="tp"><h2 tabindex="-1">部品の棚</h2>${bt('x','とじる','sm')}</div><p class="wh">${w?'置く所：'+w:'何ができる部品か、ここで見られる。置くときは、町の「＋」を押してね。'}</p><p class="ms" role="status">${esc(msg)}</p>`+GN.map((g,i)=>`<h3>${g}</h3>`+Object.keys(PT).filter(k=>PT[k].g===i).map(k=>`<button class="pt" data-a="put:${k}"><b>${esc(PT[k].n)}</b><i>${PT[k].how?'設定':PT[k].y?'費用 '+PT[k].y:'無料'}</i><span>${esc(PT[k].j)}</span></button>`).join('')).join(''))}
+function shelf(pl,msg=''){hold=pl;if(pl)tab=pl==='vpc'||pl[0]==='e'?0:pl[0]==='r'?2:S.sub[pl.slice(2)]?1:0;const w=!pl?'':pl==='vpc'?'空き地':pl[0]==='r'?'敷地の外':pl[0]==='e'?'敷地のふち':SN(pl.slice(2));
+ box(`<div class="tp"><h2 tabindex="-1">どの部品を置く？</h2>${bt('x','とじる','sm')}</div><p class="wh">${w?'置く所：'+w:'選ぶと、置ける所が光る。'}</p><p class="ms" role="status">${esc(msg)}</p>`+`<div class="tb">${GN.map((g,i)=>`<button data-a="tab:${i}" aria-pressed="${tab===i}">${g}</button>`).join('')}</div>`+Object.keys(PT).filter(k=>PT[k].g===tab).map(k=>`<button class="pt" data-a="put:${k}"><b>${esc(PT[k].n)}</b><i>${PT[k].how?'設定':PT[k].y?'費用 '+PT[k].y:'無料'}</i><span>${esc(PT[k].j)}</span></button>`).join(''))}
+function shelf2(){const h=hold,t=tab;shelf('');hold=h;tab=t;const w=$('ks').querySelector('.wh');if(h)w.textContent='置く所：'+(h==='vpc'?'空き地':h[0]==='r'?'敷地の外':h[0]==='e'?'敷地のふち':SN(h.slice(2)))}
 const full=k=>inSub(S,k).length>=3;
 function put(t){const p=PT[t],pl=hold;if(p.how)return say(p.how);if(!pl)return say('置くときは、町の「＋」を押してね。');const nw=pl==='vpc'?'vpc':pl[0]==='r'?'reg':pl[0]==='e'?'edge':'in',k=pl.slice(2);
  if(p.at==='vpc'){if(S.vpc)return say('敷地は、もうある。');if(nw!=='vpc')return say('VPCは、下の空き地に作るよ。');S.vpc=1;return done()}
@@ -1700,56 +1731,57 @@ function put(t){const p=PT[t],pl=hold;if(p.how)return say(p.how);if(!pl)return s
  if(t==='alb'||t==='rds'){if(S[t]){if(S[t].subs.includes(k))return say('この部屋には、もうある。');if(t==='alb'&&S.alb.subs.some(x=>x[0]===k[0]))return say('ALBを置けるのは、1つのAZにつき1部屋だけ。');S[t].subs.push(k)}else S[t]=t==='alb'?{subs:[k],from:'',tg:[]}:{subs:[k],from:'',multi:0,pub:0};return done(t)}
  const i={id:'n'+S.no++,t,k};if(t==='ec2')Object.assign(i,{pub:0,from:'',perm:''});S.it.push(i);return done(t==='ec2'?'i:'+i.id:'')}
 const say=t=>{const m=$('ks').querySelector('.ms');if(m){m.textContent=t;$('ks').firstChild.scrollTop=0}else line(t)};
-const done=o=>{beep(true);shut();keep();draw();if(o)setup(o)};
+const done=o=>{beep(true);shut();keep();draw();line(guide());if(o)setup(o)};
 const rad=(f,l,v)=>'<div class="ch">'+l.map(([x,t,off])=>`<button data-a="set:${f}:${x}" aria-pressed="${v===x}" ${off?'disabled':''}>${esc(t)}</button>`).join('')+'</div>';
 const chk=(f,l,v)=>'<div class="ch">'+l.map(([x,t])=>`<button data-a="tog:${f}:${x}" aria-pressed="${v.includes(x)}">${v.includes(x)?'✓ ':''}${esc(t)}</button>`).join('')+'</div>';
 let now='';
-function setup(o){now=o;let n,j,b='';const subs=Object.keys(S.sub).sort().map(k=>[k,SN(k)]);
+function setup(o){now=o;let n,j,b='';const td=o[0]==='s'?[]:todo(o);const subs=Object.keys(S.sub).sort().map(k=>[k,SN(k)]);
  if(o[0]==='s'){const k=o.slice(2),u=S.sub[k];n='サブネット（'+SN(k)+'）';j=PT.sub.j;b='<h3>外への道（ルートテーブル）</h3>'+rad('rt',[['','外への道なし'],['igw','インターネットの出入口へ'+(S.edge.includes('igw')?'':'（まだ無い）'),!S.edge.includes('igw')],...S.it.filter(i=>i.t==='nat').map(i=>[i.id,'NATへ（'+SN(i.k)+'）'])],u.rt)+'<h3>関所（ネットワークACL）</h3><p>番号の小さい決まりから順に見て、当てはまったら、そこで決まる。</p>'+rad('nacl',[['','100番：全部通す'],['b','90番：いたずらの番地を止める　100番：全部通す'],['z','100番：全部通す　110番：いたずらの番地を止める']],u.nacl)}
  else if(o==='alb'){n=PT.alb.n;j=PT.alb.j;b='<h3>置く部屋</h3>'+chk('subs',subs,S.alb.subs)+'<h3>入口（セキュリティグループ）</h3>'+rad('from',FROM,S.alb.from)+'<h3>行き先のサーバー</h3>'+(srv(S).length?chk('tg',srv(S).map((i,x)=>[i.id,'サーバー'+(x+1)+'（'+SN(i.k)+'）']),S.alb.tg):'<p>まだサーバーが無い。置いたら、ここで選ぶ。</p>')}
  else if(o==='rds'){n=PT.rds.n;j=PT.rds.j;b='<h3>使ってよい部屋</h3><p>最初に選んだ部屋で動く。いまは'+SN(S.rds.subs[0])+'。</p>'+chk('subs',subs,S.rds.subs)+'<h3>予備（マルチAZ）</h3>'+rad('multi',[['0','予備なし　費用 4'],['1','別のAZに予備を置く　費用 8']],String(S.rds.multi))+'<h3>入口（セキュリティグループ）</h3>'+rad('from',FROM,S.rds.from)+'<h3>外からの見え方</h3>'+rad('pub',[['0','外から見えない'],['1','外から見える（パブリックアクセス）']],String(S.rds.pub))}
  else if(o[0]==='i'){const i=S.it.find(x=>x.id===o.slice(2)),p=PT[i.t];n=p.n+'（'+SN(i.k)+'）';j=p.j;if(i.t==='ec2')b='<h3>入口（セキュリティグループ）</h3>'+rad('from',FROM,i.from)+'<h3>パブリックIP</h3>'+rad('pub',[['0','付けない'],['1','付ける']],String(i.pub))+'<h3>権限</h3>'+rad('perm',PERM,i.perm)+(S.alb?'<p>ALBの行き先に入れるのは、ALBの設定から。</p>':'');if(i.t==='nat')b='<p>この扉を使う部屋のほうを押して、「外への道」でこのNATを選ぶ。ここで使うのは、AZごとに置く型。</p>'}
  else{const t=o[0]==='e'?S.edge[+o.slice(2)]:S.reg[+o.slice(2)];n=PT[t].n;j=PT[t].j;if(t==='gep')b='<h3>この裏口を使う部屋</h3>'+(subs.length?chk('gep',subs,S.gep):'<p>まだ部屋が無い。</p>');if(t==='s3')b='<h3>倉庫の見せ方</h3>'+rad('s3pub',[['0','公開しない'],['1','だれでも読める']],String(S.s3pub));if(t==='waf')b='<h3>付ける相手</h3>'+(S.alb?rad('waf',[['0','付けない'],['1','ALBに付けて、いたずらの番地を止める']],String(S.waf)):'<p>付ける相手（ALB）が、まだ無い。</p>');if(t==='igw')b='<p>置いただけでは通れない。通したい部屋を押して、「外への道」で選ぶ。</p>'}
- box(`<div class="tp"><h2 tabindex="-1">${esc(n)}</h2>${bt('x','できた','sm')}</div><p>${esc(j)}</p><p class="ms" role="status"></p>${b}${bt('del','これを片づける','c dl')}`)}
+ box(`<div class="tp"><h2 tabindex="-1">${esc(n)}</h2>${bt('x','できた','sm')}</div><p>${esc(j)}</p>${td.length?`<p class="td"><b>まだ決めていない</b>${esc(td.join('、'))}</p>`:''}<p class="ms" role="status"></p>${b}<div class="en">${o[0]==='i'?bt('mv','別の部屋へ動かす'):''}${bt('del','これを片づける','c dl')}</div>`)}
 function change(kind,f,v){const o=now,st=$('ks').firstChild.scrollTop,tgt=o[0]==='s'?S.sub[o.slice(2)]:o==='alb'?S.alb:o==='rds'?S.rds:o[0]==='i'?S.it.find(x=>x.id===o.slice(2)):S;
  if(kind==='set')tgt[f]=['pub','multi','s3pub','waf'].includes(f)?+v:v;
  else{const l=f==='gep'?S.gep:tgt[f],i=l.indexOf(v);if(i>=0){if(f==='subs'&&l.length===1)return say('最後の1部屋は外せない。要らないなら、片づけよう。');l.splice(i,1)}else{if(f==='subs'&&full(v))return say('その部屋は、もういっぱい。');if(o==='alb'&&f==='subs'&&l.some(k=>k[0]===v[0]))return say('ALBを置けるのは、1つのAZにつき1部屋だけ。');l.push(v)}}
  keep();draw();setup(o);$('ks').firstChild.scrollTop=st}
-function del(){const o=now;if(o[0]==='s'){const k=o.slice(2);if(inSub(S,k).length)return say('中に物がある。先に、中の物を片づけよう。');delete S.sub[k];S.gep=S.gep.filter(x=>x!==k)}else drop(S,o[0]==='i'?o.slice(2):o);shut();keep();draw()}
+function del(){const o=now;if(o[0]==='s'){const k=o.slice(2);if(inSub(S,k).length)return say('中に物がある。先に、中の物を片づけよう。');delete S.sub[k];S.gep=S.gep.filter(x=>x!==k)}else drop(S,o[0]==='i'?o.slice(2):o);shut();keep();draw();line(guide())}
+function move(){const i=S.it.find(x=>x.id===now.slice(2)),l=Object.keys(S.sub).filter(k=>k!==i.k&&!full(k)).map(k=>'s:'+k);if(!l.length)return say('動かせる部屋が、ほかに無い。');shut();setArm({mv:i.id,l,m:'「'+PT[i.t].n+'」を動かす。光っている部屋を押してね。'})}
 /* ---- 動かす ---- */
 const nap=ms=>new Promise(r=>setTimeout(r,ms));
-async function run(){if(busy)return;busy=1;const my=++tok,J=judge(),rq=RQ(),slow=matchMedia('(prefers-reduced-motion:reduce)').matches?0:1;$('kumi').classList.add('go1');$('kb').scrollIntoView({block:'nearest'});draw();
+async function run(){if(busy){tok++;busy=0;$('kumi').classList.remove('go1');$('kr').textContent='動かす';return result(judge())}if(arm)setArm(null);$('kr').textContent='とばす';busy=1;const my=++tok,J=judge(),rq=RQ(),slow=matchMedia('(prefers-reduced-motion:reduce)').matches?0:1;$('kumi').classList.add('go1');$('kb').scrollIntoView({block:'nearest'});draw();
  for(let i=0;i<J.res.length;i++){const r=J.res[i];if(my!==tok)return;line(rq[i]+'？');const t=$('kt');t.innerHTML='';
   if(r.d)t.innerHTML=`<rect x="${r.d==='a'?12:182}" y="176" width="166" height="272" rx="8" fill="#1d2b3a" opacity=".72"/>${T(r.d==='a'?95:265,316,'停電',26,W,'text-anchor="middle" font-weight="700"')}`;
   const pts=(r.path||[]).map(k=>PO[k]).filter(Boolean),col=r.ok?G:R;if(pts.length){const g=document.createElementNS(NS,'g');g.innerHTML=`<path d="M${pts.map(p=>p.join(' ')).join('L')}" fill="none" stroke="${col}" stroke-width="5" stroke-linejoin="round" stroke-dasharray="1 9" stroke-linecap="round"/><circle r="9" fill="${Y}" stroke="${K}" stroke-width="3"/>`;t.append(g);const c=g.lastChild;c.setAttribute('transform',`translate(${pts[0]})`);
    if(slow)for(let j=1;j<pts.length;j++){const[a,b]=[pts[j-1],pts[j]],t0=performance.now();await new Promise(q=>{const f=n=>{const k=Math.min(1,(n-t0)/300);c.setAttribute('transform',`translate(${a[0]+(b[0]-a[0])*k} ${a[1]+(b[1]-a[1])*k})`);k<1&&my===tok?requestAnimationFrame(f):q()};requestAnimationFrame(f)})}
    if(my!==tok)return;const e=pts[pts.length-1];c.setAttribute('transform',`translate(${e})`);t.insertAdjacentHTML('beforeend',`<g transform="translate(${e[0]} ${e[1]})"><circle r="15" fill="${col}" stroke="#fff" stroke-width="3"/>${r.ok?'<path d="M-7 0l5 6 9-11" stroke="#fff" stroke-width="4" fill="none"/>':'<path d="M-6-6L6 6M6-6L-6 6" stroke="#fff" stroke-width="4"/>'}</g>`)}
   beep(r.ok);line((r.ok?'まる。':'ばつ。')+(r.why||rq[i]));await nap(slow?(r.ok?750:1500):60)}
- if(my!==tok)return;busy=0;$('kumi').classList.remove('go1');result(J)}
-function result(J){const rq=RQ(),best=mem.star[Q.id]||0;if(J.star>best)mem.star[Q.id]=J.star;if(J.pass){mem.win=mem.win||{};mem.win[Q.id]=cp(S)}keep();line(J.pass?'依頼は全部かなった。':'足りないところを直そう。');
+ if(my!==tok)return;busy=0;$('kumi').classList.remove('go1');$('kr').textContent='動かす';result(J)}
+function result(J){const rq=RQ(),best=mem.star[Q.id]||0;if(J.star>best)mem.star[Q.id]=J.star;if(J.pass){mem.win=mem.win||{};mem.win[Q.id]=cp(S)}keep();const f=J.res.find(r=>!r.ok);bad=f?f.why:'';line(J.pass?'依頼は全部かなった。':guide());
  const ep=[...new Set(J.res.filter(r=>!r.ok&&r.ep).map(r=>r.ep))].slice(0,2).map(id=>EP.findIndex(e=>e.id===id)).filter(i=>i>=0),nx=PQ[PQ.indexOf(Q)+1];
  box(`<div class="tp"><h2 tabindex="-1">${J.pass?'依頼が、全部かなった':'まだ、かなっていない'}</h2>${bt('x','町を見る','sm')}</div>${J.pass?`<p class="st" role="img" aria-label="星${J.star}つ">${'★'.repeat(J.star)}<s>${'★'.repeat(3-J.star)}</s></p>`:''}<ul class="rs">${J.res.map((r,i)=>`<li class="${r.ok?'y':'n'}"><b>${r.ok?'まる':'ばつ'}</b><span>${esc(rq[i])}${r.ok?'':`<small>${esc(r.why)}</small>`}</span></li>`).join('')}</ul>`
  +(J.w.length?`<h3>効いていない部品</h3>${J.w.map(t=>`<p>${esc(t)}</p>`).join('')}`:'')+(J.t.length?`<h3>もっと良くするなら</h3>${J.t.map(t=>`<p>${esc(t)}</p>`).join('')}`:'')
  +(J.pass?`<h3>絵と、試験の言葉</h3><p>${esc(Q.m)}</p><dl class="key">${Q.k.map(a=>`<div><dt>${esc(a[0])}</dt><dd>${esc(a[1])}</dd></div>`).join('')}</dl>${J.star===3&&nx?bt('q:'+nx.id,'つぎの依頼：'+nx.t,'go'):bt('x',J.star<3?'星3つをねらう':'町を見る','go')}`:bt('x','組み直す','go')+ep.map(i=>bt('ep:'+i,'この話を見る：'+esc(EP[i].t))).join(''))+bt('home','一覧へ'))}
-function ask(){box(`<div class="tp"><h2 tabindex="-1">${esc(Q.t)}</h2>${bt('x','町へ','sm')}</div><p class="q">${esc(Q.ask)}</p><h3>かなえること</h3><ul class="dt">${RQ().map(t=>`<li>${esc(t)}</li>`).join('')}</ul>${Q.prev||Q.id==='k2'?mem.win&&mem.win.k1?bt('prev','前の店（町に店を開く）を持ってくる'):Q.prev?'<p>「町に店を開く」をかなえると、その店をここに持ってこられる。</p>':'':''}${bt('hint','手がかりを見る')}<div id="kh">${Q.h.slice(0,hint).map(t=>`<p>${esc(t)}</p>`).join('')}</div>${bt('wipe','まっさらにする')}<h3>星の付き方</h3><p>星1つ：依頼が全部かなう。星2つ：効いていない部品が無い。星3つ：いちばん安くて、守りも二重。</p><h3>ゲームで省いたこと</h3><p>費用の数字は、高い安いの順をまねた目安で、本当の料金ではない。番地の範囲、ポート番号、出ていく側の決まりは省いた。棚にあるのは、AWSの部品の一部だけ。</p>`)}
-function start(id){stop();tok++;busy=0;Q=PQ.find(q=>q.id===id);S=mem.st[id]||NEW();hint=0;$('home').hidden=$('play').hidden=true;$('kumi').hidden=false;$('kumi').classList.remove('go1');$('kn').textContent=Q.t;line('「＋」を押して、部品を置いていこう。');draw();scrollTo(0,0);if(!S.vpc)ask()}
-function leave(){tok++;busy=0;shut();$('kumi').hidden=true}
-function menu(){const m=$('kq');m.innerHTML='<h2>組み立てて動かす</h2><p>まっさらなAWSに、自分で部品を選んで置く。動かして、依頼がかなうか確かめよう。1日目から6日目の話で、ほとんど解ける。帳簿の予備の話は25日目だけど、手がかりに書いてある。</p>'+PQ.map((q,i)=>`<button class="pl" data-q="${q.id}"><i>${i+1}</i><span><b>${esc(q.t)}</b><em>${mem.star[q.id]?'<u aria-hidden="true">'+'★'.repeat(mem.star[q.id])+'</u>星'+mem.star[q.id]+'つ':'まだ'}</em></span></button>`).join('');m.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>start(b.dataset.q))}
-function tap(k){if(busy)return;if(k==='vpc'||k[0]==='p')return shelf(k==='vpc'?k:'s:'+k.slice(2));if(k[0]==='s')return S.sub[k.slice(2)]?setup(k):shelf(k);if(k[0]==='e'&&k[1]===':')return S.edge[+k.slice(2)]?setup(k):shelf(k);if(k[0]==='r'&&k[1]===':')return S.reg[+k.slice(2)]?setup(k):shelf(k);setup(k)}
+function ask(){box(`<div class="tp"><h2 tabindex="-1">${esc(Q.t)}</h2>${bt('x',S.vpc?'町へ':'はじめる','sm')}</div><p class="q">${esc(Q.ask)}</p><h3>かなえること</h3><ul class="dt">${RQ().map(t=>`<li>${esc(t)}</li>`).join('')}</ul>${S.vpc?'':'<h3>やり方</h3><ol class="hw"><li>「部品を置く」から、部品を選ぶ</li><li>光った所を押すと、そこに置ける</li><li>「動かす」で、依頼がかなうか見る</li></ol><p>まちがえても減点は無い。何度でも動かしていい。</p>'}${Q.prev||Q.id==='k2'?mem.win&&mem.win.k1?bt('prev','前の店（町に店を開く）を持ってくる'):Q.prev?'<p>「町に店を開く」をかなえると、その店をここに持ってこられる。</p>':'':''}${bt('hint','手がかりを見る')}<div id="kh">${Q.h.slice(0,hint).map(t=>`<p>${esc(t)}</p>`).join('')}</div>${S.vpc?bt('wipe','まっさらにする'):''}<details><summary>星の付き方と、省いたこと</summary><h3>星の付き方</h3><p>星1つ：依頼が全部かなう。星2つ：効いていない部品が無い。星3つ：いちばん安くて、守りも二重。</p><h3>ゲームで省いたこと</h3><p>費用の数字は、高い安いの順をまねた目安で、本当の料金ではない。番地の範囲、ポート番号、出ていく側の決まりは省いた。棚にあるのは、AWSの部品の一部だけ。</p></details>`)}
+function start(id){stop();tok++;busy=0;Q=PQ.find(q=>q.id===id);S=mem.st[id]||NEW();hint=0;arm=null;bad='';tab=0;hist=[];last=JSON.stringify(S);$('home').hidden=$('play').hidden=true;view='que';$('kumi').hidden=false;$('kumi').classList.remove('go1');$('kn').textContent=Q.t;$('kr').textContent='動かす';setArm(null);scrollTo(0,0);if(!S.vpc)ask()}
+function leave(){tok++;busy=0;arm=null;shut();$('kumi').hidden=true}
+function menu(){const m=$('kq');m.innerHTML='<h2>組み立てるパズル</h2><p>部品を選んで置いて、動かす。依頼がかなえば、まる。1日目から6日目の話で、ほとんど解ける。帳簿の予備の話は25日目だけど、手がかりに書いてある。</p>'+PQ.map((q,i)=>`<button class="pl" data-q="${q.id}"><i>${i+1}</i><span><b>${esc(q.t)}</b><em>${mem.star[q.id]?'<u aria-hidden="true">'+'★'.repeat(mem.star[q.id])+'</u>星'+mem.star[q.id]+'つ':'まだ'}</em></span></button>`).join('');m.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>start(b.dataset.q))}
+function tap(k){if(busy)return;if(arm)return fire(k);if(k==='vpc'||k[0]==='p')return shelf(k==='vpc'?k:'s:'+k.slice(2));if(k[0]==='s')return S.sub[k.slice(2)]?setup(k):shelf(k);if(k[0]==='e'&&k[1]===':')return S.edge[+k.slice(2)]?setup(k):shelf(k);if(k[0]==='r'&&k[1]===':')return S.reg[+k.slice(2)]?setup(k):shelf(k);setup(k)}
 $('kb').addEventListener('click',e=>{const g=e.target.closest('[data-k]');if(g)tap(g.dataset.k)});$('kb').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const g=e.target.closest('[data-k]');if(g){e.preventDefault();tap(g.dataset.k)}}});
 $('ks').addEventListener('click',e=>{if(e.target===$('ks'))return shut();const b=e.target.closest('[data-a]');if(!b)return;const[a,x,...y]=b.dataset.a.split(':');
- if(a==='x')shut();else if(a==='put')put(x);else if(a==='set'||a==='tog')change(a,x,y.join(':'));else if(a==='del')del();else if(a==='hint'){hint=Math.min(Q.h.length,hint+1);$('kh').innerHTML=Q.h.slice(0,hint).map(t=>`<p>${esc(t)}</p>`).join('');if(hint===Q.h.length)b.hidden=true}
- else if(a==='wipe'||a==='prev'){if(S.vpc&&b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='いまの町は消える。もう一度押すと決まり';return}S=a==='wipe'?NEW():{...cp(mem.win.k1),prev:1};keep();shut();draw();line(a==='wipe'?'まっさらになった。':'前の店を持ってきた。足りない物を足そう。')}
+ if(a==='x')shut();else if(a==='put')take(x);else if(a==='tab'){tab=+x;shelf2()}else if(a==='mv')move();else if(a==='set'||a==='tog')change(a,x,y.join(':'));else if(a==='del')del();else if(a==='hint'){hint=Math.min(Q.h.length,hint+1);$('kh').innerHTML=Q.h.slice(0,hint).map(t=>`<p>${esc(t)}</p>`).join('');if(hint===Q.h.length)b.hidden=true}
+ else if(a==='wipe'||a==='prev'){if(S.vpc&&b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='いまの町は消える。もう一度押すと決まり';return}S=a==='wipe'?NEW():{...cp(mem.win.k1),prev:1};keep();shut();setArm(null);line(a==='wipe'?'まっさらになった。まちがえたなら「もどす」で戻る。':'前の店を持ってきた。足りない物を足そう。')}
  else if(a==='q'){shut();start(x)}else if(a==='ep'){leave();play(+x)}else if(a==='home')home()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('ks').hidden)shut()});
-$('kr').onclick=run;$('ka').onclick=()=>{if(!busy)ask()};$('kp').onclick=()=>{if(!busy)shelf('')};$('kx').onclick=()=>home();
+$('kr').onclick=run;$('ka').onclick=()=>{if(!busy)ask()};$('kp').onclick=()=>{if(busy)return;arm?setArm(null):shelf('')};$('ku').onclick=undo;$('kx').onclick=()=>home();
 return{menu,leave,start,PQ,_:{get S(){return S},set S(v){S=v},get Q(){return Q},judge,NEW,draw,tests,cost,PT}}})();
 
 const DAYS={1:'AWSの土台',2:'IAMの基本',3:'権限を借りる',4:'VPCの骨組み',5:'通信をしぼる、内側でつなぐ',6:'組織と、データを守る',7:'鍵と証明書',8:'外の攻撃から守る',9:'見つける、調べる、記録する',10:'利用者、秘密、サーバーへの入り方',11:'社内とつなぐ',13:'S3の置き場所と寿命',14:'ブロックとファイル',15:'バックアップと災害対策',16:'EC2の選び方',17:'振り分けと台数の調整',19:'待ち行列と通知',20:'イベントと手順の管理',21:'サーバーレス',22:'コンテナ',23:'分けて作る、まとめて配る',25:'RDSを止めない、のばす',26:'Auroraで伸ばす',27:'DynamoDB',28:'用途に合わせたDB',29:'移す',31:'Route 53で行き先を決める',32:'エッジで速くする',33:'多くのネットワークをつなぐ',34:'データをAWSへ運ぶ',35:'流れ続けるデータを受ける',37:'たまったデータを分析する',38:'AIの部品と、監視',39:'計算の費用を下げる',40:'保存とDBの費用を下げる',41:'通信の費用と、費用を見る道具'};
 /* ---- 進行 ---- */
 const show=t=>esc(t).replace(/\{(.+?)\}/g,'<mark>$1</mark>');
 function stop(){if(cur)cur.dead=true;cur=null;hush()}
-async function play(n,from=0){stop();openDay=EP[n].day;setPause(false);const e=EP[n],s=cur=new Stage();s.n=n;s.i=from;
+async function play(n,from=0){stop();view='mov';openDay=EP[n].day;setPause(false);const e=EP[n],s=cur=new Stage();s.n=n;s.i=from;
  $('home').hidden=true;$('play').hidden=false;$('quiz').hidden=true;$('cap').hidden=false;document.querySelector('.ctl').hidden=false;$('stage').style.display='';$('ttl').textContent=e.t;$('prog').innerHTML=e.s.map(()=>'<i></i>').join('');
  if(from===0)scrollTo(0,0);
  try{e.plain?s.plain(e.plain):s.town(e.land,e.street);e.set(s);s.fast=true;for(let i=0;i<from;i++){s.quiet();await e.s[i][1](s)}s.fast=false;
@@ -1759,10 +1791,24 @@ async function play(n,from=0){stop();openDay=EP[n].day;setPause(false);const e=E
 function setPause(v){paused=v;$('pause').textContent=v?'つづける':'とめる';$('stage').style.animationPlayState=v?'paused':'';try{v?speechSynthesis.pause():speechSynthesis.resume()}catch(e){}}
 function quiz(n,k,clean){stop();const e=EP[n],q=e.q[k],box=$('quiz');$('cap').hidden=true;document.querySelector('.ctl').hidden=true;box.hidden=false;if(k)$('stage').style.display='none';
  box.innerHTML=`<p class="k">${k?'本番の言い方で':'見たとおりに'}</p><h2></h2><div id="cs"></div><p id="fb" aria-live="polite"></p>`;box.querySelector('h2').textContent=q[0];
- const cs=q[1].map((c,i)=>({t:c[0],w:c[1],ok:i===0})).sort(()=>Math.random()-.5);let done=false;
- cs.forEach(c=>{const b=document.createElement('button');b.className='c';b.textContent=c.t;b.onclick=()=>{if(done||b.classList.contains('ng'))return;beep(c.ok);b.classList.add(c.ok?'ok':'ng');$('fb').textContent=(c.ok?'まる！ ':'ばつ。')+c.w;if(!c.ok){clean=false;return}
-   done=true;const g=document.createElement('button');g.className='go';g.textContent=k<e.q.length-1?'つぎの問題':'まとめを見る';g.onclick=()=>k<e.q.length-1?quiz(n,k+1,clean):end(n,clean);box.append(g);g.scrollIntoView({block:'nearest',behavior:'smooth'})};$('cs').append(b)});
+ choose(q,ok=>{if(k)mark(e,ok);clean=clean&&ok;const g=document.createElement('button');g.className='go';g.textContent=k<e.q.length-1?'つぎの問題':'まとめを見る';g.onclick=()=>k<e.q.length-1?quiz(n,k+1,clean):end(n,clean);box.append(g);g.scrollIntoView({block:'nearest',behavior:'smooth'})});
  if(k)scrollTo(0,0);else box.scrollIntoView({block:'nearest',behavior:'smooth'})}
+const mark=(e,ok)=>{store[e.id]={...store[e.id],p:ok?1:2};save()};   // p：本番の言い方の問題。1＝一度でまる、2＝まちがえた
+function choose(q,fin){let clean=true,done=false;q[1].map((c,i)=>({t:c[0],w:c[1],ok:i===0})).sort(()=>Math.random()-.5).forEach(c=>{const b=document.createElement('button');b.className='c';b.textContent=c.t;
+  b.onclick=()=>{if(done||b.classList.contains('ng'))return;beep(c.ok);b.classList.add(c.ok?'ok':'ng');$('fb').textContent=(c.ok?'まる！ ':'ばつ。')+c.w;if(!c.ok){clean=false;return}done=true;fin(clean)};$('cs').append(b)})}
+/* ---- 問題だけ解く：動画なしで、本番の言い方の1問ずつ ---- */
+function drill(l,i=0,ng=[]){stop();view='que';$('home').hidden=$('cap').hidden=true;$('play').hidden=$('quiz').hidden=false;document.querySelector('.ctl').hidden=true;$('stage').style.display='none';
+ const box=$('quiz'),mk=(t,f,c)=>{const b=document.createElement('button');b.className=c;b.textContent=t;b.onclick=f;box.append(b);return b};$('prog').innerHTML=l.map((_,k)=>`<i class="${k<=i?'on':''}"></i>`).join('');scrollTo(0,0);
+ if(i>=l.length){$('ttl').textContent='おわり';box.innerHTML=`<p class="k">結果</p><h2>${l.length}問のうち、${l.length-ng.length}問が一度でまる</h2>${ng.length?'<p>まちがえた話の動画</p>':''}`;ng.forEach(n=>mk(EP[n].t,()=>play(n),'c'));if(ng.length)mk('まちがえた問題をもう一度',()=>drill(ng),'go');mk('問題の一覧へ',()=>home('que'),ng.length?'c':'go');return}
+ const n=l[i],e=EP[n];$('ttl').textContent=`${i+1}問目 / ${l.length}`;box.innerHTML=`<p class="k">${e.day}日目：${esc(DAYS[e.day])}</p><h2></h2><div id="cs"></div><p id="fb" aria-live="polite"></p>`;box.querySelector('h2').textContent=e.q[1][0];
+ choose(e.q[1],ok=>{mark(e,ok);const m=ok?ng:[...ng,n],g=mk(i+1<l.length?'つぎの問題':'結果を見る',()=>drill(l,i+1,m),'go');mk('この話の動画を見る',()=>play(n),'c');g.scrollIntoView({block:'nearest',behavior:'smooth'})})}
+let openQ=null;
+function qlist(){const p=e=>store[e.id]?.p||0,ix=EP.map((_,i)=>i),ng=ix.filter(i=>p(EP[i])===2),nx=ix.find(i=>!p(EP[i]));if(openQ===null)openQ=nx===undefined?0:EP[nx].day;
+ $('cm').textContent=`読んだよ ${EP.filter(isRead).length} / ${EP.length}`;$('cq').textContent=`まる ${EP.filter(e=>p(e)===1).length} / ${EP.length}`;
+ $('qb').innerHTML='';if(ng.length){const b=document.createElement('button');b.className='c';b.textContent=`まちがえた問題を解く（${Math.min(10,ng.length)}問）`;b.onclick=()=>drill(ng.slice(0,10));$('qb').append(b)}
+ $('ql').innerHTML='';for(const d of new Set(EP.map(e=>e.day))){const l=ix.filter(i=>EP[i].day===d),op=openQ===d,li=document.createElement('li');li.className='day';li.innerHTML=`<button aria-expanded="${op}"><span>${op?'▼':'▶'} ${d}日目：${DAYS[d]}</span><small>${l.filter(i=>p(EP[i])===1).length} / ${l.length}</small></button>`;li.firstChild.onclick=()=>{openQ=op?0:d;qlist()};$('ql').append(li);if(!op)continue;
+  const a=document.createElement('li');a.innerHTML=`<button class="q1">${l.length}問つづけて解く</button>`;a.firstChild.onclick=()=>drill(l);$('ql').append(a);
+  l.forEach(i=>{const e=EP[i],r=document.createElement('li');r.innerHTML=`<button class="pl"><i style="background:${e.c}">${i+1}</i><span><b>${esc(e.t)}</b>${['まだ','<em>まる</em>','まちがえた'][p(e)]}</span></button>`;r.firstChild.onclick=()=>drill([i]);$('ql').append(r)})}}
 function end(n,clean){const e=EP[n],o=store[e.id]||{};store[e.id]={...o,seen:(o.seen||0)+1,ok:clean?1:(o.ok||0)};save();sync();$('stage').style.display='none';const box=$('quiz');
  box.innerHTML=`<p class="k">絵と、試験の言葉</p><h2>${esc(e.m)}</h2><dl class="key">${e.k.map(a=>`<div><dt>${esc(a[0])}</dt><dd>${esc(a[1])}</dd></div>`).join('')}</dl>`;
  const mk=(t,f,c='go')=>{const b=document.createElement('button');b.className=c;b.textContent=t;b.onclick=f;box.append(b)};
@@ -1774,11 +1820,12 @@ function nextUp(){const seen=e=>store[e.id]?.seen||0;let nx=EP.findIndex(e=>!isR
 const isRead=e=>!!store[e.id]?.read;
 function readBtn(e,after){const b=document.createElement('button');b.className='rd';const d=()=>{const v=isRead(e);b.textContent=v?'✓ 読んだよ':'読んだよ';b.setAttribute('aria-pressed',v);b.setAttribute('aria-label',e.t+'：読んだよマーク'+(v?'（付いている。押すと外す）':'（押すと付く）'))};
  b.onclick=()=>{store[e.id]={...store[e.id],read:!isRead(e),at:Date.now()};save();sync();d();after&&after()};d();return b}
-function home(){stop();KUMI.leave();KUMI.menu();$('play').hidden=true;$('home').hidden=false;list();scrollTo(0,0);sync()}
+let view='top';
+function home(v){if(typeof v==='string')view=v;stop();KUMI.leave();KUMI.menu();$('play').hidden=true;$('home').hidden=false;for(const x of['top','mov','que'])$(x).hidden=x!==view;list();qlist();scrollTo(0,0);sync()}
 let openDay=null;
 function list(){const nx=nextUp();if(openDay===null)openDay=EP[nx].day;
  $('list').innerHTML='';EP.forEach((e,i)=>{if(!i||EP[i-1].day!==e.day){const h=document.createElement('li'),d=e.day,all=EP.filter(x=>x.day===d),b=document.createElement('button');h.className='day';const op=openDay===d;b.setAttribute('aria-expanded',op);b.innerHTML=`<span>${op?'▼':'▶'} ${d}日目：${DAYS[d]}</span><small>${all.filter(isRead).length} / ${all.length}</small>`;b.onclick=()=>{openDay=op?0:d;list()};h.append(b);$('list').append(h)}if(openDay!==e.day)return;const o=store[e.id],li=document.createElement('li');li.innerHTML=`<button class="pl"><i style="background:${e.c}">${i+1}</i><span><b>${esc(e.t)}</b>${esc(e.d)}${o?.seen?` <em>${o.ok?'問題まる':'見た'}</em>`:''}</span></button>`;li.firstChild.onclick=()=>play(i);li.append(readBtn(e,list));$('list').append(li)})}
-$('back').onclick=home;$('pause').onclick=()=>setPause(!paused);
+$('back').onclick=home;$('gm').onclick=()=>home('mov');$('gq').onclick=()=>home('que');document.querySelectorAll('.up').forEach(b=>b.onclick=()=>home('top'));$('pause').onclick=()=>setPause(!paused);
 $('fwd').onclick=()=>{if(!cur)return;const {n,i}=cur;i+1<EP[n].s.length?play(n,i+1):quiz(n,0,true)};
 $('prev').onclick=()=>{if(cur)play(cur.n,Math.max(0,cur.i-1))};
 const vl=()=>{$('voice').textContent=voice?'声 あり':'声 なし';$('voice').setAttribute('aria-pressed',voice)};
