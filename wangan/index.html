@@ -59,7 +59,7 @@ const tex=(f,o={})=>again(()=>new Promise((r,j)=>TL.load(f,t=>{t.flipY=false;t.a
 const RP={wrapS:T.RepeatWrapping,wrapT:T.RepeatWrapping,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter};
 const J=f=>again(()=>fetch(f).then(r=>{if(!r.ok)throw new Error(f);return r}));
 let tb,D,carInfo,cb,mapT,roadT,signT,adT,enT,skA;const carTex=[];
-try{[tb,D,carInfo,cb,mapT,roadT,signT,adT,enT,skA]=await Promise.all([J('tatemono.bin').then(r=>r.arrayBuffer()),J('data.json').then(r=>r.json()),J('car.json').then(r=>r.json()),J('car.bin').then(r=>r.arrayBuffer()),tex('chizu.jpg',{generateMipmaps:true}),tex('michi.jpg',{...RP,anisotropy:8}),tex('sign.jpg'),Promise.all([0,1,2].map(i=>tex(`kanban${i}.jpg`))),tex('riku.png',{generateMipmaps:true}),Promise.all(['hiru','sora','yoru'].map(n=>tex(n+'.jpg',{flipY:true,generateMipmaps:false,minFilter:T.LinearFilter})))]);
+try{[tb,D,carInfo,cb,mapT,roadT,signT,adT,enT,skA]=await Promise.all([J('tatemono.bin').then(r=>r.arrayBuffer()),J('data.json').then(r=>r.json()),J('car.json').then(r=>r.json()),J('car.bin').then(r=>r.arrayBuffer()),tex('chizu.jpg',{generateMipmaps:true}),tex('michi.jpg',{...RP,anisotropy:8}),tex('sign.jpg'),Promise.all([0,1,2].map(i=>tex(`kanban${i}.jpg`))),tex('riku.png',{generateMipmaps:true}),Promise.all(['hiru','sora'].map(n=>tex(n+'.jpg',{flipY:true,generateMipmaps:false,minFilter:T.LinearFilter})))]);
 await Promise.all(carInfo.map(async(q,i)=>{carTex[i]=await Promise.all([tex(`car-${q.id}-c.jpg`),tex(`car-${q.id}-m.png`)])}))}catch(e){document.querySelector('#load').textContent='読み込めなかった。通信を確かめて、開き直して';throw e}
 
 /* ---------- 車 ---------- */
@@ -139,7 +139,7 @@ const rng=(s=>()=>(s=Math.imul(s^s>>>15,s|1),s^=s+Math.imul(s^s>>>7,s|61),((s^s>
 const MODE={
  hiru:{n:'昼',sky:'hiru',hz:[.66,.80,.95],md:[.34,.56,.90],tp:[.09,.27,.70],sn:[1.0,.93,.78],sd:[-.55,.75,.45],am:1.25,sp:1.5,ni:0,ex:1.0,fog:[.60,.74,.88]},
  yuu:{n:'夕暮れ',sky:'sora',hz:[1.0,.50,.28],md:[.42,.36,.55],tp:[.05,.12,.33],sn:[1.,.52,.26],sd:[-.8,.12,.6],am:1.0,sp:.9,ni:.8,ex:1,fog:[.55,.36,.36]},
- yoru:{n:'夜',sky:'yoru',hz:[.16,.11,.13],md:[.030,.036,.075],tp:[.006,.010,.030],sn:[.10,.12,.2],sd:[.5,.7,.4],am:1.6,sp:.35,ni:1,ex:1,fog:[.060,.048,.070]}};
+ yoru:{n:'夜',sky:'yoru',hz:[.040,.052,.085],md:[.012,.017,.038],tp:[.003,.005,.014],sn:[.10,.13,.2],sd:[.5,.7,.4],am:1.5,sp:.22,ni:1,ex:1,fog:[.020,.026,.044]}};
 const SKY={},W={uSky:{value:null},uFog:{value:new T.Color()},uT:{value:0},uMe:{value:0},uPx:{value:900}};
 const UU={...ENV,...W};
 function setMode(k){const m=MODE[k];G.time=k;ENV.uHz.value.setRGB(...m.hz);ENV.uMd.value.setRGB(...m.md);ENV.uTp.value.setRGB(...m.tp);ENV.uSn.value.setRGB(...m.sn);ENV.uSd.value.set(...m.sd).normalize();ENV.uAm.value.setScalar(m.am);ENV.uSp.value=m.sp;ENV.uNi.value=m.ni;W.uFog.value.setRGB(...m.fog);W.uSky.value=SKY[m.sky]}
@@ -149,7 +149,10 @@ float hs(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1,0)),f.x),mix(hs(i+vec2(0,1)),hs(i+vec2(1,1)),f.x),f.y);}`;
 const VW=`varying vec3 vW,vN;varying vec2 vU;void main(){vU=uv;vN=mat3(modelMatrix)*normal;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`;
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(60,1,.4,14000);
-const sky=new T.Mesh(new T.SphereGeometry(9000,48,24),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,depthTest:false,uniforms:UU,vertexShader:`varying vec3 p;void main(){p=position;vec4 q=projectionMatrix*mat4(mat3(viewMatrix))*vec4(position,1.);gl_Position=q;}`,fragmentShader:`varying vec3 p;uniform sampler2D uSky;${envG}${FOG}void main(){vec3 r=normalize(p);float az=atan(r.x,-r.z)/3.14159265*.5+.5;float u=abs(fract(az*2.)*2.-1.);u=u*u*(3.-2.*u);float h=clamp(r.y/.72,0.,1.);vec3 c=pow(textureGrad(uSky,vec2(.01+.98*u,.05+.94*h),dFdx(p.xy)*1e-4,dFdy(p.xy)*1e-4).rgb,vec3(2.2));c=mix(c,uFog,smoothstep(.05,-.02,r.y)*.85);float s=max(dot(r,uSd),0.);c+=uSn*(pow(s,900.)*4.+pow(s,24.)*.25)*uSp*step(uNi,.9);gl_FragColor=vec4(outc(c*1.05),1.);}`}));sky.renderOrder=-10;sky.frustumCulled=false;scene.add(sky);
+const sky=new T.Mesh(new T.SphereGeometry(9000,48,24),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,depthTest:false,uniforms:UU,vertexShader:`varying vec3 p;void main(){p=position;vec4 q=projectionMatrix*mat4(mat3(viewMatrix))*vec4(position,1.);gl_Position=q;}`,fragmentShader:`varying vec3 p;uniform sampler2D uSky;${envG}${FOG}void main(){vec3 r=normalize(p);float az=atan(r.x,-r.z)/3.14159265*.5+.5;float u=abs(fract(az*2.)*2.-1.);u=u*u*(3.-2.*u);float h=clamp(r.y/.72,0.,1.);vec3 c=pow(textureGrad(uSky,vec2(.01+.98*u,.05+.94*h),dFdx(p.xy)*1e-4,dFdy(p.xy)*1e-4).rgb,vec3(2.2));c=mix(c,uFog,smoothstep(.05,-.02,r.y)*.85);if(uNi>.95){float y=max(r.y,0.);c=mix(vec3(.020,.026,.044),vec3(.0022,.0036,.010),smoothstep(0.,.42,y))+vec3(.030,.026,.024)*exp(-y*16.);   // 夜：星と、街明かりのにじみだけ
+   vec3 g=r*170.,k=floor(g);float h=hs(k.xy+k.z*17.3);vec3 q=fract(g)-.5;float st=step(.985,h)*smoothstep(.34,.0,length(q))*smoothstep(.06,.30,y)*(.25+.75*hs(k.yz+3.));c+=mix(vec3(1.,.86,.70),vec3(.72,.84,1.),hs(k.zx))*st*.55;
+   vec3 mn=normalize(vec3(.42,.40,.62));float md=dot(r,mn);c+=vec3(.95,.93,.84)*smoothstep(.99982,.99988,md)*.9+vec3(.10,.12,.17)*pow(max(md,0.),700.);}
+  float s=max(dot(r,uSd),0.);c+=uSn*(pow(s,900.)*4.+pow(s,24.)*.25)*uSp*step(uNi,.9);gl_FragColor=vec4(outc(c*1.05),1.);}`}));sky.renderOrder=-10;sky.frustumCulled=false;scene.add(sky);
 /* ---------- 海と陸 ---------- */
 const MP=`uniform sampler2D tMap;uniform sampler2D tEn;uniform vec3 uMp;vec3 mapp(vec3 w){vec2 u=(w.xz-uMp.xy)/uMp.z;if(u.x<.002||u.y<.002||u.x>.998||u.y>.998)return vec3(texture2D(tEn,clamp((w.xz-vec2(-9240.,-6700.))/20480.,.001,.999)).r,0.,0.);return texture2D(tMap,u).rgb;}`;
 const uMap={...UU,tMap:{value:mapT},tEn:{value:enT},uMp:{value:new T.Vector3(...D.map)}};
@@ -326,7 +329,7 @@ B.mesh(solidM);
 {const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(PT.p,3));g.setAttribute('c',new T.Float32BufferAttribute(PT.c,4));g.setAttribute('s',new T.Float32BufferAttribute(PT.s,1));
  const m=new T.Points(g,new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:UU,vertexShader:`attribute vec4 c;attribute float s;varying vec4 vC;uniform float uPx,uNi,uTun;void main(){vec4 p=viewMatrix*vec4(position,1.);float d=-p.z;gl_Position=projectionMatrix*p;float z=s*uPx/max(d,1.);gl_PointSize=clamp(z,2.,uPx*.22);float a=mix(1.,uNi,c.a)*min(1.,z/2.+.25);vC=vec4(c.rgb,a*exp(-d/7000.)*.62*smoothstep(2.,14.,d));}`,fragmentShader:`varying vec4 vC;void main(){float r=length(gl_PointCoord-.5)*2.;if(r>1.)discard;float k=1.-r;gl_FragColor=vec4(vC.rgb*vC.a*(k*k*k*.7+smoothstep(.22,.05,r)*.9),1.);}`}));m.frustumCulled=false;scene.add(m)}
 
-SKY.hiru=skA[0];SKY.sora=skA[1];SKY.yoru=skA[2];
+SKY.hiru=skA[0];SKY.sora=skA[1];SKY.yoru=skA[1];
 /* ---------- 車の置き場 ---------- */
 const PAINT=[['#7ea33c','#d8d6cf','#39424f'],['#1c4fa8','#c9ccd2','#8d1420'],['#e0a80f','#b8161c','#20242c']];
 const NAMES=['タカセ','ミナト','クロイ','シラセ','ハヤミ'];
