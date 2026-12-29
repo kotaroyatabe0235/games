@@ -134,7 +134,7 @@ for(const[i,q]of carInfo.entries())carGeo[i]=mkGeo(cb,q);
 /* ---------- コースの線 ---------- */
 const DS=D.ds,N=D.n,TOTAL=(N-1)*DS,M=D.m,START=70,GOAL=TOTAL-700,HW=7.6;
 /* 走りの決まり：A 踏んばり、acc 加速、coast 離したときの減り、ff 道なりに曲がる手伝い、yaw・cen・dmax 向きの限り、see 先を見る距離、stopA ゴールの後に走る距離 */
-const CO={id:'',A:43,acc:9.4,coast:4.2,brk:22,top:1,bst:8,auto:0,ff:.87,yaw:.50,cen:2.3,dmax:.40,da:.8,dmin:26,dk:1/900,scrub:.42,see:90,rub:1400,k1:1/700,gapL:20,slip:40,stopA:420,end:30,cy:7,cl:7.5,look:22,fv0:30,lat:9.9,sk:1.013,aib:.95,ws:[.20,9],gr:1,map:330,ms:16,cv:[260,450,800,25],cp:[[2400,'橋の手前'],[4700,'湾岸線'],[6650,'トンネル']]};
+const CO={id:'',A:43,acc:9.4,coast:4.2,brk:22,top:1,bst:8,auto:0,ff:.87,yaw:.50,cen:2.3,dmax:.40,da:.8,dmin:26,dk:1/900,dn:1/600,scrub:.42,see:90,rub:1400,k1:1/700,gapL:20,slip:40,stopA:420,end:30,cy:7,cl:7.5,look:22,fv0:30,lat:9.9,sk:1.013,aib:.95,ws:[.20,9],gr:1,map:330,ms:16,cv:[260,450,800,25],cp:[[2400,'橋の手前'],[4700,'湾岸線'],[6650,'トンネル']]};
 const TX=new Float32Array(N),TZ=new Float32Array(N),KA=new Float32Array(N);
 for(let i=0;i<N;i++){const a=Math.max(0,i-1),b=Math.min(N-1,i+1),x=D.x[b]-D.x[a],z=D.z[b]-D.z[a],l=Math.hypot(x,z);TX[i]=x/l;TZ[i]=z/l}
 {const k=new Float32Array(N);for(let i=1;i<N-1;i++)k[i]=(TX[i-1]*TZ[i+1]-TZ[i-1]*TX[i+1])/(2*DS);for(let i=0;i<N;i++){let s=0,c=0;for(let j=-4;j<=4;j++)if(k[i+j]!==undefined){s+=k[i+j];c++}KA[i]=s/c}}
@@ -368,8 +368,8 @@ function drive(r,dt){const S=r.d0,go=r.gas&&!G.lock,ai=r.ai;const top=S.top*CO.t
  r.ab=0;if(!ai&&CO.auto&&go&&!G.fin){const e=needBrake(r,(r.dr?1.32:1.10));if(e>0){r.ab=Math.min(1,e/3);ax=Math.min(ax,ax*(1-r.ab)-CO.brk*.8*r.ab)}}   // 峠だけ：曲がりきれない速さなら、少しだけ手伝って落とす
  if(G.lock){r.v=0;r.w=r.yr=0;ax=0}
  r.pw=lerp(r.pw||0,ax,1-Math.exp(-dt*9));   // 力の立ち上がり
- // ドリフト：曲がりながらアクセルを一瞬離して踏み直す
- if(!ai){const sg=Math.sign(r.st),k=kap(r.s);if(!r.dr&&r.v>CO.dmin&&Math.abs(r.st)>.35&&(r.kick>0||inp.drift&&go)){r.dr=sg;r.drT=0;r.ch=0;r.kick=0;r.low=r.off=0}
+ // ドリフト：きついカーブの中で、いっぱいまで切ったまま、アクセルを一瞬（0.2秒まで）離して踏み直す
+ if(!ai){const sg=Math.sign(r.st),k=kap(r.s);if(!r.dr&&r.v>CO.dmin*1.2&&Math.abs(r.st)>.8&&Math.max(k*sg,kap(r.s+r.v*.35)*sg)>CO.dn&&(r.kick>0||inp.drift&&go)){r.dr=sg;r.drT=0;r.ch=0;r.kick=0;r.low=r.off=0}
   if(r.dr){r.drT+=dt;const f=r.st*r.dr;if(k*r.dr>CO.dk)r.ch+=dt*(.75+.5*Math.max(f,0));r.low=f<.12?(r.low||0)+dt:0;r.off=go?0:(r.off||0)+dt;
    if(f<-.5||r.low>.4||r.off>.55||r.v<CO.dmin*.6||r.brk){const c=Math.min(r.ch,3);if(c>.7&&r.off<.5){r.boost=(.45+c*.5)*S.drift;ev('boost',c)}r.dr=0;r.off=0;r.low=0}}}
  const A=CO.A*S.grip*(ai?1.3:1),n=4,h=dt/n;let slf=0,slr=0,ay=0;r.w??=0;r.yr??=0;
@@ -378,15 +378,16 @@ function drive(r,dt){const S=r.d0,go=r.gas&&!G.lock,ai=r.ai;const top=S.top*CO.t
   else{const free=1-.72*Math.min(1,Math.abs(r.st));rt=k*r.v*CO.ff+r.st*Math.min(CO.yaw,.80*A/u)*Math.min(1,r.v/9)-dir*free*CO.cen;const ov=Math.abs(dir)-Math.min(CO.dmax,CO.lat/u);if(ov>0)rt-=Math.sign(dir)*ov*7;if(G.fin)rt=k*r.v+clamp((clamp(-r.d*.03,-.1,.1)-dir)*2.6,-.7,.7)}
   const vf=Math.atan2(r.w+AX*r.yr,u),af=clamp(.115*u*rt/A*(1+.35*Math.abs(u*rt/A))+.10*(rt-r.yr),-.21,.21);const dl=clamp(vf+af,-.55,.55);r.dl=dl;
   const lf=clamp(.52-r.pw*.0085,.36,.66),pwr=go&&S.rwd?clamp(r.pw/16,0,.5)*S.rwd:0;   // 前と後ろの荷重。踏むと後ろ、離すと前へ移る
-  const aF=dl-vf,aR=-Math.atan2(r.w-BX*r.yr,u);const F=A*lf*sat(aF),R=A*(1-lf)*sat(aR)*Math.sqrt(1-pwr*pwr)*(r.dr?.90:1.06);ay=F+R;
+  const aF=dl-vf,aR=-Math.atan2(r.w-BX*r.yr,u);const F=A*lf*sat(aF),R=A*(1-lf)*sat(aR)*Math.sqrt(1-pwr*pwr)*(r.dr?.90:1.22);ay=F+R;
   let yd=(AX*F-BX*R)/KZ2-r.yr*.8;
+  if(!r.dr&&r.v>5){const m=clamp((Math.abs(be)-.09)/.09,0,1);if(m>0)yd+=(ay/u+5*be-r.yr)*11*m}   // 流していないときは、尻が出かけたら後ろのタイヤが踏ん張って戻す
   if(r.dr){const bt=-r.dr*(.27+.24*Math.max(0,r.st*r.dr))*Math.sqrt(S.drift)*CO.da;yd+=(ay/u+4.2*(be-bt)-r.yr)*9;{const f=r.st*r.dr,want=u*(k*r.v*.97+r.dr*(f-.45)*CO.yaw*.42-dir*CO.cen*.9);ay=lerp(ay,clamp(want,-A*1.08,A*1.08),.88)}if(go)r.v+=CO.acc*.22*h}   // 流しているあいだの当て舵の手伝い
   r.w+=(ay-r.yr*r.v)*h;r.v+=(r.pw-(Math.abs(F*Math.sin(dl))-r.yr*r.w*Math.sign(1))*CO.scrub)*h;r.yr+=yd*h;
   if(r.v<7){const q=Math.exp(-h*14*(1-r.v/7));r.w*=q;r.yr=lerp(rt,r.yr,q)}
   if(r.v<0)r.v=0;const[vt,vn]=toRoad(r),ds=vt/(1-clamp(k*r.d,-.45,.45));r.s+=ds*h;r.d+=vn*h;r.yw+=(r.yr-k*ds)*h;
   if(r.yw>1.1||r.yw<-1.1){r.yw=clamp(r.yw,-1.1,1.1);r.yr*=.5}
   slf=Math.max(slf,Math.abs(aF));slr=Math.max(slr,Math.abs(aR))}
- r.ay=ay;r.sl=clamp((Math.max(slf*.8,slr)-.085)/.16,0,1)*Math.min(1,r.v/9);r.va=r.yw+Math.atan2(r.w,Math.max(r.v,4));
+ r.ay=ay;r.sl=clamp((Math.max(slf*.8,slr)-(r.dr?.085:.215))/.16,0,1)*Math.min(1,r.v/9);r.va=r.yw+Math.atan2(r.w,Math.max(r.v,4));
  wall(r,dt);if(r.s>TOTAL-CO.end){r.s=TOTAL-CO.end;r.v=r.w=r.yr=0}}
 /* 壁：当たった角を押し返す。勢いは返さず、向きと速さが変わる */
 function wall(r,dt){const lim=LIM(r);r.wall=0;if(Math.abs(r.d)<=lim){r.was=false;return}const w=Math.sign(r.d);r.wall=w;let[t,n]=toRoad(r);const hit=Math.max(0,n*w);r.d=w*Math.max(lim,Math.abs(r.d)-Math.max(.02,(Math.abs(r.d)-lim)*.5));if(Math.abs(r.d)>lim+.18)r.d=w*(lim+.18);
@@ -468,7 +469,7 @@ function step(dt){clock+=dt;W.uT.value=clock;
  const gas=inp.touch||keys.ArrowUp||keys.KeyW||keys.Space;const was=me.gas;let ss=clamp(inp.joy+inp.kst,-1,1);
  if(G.fin){me.gas=me.s<GOAL+CO.stopA*.55;me.brk=me.s>GOAL+CO.stopA*.72;ss=0;me.dr=0}else if(G.auto){me.gas=true;me.brk=false;ss=G.auto(me)}
  else{me.gas=!!gas;me.brk=!!(keys.ArrowDown||keys.KeyS)}
- if(me.gas&&!was)inp.gasT=clock;if(!me.gas&&was)inp.lift=clock;me.kick=(me.kick||0)-dt;if(me.gas&&!was&&clock-inp.lift<.6&&!G.lock)me.kick=.25;inp.drift=!!(keys.ShiftLeft||keys.ShiftRight||G.adrift);
+ if(me.gas&&!was)inp.gasT=clock;if(!me.gas&&was){inp.lift=clock;inp.lf=(inp.full||0)>.4?Math.sign(ss):0}inp.full=me.gas&&Math.abs(ss)>.9?(inp.full||0)+dt:0;me.kick=(me.kick||0)-dt;if(me.gas&&!was&&clock-inp.lift<.2&&inp.lf&&ss*inp.lf>.9&&!G.lock)me.kick=.12;inp.drift=!!(keys.ShiftLeft||keys.ShiftRight||G.adrift);
  me.st+=clamp(ss-me.st,-dt*9,dt*9)*(1-Math.exp(-dt*22))/Math.max(1-Math.exp(-dt*22),.01)*.9;
  me.slip=false;for(const o of G.cars)if(o!==me){const ds=o.s-me.s;if(ds>5&&ds<34&&Math.abs(o.d-me.d)<1.5&&me.v>CO.slip)me.slip=true}
  for(const r of G.cars){if(r.ai)think(r,dt);const s0=r.s;drive(r,dt);if(!r.ft&&r.s>=GOAL){r.ft=G.rt-(r.s-GOAL)/Math.max(r.v,1)}}
