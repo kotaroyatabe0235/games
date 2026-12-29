@@ -1,0 +1,215 @@
+import * as T from './three.min.js';
+/* ===== 道具 ===== */
+const $=i=>document.getElementById(i),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t,rnd=(a,b)=>a+Math.random()*(b-a);
+const cam=$('cam'),bone=$('bone'),bc=bone.getContext('2d');
+let W=1,H=1;const V={x:0,y:0,w:1,h:1,s:1};   // 映像を画面のどこに、何倍で置いたか
+const G={mode:'title',t:0,score:0,combo:0,best:0,rounds:1,round:0,objs:[],n:{rock:0,rockAll:0,duck:0,duckAll:0,side:0,sideAll:0,step:0},seg:null,lost:false,mute:false};window.G=G;
+
+/* ===== カメラと骨格（顔と両肩、見えていれば腕） ===== */
+const J={head:0,sl:11,sr:12,el:13,er:14,hl:15,hr:16,kl:25,kr:26},SW=.44;   // 長さの単位 L＝腰から足首まで。肩幅はそのおよそ0.44倍
+let lm=null,Vis=null,stream=null,useCpu=false,model=null,lastV=-1,wasm=0;
+const eye={sw:0,x0:0,raw:null,ok:false,seen:0,n:0,t0:0,ms:0,hold:0,still:null,acc:[]};window.EYE=eye;
+async function load(u,say){const r=await fetch(u);if(!r.ok)throw Error(u+' '+r.status);const rd=r.body.getReader(),a=[];let n=0;for(;;){const{done,value}=await rd.read();if(done)break;a.push(value);n+=value.length;say(n)}const b=new Uint8Array(n);let i=0;for(const c of a){b.set(c,i);i+=c.length}return b}
+async function prepare(){if(lm)return;let base=0;const say=n=>guide('準備しているよ '+Math.min(99,Math.round((base+n)/20.6e6*100))+'%');
+  Vis=Vis||await import('./vision_bundle.mjs');if(!model)model=await load('pose_landmarker_lite.task',say);base=model.length;if(!wasm){await load('vision_wasm_internal.wasm',say);wasm=1}await make()}
+async function make(){const u=f=>new URL(f,document.baseURI).href,files={wasmLoaderPath:u('vision_wasm_internal.js'),wasmBinaryPath:u('vision_wasm_internal.wasm')},o=d=>({baseOptions:{modelAssetBuffer:model.slice(),delegate:d},runningMode:'VIDEO',numPoses:1});
+  if(!useCpu)try{lm=await Vis.PoseLandmarker.createFromOptions(files,o('GPU'));return}catch(e){useCpu=true}lm=await Vis.PoseLandmarker.createFromOptions(files,o('CPU'))}
+function look(now){ // 1コマ読む。新しい映像が来ていなければ何もしない
+  if(!lm||!stream||cam.readyState<2||cam.currentTime===lastV)return false;lastV=cam.currentTime;
+  const a=performance.now();let r;try{r=lm.detectForVideo(cam,now)}catch(e){return false}eye.ms=mix(eye.ms||20,performance.now()-a,.1);if(!eye.t0)eye.t0=now;eye.n++;
+  const p=r.landmarks[0];if(!p){eye.raw=null;return true}
+  const w=cam.videoWidth,h=cam.videoHeight,q={vis:{}};for(const k in J){const m=p[J[k]];q[k]=[(1-m.x)*w,m.y*h];q.vis[k]=(m.visibility??1)>.5&&m.y>-.04&&m.y<1.04&&m.x>-.04&&m.x<1.04}
+  const v=q.vis;eye.raw=q;eye.ok=v.head&&v.sl&&v.sr;if(v.head&&(v.sl||v.sr)||v.sl&&v.sr)eye.seen=now;return true}
+/* 体：横の位置 x、沈み drop、足ぶみ steps、手 hand[左,右] の位置と速さ。単位は L、上が正、肩の高さが 0 */
+const B={x:0,drop:0,steps:0,top:0,hand:[null,null]};window.B=B;
+const run={h:[],y:0,avg:null,n:[0,0,0],s:[0,0,0],dir:-1,ex:0,last:0,t:0};
+function calm(){Object.assign(run,{h:[],avg:null,n:[0,0,0],s:[0,0,0],dir:-1,ex:0,last:0,t:0});B.x=B.drop=0;B.hand=[null,null]}
+const mid=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];
+function body(q,now){
+  const v=q.vis,m=mid(q.sl,q.sr),wd=Math.hypot(q.sl[0]-q.sr[0],q.sl[1]-q.sr[1]),first=!run.t,dt=clamp((now-(run.t||now))/1000,0,.2);run.t=now;
+  if(v.sl&&v.sr&&Math.abs(wd/eye.sw-1)<.3)eye.sw+=(wd-eye.sw)*.015;
+  const L=eye.sw/SW,y=run.y=first?m[1]:mix(run.y,m[1],.6);
+  run.h.push([now,y]);while(now-run.h[0][0]>5000)run.h.shift();const top=run.h.map(a=>a[1]).sort((a,b)=>a-b)[Math.min(3,run.h.length-1)];
+  B.top=first?top:mix(B.top,top,.12);const drop=clamp((y-top)/L/1.12,0,.75),x=(m[0]-eye.x0)/L;B.drop=first?drop:mix(B.drop,drop,.65);B.x=first?x:mix(B.x,x,.65);
+  // 足ぶみ：体の上下の折り返し・腕の振り・ひざ（映っていれば）を別々に数え、いちばん多いものを使う
+  const was=Math.max(...run.n);run.avg=run.avg==null?y:mix(run.avg,y,1-Math.exp(-dt/.4));const z=(y-run.avg)/L;
+  if(run.dir>0){if(z>run.ex)run.ex=z;else if(z<run.ex-.012){run.dir=-1;run.ex=z;const g=now-run.last;run.last=now;if(g>150&&g<950)run.n[0]++}}else if(z<run.ex)run.ex=z;else if(z>run.ex+.012){run.dir=1;run.ex=z}
+  const ck=(i,val,th)=>{const g=val>th?1:val<-th?-1:0;if(g&&g!==run.s[i]){if(run.s[i])run.n[i]++;run.s[i]=g}};
+  if(v.el&&v.er)ck(1,((q.el[1]-q.sl[1])-(q.er[1]-q.sr[1]))/L,.09);if(v.kl&&v.kr)ck(2,(q.kr[1]-q.kl[1])/L,.11);
+  if(Math.max(...run.n)>was&&B.drop<.15)B.steps++;
+  // 手：手首より少し先。手首が見えないときは、ひじから先へのばす
+  ['l','r'].forEach((c,i)=>{const s=q['s'+c],e=q['e'+c],w=q['h'+c];let p=null;if(v['h'+c])p=[w[0]+(w[0]-e[0])*.28,w[1]+(w[1]-e[1])*.28];else if(v['e'+c])p=[e[0]+(e[0]-s[0])*.9,e[1]+(e[1]-s[1])*.9];
+    const o=B.hand[i];if(!p){if(o&&now-o.at>250)B.hand[i]=null;return}
+    const n=[(p[0]-eye.x0)/L,(B.top-p[1])/L];if(!o||now-o.at>300){B.hand[i]={x:n[0],y:n[1],px:n[0],py:n[1],v:0,at:now,sure:v['h'+c]};return}
+    const d=Math.max((now-o.at)/1000,.008),nx=mix(o.x,n[0],.75),ny=mix(o.y,n[1],.75);B.hand[i]={x:nx,y:ny,px:o.x,py:o.y,v:mix(o.v,Math.hypot(nx-o.x,ny-o.y)/d,.6),vx:(nx-o.x)/d,vy:(ny-o.y)/d,at:now,sure:v['h'+c]}});
+}
+/* 単位 L の場所 → 画面 */
+const px=()=>eye.sw/SW*V.s,SX=x=>V.x+(eye.x0*V.s)+x*px(),SY=y=>V.y+B.top*V.s-y*px();
+const room=()=>Math.min(eye.x0,cam.videoWidth-eye.x0)/(eye.sw/SW);   // 立つ場所から、映像の端まで
+
+/* ===== 音 ===== */
+let ac=null,out=null,nb=null;
+function audio(){try{navigator.audioSession&&(navigator.audioSession.type='playback')}catch(e){}if(!ac){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;ac=new A();out=ac.createGain();const c=ac.createDynamicsCompressor();out.connect(c);c.connect(ac.destination);nb=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}out.gain.value=G.mute?0:.8;ac.resume?.()}
+function tone(f,f2,len,vol,type='triangle',at=0,cut=0){if(!ac)return;const t=ac.currentTime+Math.max(0,at),o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2!==f)o.frequency.exponentialRampToValueAtTime(Math.max(20,f2),t+len);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.006);g.gain.exponentialRampToValueAtTime(.001,t+len);let n=o;if(cut){const b=ac.createBiquadFilter();b.type='lowpass';b.frequency.setValueAtTime(cut,t);b.frequency.exponentialRampToValueAtTime(cut*.25,t+len);o.connect(b);n=b}n.connect(g);g.connect(out);o.start(t);o.stop(t+len+.02)}
+function noise(len,vol,f,f2,at=0,type='lowpass'){if(!ac)return;const t=ac.currentTime+Math.max(0,at),s=ac.createBufferSource(),b=ac.createBiquadFilter(),g=ac.createGain();s.buffer=nb;s.loop=true;b.type=type;b.frequency.setValueAtTime(f,t);b.frequency.exponentialRampToValueAtTime(f2,t+len);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+len);s.connect(b);b.connect(g);g.connect(out);s.start(t,Math.random()*.5);s.stop(t+len)}
+const SC=[0,3,5,7,10,12,15,17,19,22];
+const snd={hit(p,c){noise(.22+p*.12,.8,7000,300);noise(.06,.7,3000,2500,0,'highpass');tone(170,45,.22,.8,'sine');const f=330*2**(SC[Math.min(c,9)]/12);tone(f,f,.28,.22,'triangle',.01);tone(f*2,f*2,.2,.1,'sine',.02)},duck(){noise(.5,.5,400,2600,0,'bandpass');tone(660,990,.2,.22)},side(){noise(.5,.5,500,1900,0,'bandpass');tone(740,1110,.2,.22)},ouch(){noise(.3,.6,700,70);tone(110,45,.35,.7,'sawtooth',0,600)},step(k){tone(120+k*90,60+k*50,.13,.55,'sine');tone(300+k*600,300+k*600,.07,.12,'square',0,2200)},full(){[0,4,7,12].forEach((n,i)=>tone(440*2**(n/12),440*2**(n/12),.3,.25,'sawtooth',i*.06,3000))},boom(){noise(1.6,1,6000,60);tone(140,24,1.3,1,'sine');tone(70,22,1.5,.8,'triangle',.05)},open(){noise(2,.5,120,1800,0,'bandpass');tone(55,110,1.8,.4,'sawtooth',0,500)},win(){[0,4,7,12,16].forEach((n,i)=>tone(392*2**(n/12),392*2**(n/12),.6,.25,'triangle',i*.12))},tick(){tone(880,880,.07,.3,'square',0,3000)}};
+const BEAT=.5;let nextB=0;   // 1分に120拍
+function music(){ // 時計 G.t に合わせて、少し先まで音を置く。続けて成功するほど、音が増える
+  if(!ac)return;while(nextB*BEAT/2<G.t-.02)nextB++;while(nextB*BEAT/2<G.t+.16){const i=nextB++,a=i*BEAT/2-G.t,b=i%16,bar=(i>>4)%4,root=[55,55,65.4,49][bar],c=G.combo,hot=G.seg?.k==='boss';
+    if(i%2===0&&(b!==14||hot))tone(130,42,.2,.75,'sine',a);if(b===4||b===12){noise(.13,.35,2600,900,a,'bandpass')}if(i%2)noise(.04,.16,8000,7000,a,'highpass');
+    if([0,3,6,8,11,14].includes(b))tone(root*(b===14?1.5:1),root*(b===14?1.5:1),.2,.34,'sawtooth',a,480+Math.min(c,12)*60);
+    if(c>=4||hot){const n=SC[[0,3,4,6,5,4,3,6][i%8]];tone(root*4*2**(n/12),root*4*2**(n/12),.14,.09,'square',a,1800)}
+    if(c>=10&&b%4===0){[0,7,12].forEach(n=>tone(root*4*2**(n/12),root*4*2**(n/12),.4,.05,'sawtooth',a,2400))}}}
+function voice(t){try{if(G.mute)return;const s=speechSynthesis;s.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ja-JP';u.rate=1.25;s.speak(u)}catch(e){}}
+
+/* ===== 絵 ===== */
+const rn=new T.WebGLRenderer({canvas:$('cv'),alpha:true,antialias:true,powerPreference:'high-performance'});rn.setClearColor(0,0);
+const scene=new T.Scene(),F=1000,camera=new T.PerspectiveCamera(50,1,20,9000);camera.position.z=F;scene.add(new T.HemisphereLight(0xcfc4ff,0x2a1830,1.5));const sun=new T.DirectionalLight(0xffd9b0,2.6);sun.position.set(-.5,1,.9);scene.add(sun);
+const FAR=5000,LEAD=2;
+function size(){W=innerWidth;H=innerHeight;const r=Math.min(devicePixelRatio||1,2);rn.setPixelRatio(r);rn.setSize(W,H,false);camera.fov=2*Math.atan(H/2/F)*180/Math.PI;camera.aspect=W/H;camera.updateProjectionMatrix();place()}
+function place(){const w=cam.videoWidth||3,h=cam.videoHeight||4;V.s=Math.min(W/w,H/h);V.w=w*V.s;V.h=h*V.s;V.x=(W-V.w)/2;V.y=(H-V.h)*.5;document.body.classList.toggle('wide',V.x>4);for(const e of[cam,$('fade')]){e.style.left=V.x+'px';e.style.top=V.y+'px';e.style.width=V.w+'px';e.style.height=V.h+'px'}const f=$('fade').style;f.left=V.x-1+'px';f.width=V.w+2+'px';
+  riftY=V.y>70?V.y*.72+14:H*.12;const k=(F+FAR)/F;rift.position.set(0,(H/2-riftY)*k,-FAR);const rw=Math.min(W*.46,V.y>70?V.y*1.5:H*.42,340);rift.scale.set(rw*k,rw*.42*k,1)}
+const NOISE=`float h3(vec3 p){p=fract(p*.3183+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+float ns(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}`;
+let riftY=90;const RU={t:{value:0},o:{value:1},hot:{value:0}};
+const rift=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:RU,vertexShader:'varying vec2 u;void main(){u=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+ fragmentShader:NOISE+`varying vec2 u;uniform float t,o,hot;void main(){float r=length(u),a=atan(u.y,u.x);float n=ns(vec3(cos(a)*2.2,sin(a)*2.2,t*.7))*.6+ns(vec3(cos(a)*6.,sin(a)*6.,t*1.4))*.4;float R=mix(.0,.62+n*.22,o);float e=r-R;
+ vec3 deep=vec3(.05,.02,.13)+vec3(.30,.10,.52)*pow(ns(vec3(u*3.+r*2.,t*.5-r*3.)),2.);deep+=vec3(1.,.9,.8)*step(.93,h3(vec3(floor(u*vec2(40.,17.)),1.)))*smoothstep(.3,.04,length(fract(u*vec2(40.,17.))-.5))*(.5+h3(vec3(floor(u*vec2(40.,17.)),7.)));
+ float rim=exp(-abs(e)*18.),glow=exp(-max(e,0.)*6.)*(1.-smoothstep(.75,1.,r));vec3 fire=mix(vec3(1.,.42,.12),vec3(1.,.86,.55),rim);fire=mix(fire,vec3(1.,.25,.2),hot*.6);
+ float in_=smoothstep(.02,-.02,e);float al=max(in_*.96,glow*.8+rim*.6);gl_FragColor=vec4(mix(fire*(rim*1.5+.35),deep+fire*rim*1.3,in_),clamp(al,0.,1.)*step(.02,o));}`}));scene.add(rift);
+function rockMat(hot,base){const m=new T.MeshStandardMaterial({color:base,roughness:.85,metalness:.05,flatShading:true});m.onBeforeCompile=s=>{s.uniforms.hot={value:new T.Color(hot)};s.uniforms.t=RU.t;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 op;').replace('#include <begin_vertex>','#include <begin_vertex>\nop=position;');
+  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 op;uniform vec3 hot;uniform float t;\n'+NOISE).replace('#include <emissivemap_fragment>','float cr=abs(ns(op*2.6+3.)-.5)+abs(ns(op*5.5)-.5)*.35;float gl=smoothstep(.11,.0,cr);totalEmissiveRadiance+=hot*(gl*(1.9+.5*sin(t*6.))+smoothstep(.3,.0,cr)*.28);')};return m}
+const M={rock:rockMat(0xff6a1a,0x6b5a58),beam:rockMat(0x19c8ff,0x4f6070),wall:rockMat(0xa04dff,0x5d5272),boss:rockMat(0xff3318,0x5a4648)};
+function lump(g,k,f=1.6){const p=g.attributes.position,seed=Math.random()*50,n=(x,y,z)=>Math.sin(x*f+seed)*Math.cos(y*f*1.3+seed*2)*.6+Math.sin(z*f*1.7+x*2.1+seed)*.4;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),d=1+k*n(x,y,z);p.setXYZ(i,x*d,y*d,z*d)}g.computeVertexNormals();return g}
+const GR=[0,1,2].map(()=>lump(new T.IcosahedronGeometry(1,3),.24,2)),GB=lump(new T.IcosahedronGeometry(1,5),.2,2.4);
+function slab(w,h,d,sw,sh){const g=new T.BoxGeometry(w,h,d,sw,sh,3),p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),a=Math.sin(x*9+y*7)*.5+Math.sin(y*13-x*5+z*8)*.5;p.setXYZ(i,x+a*.035,y+Math.sin(x*11+z*6)*.03,z+a*.05)}g.computeVertexNormals();return g}
+const GBeam=slab(2.9,.3,.34,22,3),GWall=slab(1,2.5,.34,7,18);
+const tx=(n,f)=>{const c=document.createElement('canvas');c.width=c.height=n;f(c.getContext('2d'),n);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t};
+const TG=tx(128,(c,n)=>{const g=c.createRadialGradient(n/2,n/2,0,n/2,n/2,n/2);g.addColorStop(0,'#fff');g.addColorStop(.22,'#ffffffb0');g.addColorStop(.5,'#ffffff38');g.addColorStop(1,'#fff0');c.fillStyle=g;c.fillRect(0,0,n,n)}),TR=tx(256,(c,n)=>{c.strokeStyle='#fff';c.shadowColor='#fff';c.shadowBlur=14;c.lineWidth=9;c.beginPath();c.arc(n/2,n/2,n*.42,0,7);c.stroke()});
+const ADD={transparent:true,depthTest:false,depthWrite:false,blending:T.CustomBlending,blendSrc:T.SrcAlphaFactor,blendDst:T.OneFactor,blendSrcAlpha:T.ZeroFactor,blendDstAlpha:T.OneFactor};   // 映像の上に光だけを足す
+const spr=(map,col)=>{const s=new T.Sprite(new T.SpriteMaterial({map,color:col,...ADD}));s.visible=false;scene.add(s);return s};
+// くだけた破片・火の粉・輪・手の光
+const FR=new T.InstancedMesh(lump(new T.IcosahedronGeometry(1,0),.3,3),new T.MeshStandardMaterial({color:0xffffff,roughness:.8,flatShading:true}),260);FR.frustumCulled=false;scene.add(FR);const fr=[...Array(260)].map(()=>({a:9,l:1,p:new T.Vector3,v:new T.Vector3,r:new T.Euler,s:1})),m4=new T.Matrix4,qt=new T.Quaternion,sc3=new T.Vector3;for(let i=0;i<260;i++)FR.setColorAt(i,new T.Color(1,1,1));
+const SN=420,sg=new T.BufferGeometry(),sp=new Float32Array(SN*3),scl=new Float32Array(SN*3),sk=[...Array(SN)].map(()=>({a:9,l:1,v:[0,0,0],c:[1,1,1]}));sg.setAttribute('position',new T.BufferAttribute(sp,3));sg.setAttribute('color',new T.BufferAttribute(scl,3));const SPK=new T.Points(sg,new T.PointsMaterial({map:TG,size:26,vertexColors:true,...ADD,sizeAttenuation:true}));SPK.frustumCulled=false;scene.add(SPK);
+const rings=[...Array(10)].map(()=>({s:spr(TR,0xffffff),a:9,l:.5,r:1})),HC=[0x5ff0ff,0xffd75a],hands=[0,1].map(i=>({g:spr(TG,HC[i]),c:spr(TG,0xffffff),r:spr(TR,HC[i]),tr:[...Array(9)].map(()=>spr(TG,HC[i])),h:[]}));
+let fi=0,si=0,ri=0;
+function burst(x,y,z,r,col,n,pow){const C=new T.Color(col),dark=new T.Color(col).lerp(new T.Color(0x4a3e40),.72);
+  for(let i=0;i<n;i++){const k=fi=(fi+1)%260,f=fr[k],a=rnd(0,6.28),b=rnd(-1,1);f.a=0;f.l=rnd(.6,1.2);f.s=r*rnd(.12,.34);f.p.set(x+Math.cos(a)*r*.4,y+Math.sin(a)*r*.4,z+b*r*.4);f.v.set(Math.cos(a)*rnd(.6,2)*pow,Math.sin(a)*rnd(.6,2)*pow+pow*.5,rnd(-.4,1.7)*pow);f.r.set(rnd(0,6),rnd(0,6),0);FR.setColorAt(k,Math.random()<.3?C:dark)}FR.instanceColor.needsUpdate=true;
+  for(let i=0;i<n*2;i++){const k=si=(si+1)%SN,s=sk[k],a=rnd(0,6.28),v=rnd(.5,3)*pow;s.a=0;s.l=rnd(.25,.7);sp.set([x,y,z],k*3);s.v=[Math.cos(a)*v,Math.sin(a)*v,rnd(-.3,1)*pow];s.c=[C.r+.25,C.g+.2,C.b+.1]}ring(x,y,z,r*2.2,col)}
+function ring(x,y,z,r,col,l=.45){const g=rings[ri=(ri+1)%10];g.a=0;g.l=l;g.r=r;g.s.position.set(x,y,z);g.s.material.color.set(col)}
+let shake=0;
+function fx(dt){ // 飛び散ったものを動かす
+  for(let i=0;i<260;i++){const f=fr[i];if(f.a>9)continue;f.a+=dt;if(f.a>=f.l){m4.makeScale(0,0,0);f.a=99}else{f.v.y-=1500*dt;f.p.addScaledVector(f.v,dt);f.r.x+=dt*7;f.r.y+=dt*5;m4.compose(f.p,qt.setFromEuler(f.r),sc3.setScalar(f.s*(1-(f.a/f.l)**3)))}FR.setMatrixAt(i,m4)}FR.instanceMatrix.needsUpdate=true;
+  for(let i=0;i<SN;i++){const s=sk[i],k=i*3;if(s.a>s.l){sp[k+2]=9e4;scl[k]=scl[k+1]=scl[k+2]=0;continue}s.a+=dt;const d=Math.exp(-dt*2.5);for(let j=0;j<3;j++){s.v[j]*=d;sp[k+j]+=s.v[j]*dt;scl[k+j]=s.c[j]*Math.max(0,1-s.a/s.l)}}sg.attributes.position.needsUpdate=sg.attributes.color.needsUpdate=true;
+  for(const g of rings){g.a+=dt;const k=g.a/g.l;g.s.visible=k<1;if(k<1){g.s.scale.setScalar(g.r*(.6+k*1.9));g.s.material.opacity=(1-k)*.9}}
+  shake=Math.max(0,shake-dt*2.6);camera.position.x=rnd(-1,1)*shake*16;camera.position.y=rnd(-1,1)*shake*16;const f=$('flash');f.style.opacity=hurtA=Math.max(0,hurtA-dt*1.6)}
+let hurtA=0;
+function drawHands(now){hands.forEach((o,i)=>{const h=B.hand[i],on=!!h&&G.mode==='play';o.g.visible=o.c.visible=o.r.visible=on;if(!on){o.h.length=0;o.tr.forEach(s=>s.visible=false);return}
+  const U=px(),late=clamp((now-h.at)/1000,0,.05)+.03,x=SX(h.x+(h.vx||0)*late)-W/2,y=H/2-SY(h.y+(h.vy||0)*late),k=clamp(h.v/4,0,1),arm=G.seg?.power||0;o.h.unshift([x,y]);if(o.h.length>10)o.h.pop();
+  o.g.position.set(x,y,40);o.g.scale.setScalar(U*(.5+k*.25+arm*.35));o.g.material.opacity=.5-arm*.12;o.c.position.set(x,y,42);o.c.scale.setScalar(U*.17);o.r.position.set(x,y,41);o.r.scale.setScalar(U*.27);o.r.material.opacity=.9;
+  o.tr.forEach((s,j)=>{const p=o.h[j+1];s.visible=!!p&&k>.15;if(s.visible){s.position.set(p[0],p[1],38);s.scale.setScalar(U*.34*(1-j/10));s.material.opacity=k*.6*(1-j/9)}})})}
+
+/* ===== ゲームの流れ ===== */
+const POS=[[.82,.16],[.66,.74],[.6,-.36],[.28,.98]];
+function chart(r){ // 1回ぶんの並び。時刻は拍。少しずつ混ざっていく
+  const L=[];let b=LEAD/BEAT+1,s=1;const rock=(p,d=0)=>{L.push({k:'rock',b,x:s*POS[p][0],y:POS[p][1]});if(d)L.push({k:'rock',b,x:-s*POS[p][0],y:POS[p][1]});s=-s};
+  const pick=n=>[0,1,0,2,1,3][(n*5+r*2)%6];let n=0;
+  for(let i=0;i<8;i++){rock(i<2?0:pick(n++));b+=r?1.5:2}b=Math.ceil(b)+1;
+  for(let i=0;i<4;i++){L.push({k:'beam',b});b+=3;if(i%2||r){rock(1,r>1);b+=2}else b+=1}b+=1;
+  for(let i=0;i<4;i++){const d=i%2?-1:1;L.push({k:'wall',b,d});b+=3;if(r){s=-d;rock(0);b+=2}}b+=1;
+  for(let i=0;i<(r?5:4);i++){rock(pick(n++),i%2);b+=2;rock(pick(n++));b+=r?1:2;rock(pick(n++));b+=2.5;b=Math.ceil(b);L.push(i%2?{k:'wall',b,d:i%4===1?1:-1}:{k:'beam',b});b+=3}
+  return{L:L.sort((a,c)=>a.b-c.b),end:b}}
+const CUE={rock:['手で割れ！','石を、手で割って'],beam:['しゃがめ！','しゃがんで'],wall:['横へよけろ！','横へよけて']};
+let cueT=0;function cue(t,l=1.3){const e=$('cue');e.textContent=t;e.classList.toggle('on',!!t);cueT=G.t+l}
+const pops=[...Array(8)].map(()=>{const s=document.createElement('span');$('pops').append(s);return s});let pi=0;
+function pop(t,x,y,c='#ffe27a',z=30){const s=pops[pi=(pi+1)%8];s.className='';s.textContent=t;s.style.cssText=`left:${clamp(x,70,W-70)}px;top:${y}px;color:${c};font-size:${z}px`;void s.offsetWidth;s.className='go'}
+function add(p){G.score+=Math.round(p*(1+Math.min(G.combo,20)*.05));G.combo++}
+function startSeg(k){const t=Math.ceil((G.t+.01)/(BEAT*2))*BEAT*2;if(k==='chart'){const c=chart(G.round);G.seg={k,t,L:c.L,i:0,end:c.end,said:{}}}
+  if(k==='boss'){G.seg={k,t,n0:B.steps,need:18+G.round*4,cnt:0,power:0,ph:0,m:null};snd.open();cue('足ぶみで ためろ！',2.2);voice('足ぶみで、力をためて');$('gauge').hidden=false}
+  if(k==='rest'){G.seg={k,t,left:15};cue('ひと息。歩いて',15);voice('ひと息。歩きながら、息をととのえて')}}
+function spawn(d,t){const o={...d,t:t+d.b*BEAT,born:G.t,done:false},g=o.k;const mk=(geo,mat)=>{const m=new T.Mesh(geo,mat);scene.add(m);return m};
+  if(g==='rock'){const hw=Math.max(.45,room()-.3),up=B.top/(eye.sw/SW)-.3;o.x=clamp(clamp(B.x,-.3,.3)+o.x,-hw,hw);o.y=Math.min(o.y,up);o.m=mk(GR[Math.random()*3|0],M.rock);o.g=spr(TG,0xff7a2a);o.a=spr(TR,0xffc46a);o.b2=spr(TR,0xffffff);o.w=[rnd(-3,3),rnd(-3,3)];G.n.rockAll++}
+  if(g==='beam'){o.m=mk(GBeam,M.beam);o.x=0;o.y=.36;G.n.duckAll++}if(g==='wall'){o.m=mk(GWall,M.wall);o.x=o.d*.52;o.y=-.15;G.n.sideAll++}
+  G.objs.push(o)}
+function kill(o){scene.remove(o.m);for(const s of[o.g,o.a,o.b2])if(s){scene.remove(s);s.material.dispose()}o.dead=true}
+const at=(o,p)=>{const k=(F+FAR)/F,tx=SX(o.x)-W/2,ty=H/2-SY(o.y);return[mix(0,tx,p),mix((H/2-riftY)*k,ty,p),mix(-FAR,0,p)]};
+function near(o){for(const h of B.hand){if(!h)continue;const ex=h.x+(h.vx||0)*.04,ey=h.y+(h.vy||0)*.04,dx=ex-h.px,dy=ey-h.py,l=dx*dx+dy*dy,u=l?clamp(((o.x-h.px)*dx+(o.y-h.py)*dy)/l,0,1):0;if(Math.hypot(h.px+dx*u-o.x,h.py+dy*u-o.y)<.33)return h}return null}
+function miss(t,x,y){G.combo=0;hurtA=.35;shake=.6;snd.ouch();pop(t,x,y,'#ff9b86',34)}
+function step(dt,now){
+  G.t+=dt;const U=px(),S=G.seg;if(cueT&&G.t>cueT){cueT=0;$('cue').classList.remove('on')}
+  if(S&&S.k==='chart'){
+    while(S.i<S.L.length&&S.t+S.L[S.i].b*BEAT-LEAD<=G.t){const d=S.L[S.i++];spawn(d,S.t);if(!S.said[d.k]){S.said[d.k]=1;if(G.round===0||d.k!=='rock'){cue(CUE[d.k][0],1.7);voice(CUE[d.k][1])}}}
+    $('bar').firstChild.style.width=(G.round+clamp((G.t-S.t)/BEAT/S.end,0,1)*.85)/G.rounds*100+'%';if(S.i>=S.L.length&&!G.objs.length)startSeg('boss')}
+  for(const o of G.objs){const p=1+(G.t-o.t)/LEAD,c=at(o,p);o.m.position.set(...c);const k=clamp((G.t-o.born)*5,0,1);
+    if(o.k==='rock'){const r=U*.21*k;o.m.scale.setScalar(r);o.m.rotation.x+=o.w[0]*dt;o.m.rotation.y+=o.w[1]*dt;o.g.visible=true;o.g.position.set(...c);o.g.scale.setScalar(r*3.4);o.g.material.opacity=.5;
+      const q=clamp((o.t-G.t)/LEAD,0,1),x=SX(o.x)-W/2,y=H/2-SY(o.y);o.a.visible=o.b2.visible=p<1.02;o.a.position.set(x,y,0);o.a.scale.setScalar(U*.5);o.a.material.opacity=.25+.5*(1-q);o.b2.position.set(x,y,0);o.b2.scale.setScalar(U*(.5+q*1.1));o.b2.material.opacity=clamp(1.1-q*1.4,0,.9);
+      if(!o.done&&G.t>o.t-.2&&G.t<o.t+.28){const h=near(o);if(h){o.done=true;const s=clamp((h.v-1)/3.5,0,1);G.n.rock++;add(100+s*100);snd.hit(s,G.combo-1);burst(c[0],c[1],Math.min(c[2],0),r,0xff7a2a,16+s*16|0,U*(1.2+s*1.3));shake=Math.max(shake,.25+s*.5);pop(s>.6?'すごい！':s>.25?'いいぞ！':'割れた',SX(o.x),SY(o.y)-20,s>.6?'#fff':'#ffe27a',30+s*14);kill(o);continue}}
+      if(!o.done&&G.t>=o.t+.28){o.done=true;G.combo=0;pop('のがした',SX(o.x),SY(o.y),'#c9c4e4',26)}if(p>1.3)kill(o)}
+    else{const s=U*k;o.m.scale.set(s,s,s);if(o.k==='beam')o.m.rotation.x=Math.max(0,p-1)*3;const good=o.k==='beam'?B.drop>.15:B.x*o.d<-.15;if(Math.abs(G.t-o.t)<.16&&good)o.ok=true;
+      if(!o.done&&G.t>o.t+.16){o.done=true;const y=SY(.9);if(o.ok){add(150);const b=o.k==='beam';G.n[b?'duck':'side']++;b?snd.duck():snd.side();pop(b?'くぐった！':'よけた！',W/2,y,b?'#8ff0ff':'#dcb8ff',36)}else miss('ごつん',W/2,y)}
+      if(p>1.16){const e=(p-1.16)/.16;o.m.scale.multiplyScalar(Math.max(.001,1-e));if(e>=1)kill(o)}}}
+  G.objs=G.objs.filter(o=>!o.dead);
+  if(S&&S.k==='boss')boss(S,dt,U);
+  if(S&&S.k==='rest'){S.left-=dt;if(S.left<=0){$('cue').classList.remove('on');startSeg('chart')}else $('cue').textContent='ひと息　'+Math.ceil(S.left)}
+  $('sc').firstChild.textContent=G.score.toLocaleString();$('sc').lastChild.textContent=G.combo>1?G.combo+' 連続':''}
+function boss(S,dt,U){
+  if(!S.m){S.m=new T.Mesh(GB,M.boss);scene.add(S.m);S.g=spr(TG,0xff4020);S.age=0}
+  S.age+=dt;RU.hot.value=1;const R=.62+S.power*.05,wob=Math.sin(G.t*2)*.03,py=mix(riftY,SY(.95),clamp(S.age/2,0,1)*(1-S.power*.35)),z=mix(-3200,-700,clamp(S.age/2,0,1))-S.power*500,k=(F-z)/F;
+  S.m.position.set(wob*U,(H/2-py)*k,z);S.m.scale.setScalar(U*R*k*clamp(S.age/1.2,.05,1)*.8);S.m.rotation.y+=dt*.6;S.m.rotation.x+=dt*.25;S.g.visible=true;S.g.position.copy(S.m.position);S.g.scale.setScalar(U*2.6*k);S.g.material.opacity=.45;
+  if(S.ph===0){const c=B.steps-S.n0;if(c>S.cnt){S.cnt=c;G.n.step++;G.score+=20;S.power=clamp(c/S.need,0,1);snd.step(S.power);shake=Math.max(shake,.18);ring(0,H/2-SY(-.1),0,U*(.9+S.power*.6),0xffb84a,.35)}$('gauge').firstChild.style.width=S.power*100+'%';
+    if(S.power>=1||S.age>15){S.ph=1;S.at=G.t;snd.full();cue('両手を上げろ！',6);voice('両手を上げて、撃って')}}
+  else if(S.ph===1){const up=B.hand.filter(h=>h&&h.y>.38).length;if(G.t-S.at>.35&&(up===2||up===1&&G.t-S.at>1.6)||G.t-S.at>6){S.ph=2;S.at=G.t;$('cue').classList.remove('on');beam3(U,S)}}
+  else if(S.ph===2&&G.t-S.at>.22){S.ph=3;S.at=G.t;const p=S.m.position;burst(p.x,p.y,p.z,U*1.2,0xff5a20,120,U*3.4);burst(0,H/2-py,0,U*.8,0xffd27a,60,U*3);ring(0,H/2-py,0,U*3,0xffffff,.8);shake=1.5;snd.boom();G.score+=Math.round(1000*S.power);G.combo+=3;pop(S.power>=1?'粉々だ！':'なんとか割れた',W/2,SY(.5),'#fff',46);scene.remove(S.m,S.g);RU.hot.value=0;$('gauge').hidden=true;$('gauge').firstChild.style.width=0}
+  else if(S.ph===3){S.m.visible=S.g.visible=false;if(G.t-S.at>1.9){G.round++;if(G.round>=G.rounds)finish();else startSeg('rest')}}}
+function beam3(U,S){tone(200,1600,.22,.5,'sawtooth',0,5000);const ty=S.m.position.y*F/(F-S.m.position.z);for(const h of B.hand)if(h){const x=SX(h.x)-W/2,y=H/2-SY(h.y);for(let i=0;i<26;i++){const k=si=(si+1)%SN,s=sk[k],u=i/26;s.a=0;s.l=.35;sp.set([mix(x,0,u),mix(y,ty,u),10],k*3);s.v=[rnd(-60,60),rnd(-60,60),0];s.c=[1.3,1.1,.7]}ring(x,y,20,U*.5,0xffffff,.3)}}
+function clear(){G.objs.forEach(kill);G.objs=[];if(G.seg?.m)scene.remove(G.seg.m,G.seg.g);G.seg=null;RU.hot.value=0;$('gauge').hidden=true;$('gauge').firstChild.style.width=0;$('cue').classList.remove('on')}
+function begin(){Object.assign(G,{mode:'play',t:0,score:0,combo:0,round:0,objs:[],seg:null,lost:false,n:{rock:0,rockAll:0,duck:0,duckAll:0,side:0,sideAll:0,step:0}});B.steps=0;nextB=0;RU.o.value=0;$('hud').hidden=false;$('bar').firstChild.style.width=0;snd.open();startSeg('chart')}
+const store={get:k=>{try{return+localStorage.getItem(k)||0}catch(e){return 0}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+function finish(){const n=G.n,all=n.rockAll+n.duckAll+n.sideAll,r=(n.rock+n.duck+n.side)/Math.max(1,all),st=r>=.85?3:r>=.6?2:1,key='inseki-best-'+G.rounds,old=store.get(key);clear();G.mode='end';closeCam();$('hud').hidden=true;$('stop').hidden=true;
+  if(G.score>old)store.set(key,G.score);$('et').textContent=st===3?'部屋は無事だ':st===2?'なんとか守った':'屋根に穴が開いた';$('star').innerHTML='★'.repeat(st)+'<i>'+'★'.repeat(3-st)+'</i>';$('es').textContent=G.score.toLocaleString()+'点'+(old?G.score>old?'　自己ベスト更新！':'　自己ベスト '+old.toLocaleString()+'点':'');
+  $('er').replaceChildren(...[['割った石',n.rock+'/'+n.rockAll],['しゃがむ',n.duck+'/'+n.duckAll],['よけた',n.side+'/'+n.sideAll],['足ぶみ',n.step]].map(([a,b])=>{const d=document.createElement('div'),e=document.createElement('b');e.textContent=b;d.append(e,a);return d}));$('end').hidden=false;snd.win();voice(st===3?'部屋は無事だ。おつかれさま':'おつかれさま')}
+
+/* ===== 立つ場所を決める ===== */
+function guide(t){$('guide').hidden=!t;$('guide').innerText=t||''}
+let setT=0,resume=false;
+function drawBone(){const r=Math.min(devicePixelRatio||1,2);bone.width=W*r;bone.height=H*r;bc.setTransform(r,0,0,r,0,0);const q=eye.raw;if(!q)return;bc.strokeStyle=eye.ok?'#ffe27a':'#ff7a59';bc.lineWidth=6;bc.lineCap=bc.lineJoin='round';for(const l of['sl sr','sl el hl','sr er hr']){bc.beginPath();l.split(' ').filter((k,i)=>l.length<6||i<2||q.vis[k]).forEach((k,i)=>bc[i?'lineTo':'moveTo'](V.x+q[k][0]*V.s,V.y+q[k][1]*V.s));bc.stroke()}}
+function setup(now){if(!look(now)&&eye.n)return;drawBone();const q=eye.raw;if(!setT)setT=now;
+  if(!q&&!useCpu&&now-setT>7000&&eye.n>20){useCpu=true;setT=now;lm=null;make().catch(()=>fail('読み取りの部品を動かせなかった。'));return}
+  if(!q){guide('スマホを立てて、2歩さがって');eye.hold=0;return}if(!eye.ok){guide('顔と両肩を画面に入れて');eye.hold=0;return}
+  const m=mid(q.sl,q.sr),wd=Math.hypot(q.sl[0]-q.sr[0],q.sl[1]-q.sr[1]),w=cam.videoWidth,h=cam.videoHeight,lim=Math.min(w,h*.8)*(now-setT<9000?.29:.42);
+  if(wd>lim||m[1]+wd*1.1>h){guide('もう1歩さがって。両手を広げられるくらい');eye.hold=0;return}
+  if(q.head[1]<wd*.5){guide('頭の上も少し映るように、スマホを起こして');eye.hold=0;return}
+  if(Math.abs(m[0]-w/2)>w*.17){guide(m[0]<w/2?'少し右へ。まん中に立って':'少し左へ。まん中に立って');eye.hold=0;return}
+  if(!eye.hold||Math.hypot(m[0]-eye.still[0],m[1]-eye.still[1])>wd*.25){eye.hold=now;eye.still=m;eye.acc=[]}
+  eye.acc.push([wd,m[0]]);guide('いいよ。そのまま');
+  if(now-eye.hold>900&&eye.acc.length>5){const f=i=>eye.acc.map(a=>a[i]).sort((a,b)=>a-b)[eye.acc.length>>1];eye.sw=f(0);eye.x0=f(1);calm();body(q,now);eye.n=0;eye.t0=now;guide('');bone.hidden=true;if(resume){resume=false;eye.seen=now;G.lost=false;G.mode='play'}else begin()}}
+function closeCam(){stream?.getTracks().forEach(t=>t.stop());stream=null;cam.srcObject=null;cam.hidden=bone.hidden=$('fade').hidden=true;lastV=-1}
+function home(){resume=false;clear();closeCam();guide('');G.mode='title';RU.o.value=1;$('hud').hidden=$('end').hidden=$('stop').hidden=true;$('top').hidden=false;place();try{speechSynthesis.cancel()}catch(e){}}
+function fail(t){home();$('msg').textContent=t;$('msg').hidden=false}
+let busy=false;
+async function start(r){if(busy)return;busy=true;G.rounds=r;audio();voice('スマホを立てて、2歩さがってね');$('msg').hidden=true;
+  try{if(!navigator.mediaDevices?.getUserMedia)throw Object.assign(Error(),{name:'NotAllowedError'});
+    clear();stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:'user',width:{ideal:innerWidth>innerHeight?1280:960},height:{ideal:720},frameRate:{ideal:30}}});
+    G.mode='wait';$('top').hidden=$('end').hidden=true;$('stop').hidden=false;guide('準備しているよ');cam.srcObject=stream;cam.hidden=bone.hidden=$('fade').hidden=false;await cam.play();place();await prepare();if(!stream)return;
+    try{await navigator.wakeLock?.request('screen')}catch(e){}Object.assign(eye,{hold:0,raw:null,n:0,t0:0});setT=0;G.mode='setup'}
+  catch(e){const n=e?.name;fail(n==='NotAllowedError'?'カメラがまだ使えない。いま許可したなら、もう一度ボタンを押して。だめなら、SafariかChromeで開いてね。':n==='NotFoundError'?'カメラが見つからなかった。':'準備に失敗した。電波のいいところで、もう一度押してみて。（'+String(e?.message||n).slice(0,80)+'）')}finally{busy=false}}
+document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>start(+b.dataset.r));$('again').onclick=()=>start(G.rounds);$('back').onclick=$('stop').onclick=home;
+$('mute').onclick=()=>{G.mute=!G.mute;$('mute').textContent=G.mute?'音を出す':'音を消す';if(out)out.gain.value=G.mute?0:.8};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&G.mode!=='title'&&G.mode!=='end')home()});
+addEventListener('resize',size);let vk='';cam.addEventListener('resize',()=>{place();const k=cam.videoWidth>cam.videoHeight?'w':'h';if(G.mode==='play'&&vk&&k!==vk){ // 遊んでいる途中で向きを変えた：立つ場所を合わせ直して、続きから
+  resume=true;Object.assign(eye,{hold:0,raw:null,ok:false,n:0});setT=0;G.mode='setup';bone.hidden=false}vk=k});
+
+/* ===== 毎コマ ===== */
+const deco=[...Array(7)].map((_,i)=>{const m=new T.Mesh(GR[i%3],M.rock);m.visible=false;scene.add(m);return{m,p:i/7,x:rnd(-1,1),y:rnd(-.6,.35)}});
+function title(dt){const k=(F+FAR)/F;for(const d of deco){d.p+=dt*.22;if(d.p>1.12){d.p=0;d.x=rnd(-1,1);d.y=rnd(-.55,.3)}d.m.visible=true;d.m.position.set(mix(0,d.x*W*.6,d.p),mix((H/2-riftY)*k,-d.y*H,d.p),mix(-FAR,0,d.p));d.m.scale.setScalar(Math.min(W,H)*.09);d.m.rotation.x+=dt*(1+d.x);d.m.rotation.y+=dt*1.3}}
+let last=performance.now();
+function frame(now){requestAnimationFrame(frame);const dt=clamp((now-last)/1000,0,.1);last=now;RU.t.value+=dt;
+  if(G.mode==='title'||G.mode==='end')title(dt);else deco.forEach(d=>d.m.visible=false);
+  if(G.mode==='setup'){try{setup(now)}catch(e){console.error(e)}if(!resume)RU.o.value=0}
+  if(G.mode==='wait')RU.o.value=0;
+  if(G.mode==='play'){if(G.fake)G.fake(now);else if(look(now)&&eye.raw)body(eye.raw,now);
+    const lost=!G.fake&&now-eye.seen>1200;if(lost!==G.lost){G.lost=lost;guide(lost?'顔と両肩を画面に入れて':'')}
+    RU.o.value=mix(RU.o.value,1,1-Math.exp(-dt*3));if(!lost){step(dt,now);if(G.mode==='play')music()}}
+  drawHands(now);fx(dt);rn.render(scene,camera)}
+size();requestAnimationFrame(frame);G.step=step;G.begin=begin;G.scene=scene;

@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8"><title>games</title>
-<script data-ban>(()=>{const V='03cd0df3',K='ban:'+location.pathname.replace(/[^/]*$/,'');let used=false;for(const e of['pointerdown','keydown'])addEventListener(e,()=>{used=true},{capture:true,passive:true});
+<script data-ban>(()=>{const V='b4c28b82',K='ban:'+location.pathname.replace(/[^/]*$/,'');let used=false;for(const e of['pointerdown','keydown'])addEventListener(e,()=>{used=true},{capture:true,passive:true});
 const get=(s,k)=>{try{return s.getItem(k)}catch{return null}},put=(s,k,v)=>{try{s.setItem(k,v)}catch{}};
 const check=async()=>{try{const r=await fetch('ban.json?'+Date.now(),{cache:'no-store'});if(!r.ok)return;const b=await r.json(),now=JSON.stringify(b.f),old=get(localStorage,K);if(b.v===V&&(!old||old===now)){put(localStorage,K,now);return}
 const o=JSON.parse(old||'{}'),L=Object.keys(b.f).filter(f=>/html$/.test(f)?b.v!==V:old&&o[f]&&o[f]!==b.f[f]).map(f=>f==='index.html'?'./':f);
@@ -29,14 +29,15 @@ main{display:grid;gap:26px;max-width:1500px;margin:auto}
 .go{flex:none;font:400 18px/1 "Dela Gothic One",sans-serif;background:var(--e);color:#1c0f16;padding:14px 18px;border-radius:12px}
 .g:hover,.g:focus-visible{transform:translateY(-3px);box-shadow:0 12px 0 var(--d,#8f3a16),0 26px 40px #000a}.g:hover img,.g:focus-visible img{transform:scale(1.05)}
 .g:focus-visible{outline:4px solid #fff;outline-offset:4px}.g:active{transform:translateY(7px);box-shadow:0 2px 0 var(--d,#8f3a16),0 8px 14px #0009}
-.s{--e:#8fd18a;--d:#2f6b3a}.r{--e:#ff6a5a;--d:#7d2018}.b{--e:#59dff0;--d:#17687e}.y{--e:#f2c14e;--d:#7a5514}
+.s{--e:#8fd18a;--d:#2f6b3a}.r{--e:#ff6a5a;--d:#7d2018}.b{--e:#59dff0;--d:#17687e}.v{--e:#b98aff;--d:#4a2a8a}.y{--e:#f2c14e;--d:#7a5514}
 @media(max-width:520px){.f{aspect-ratio:4/3.4}.c{padding:14px}}
 @media(prefers-reduced-motion:reduce){.g,.f img{transition:none}}
 </style></head><body>
 <header><img src="icon-192.png" alt=""><div><h1>games</h1><p>開いたらすぐ遊べる、ゲームの置き場。</p></div></header>
 <main>
-<a class="g r" href="wangan/"><span class="f"><img src="btn-wangan.jpg" alt=""><span class="c"><span><b>湾岸スプリント</b><small>首都高といろは坂を6台で競う。救急車もパトカーもいる。</small></span><span class="go">走る</span></span></span></a>
+<a class="g r" href="wangan/"><span class="f"><img src="btn-wangan.jpg" alt=""><span class="c"><span><b>湾岸スプリント</b><small>首都高、いろは坂、東海北陸道を6台で競う。救急車もパトカーもいる。</small></span><span class="go">走る</span></span></span></a>
 <a class="g" href="hoshi/"><span class="f"><img src="btn-hoshi.jpg" alt=""><span class="c"><span><b>星が落ちる前に</b><small>全5話の空戦。武装を選んで、僚機と出撃する。</small></span><span class="go">出撃</span></span></span></a>
+<a class="g v" href="inseki/"><span class="f"><img src="btn-inseki.jpg" alt=""><span class="c"><span><b>うちに隕石</b><small>カメラに映った自分の手で隕石を割る。1分の運動。</small></span><span class="go">守る</span></span></span></a>
 <a class="g y" href="noutore/"><span class="f"><img src="btn-noutore.jpg" alt=""><span class="c"><span><b>脳トレ</b><small>見る、覚える、読む。1日7分の練習。</small></span><span class="go">始める</span></span></span></a>
 <a class="g s" href="saa/"><span class="f"><img src="btn-saa.jpg" alt=""><span class="c"><span><b>SAA対策</b><small>まっさらなAWSを組み立てるパズルと、1本1分のアニメ146本。</small></span><span class="go">見る</span></span></span></a>
 </main></body></html>

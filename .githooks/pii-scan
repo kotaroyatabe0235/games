@@ -14,6 +14,8 @@ ALLOW='noreply@anthropic\.com|users\.noreply\.github\.com|noreply@github\.com'
 ADDR_EXEMPT=' excel-address-duplicate/index.html '
 # 社内IPの検査だけを外すファイル（ネットワークの教材で、例のIPを使う。本人の確認を経て足す）
 IP_EXEMPT=' saa/index.html '
+# 「ローカルのパス」と「認証情報の代入」の検査だけを外すファイル（MediaPipe の部品。仮の置き場所の名前と変数名が当たる。2026-12-29 本人の確認ずみ）
+LIB_EXEMPT=' inseki/vision_bundle.mjs inseki/vision_wasm_internal.js '
 PATTERNS=(
   'メールアドレス|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}'
   '電話番号|(^|[^0-9])0[0-9]{1,4}-[0-9]{1,4}-[0-9]{3,4}([^0-9]|$)|(^|[^0-9])0[789]0[0-9]{8}([^0-9]|$)'
@@ -33,6 +35,7 @@ scan_text(){ # $1=表示名, 標準入力=本文
     local label="${p%%|*}" re="${p#*|}" hit ci=-i
     [ "${label:0:1}" = "=" ] && { ci=; label="${label:1}"; }  # 先頭が = のものは大文字小文字を区別
     case "$label" in 住所らしき表記|町名・丁目) [[ "$ADDR_EXEMPT" == *" $name "* ]] && continue ;;
+      ローカルのパス|認証情報の代入) [[ "$LIB_EXEMPT" == *" $name "* ]] && continue ;;
       Tailscale/社内IP) [[ "$IP_EXEMPT" == *" $name "* ]] && continue ;; esac
     hit="$(printf '%s\n' "$body" | grep -nE $ci -- "$re" | grep -vEi -- "$ALLOW" | head -3)"
     [ -n "$hit" ] && say "$name: $label" && printf '%s\n' "$hit" | sed 's/^/    /' >&2

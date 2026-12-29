@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<title>うちに隕石</title>
+<script data-ban>(()=>{const V='d41c7a50',K='ban:'+location.pathname.replace(/[^/]*$/,'');let used=false;for(const e of['pointerdown','keydown'])addEventListener(e,()=>{used=true},{capture:true,passive:true});
+const get=(s,k)=>{try{return s.getItem(k)}catch{return null}},put=(s,k,v)=>{try{s.setItem(k,v)}catch{}};
+const check=async()=>{try{const r=await fetch('ban.json?'+Date.now(),{cache:'no-store'});if(!r.ok)return;const b=await r.json(),now=JSON.stringify(b.f),old=get(localStorage,K);if(b.v===V&&(!old||old===now)){put(localStorage,K,now);return}
+const o=JSON.parse(old||'{}'),L=Object.keys(b.f).filter(f=>/html$/.test(f)?b.v!==V:old&&o[f]&&o[f]!==b.f[f]).map(f=>f==='index.html'?'./':f);
+const me=await(await fetch(location.pathname,{cache:'reload'})).text();if(!me.includes("V='"+b.v+"'"))return;
+await Promise.all(L.map(f=>fetch(f,{cache:'reload'}).then(r=>r.blob())));put(localStorage,K,now);if(used||get(sessionStorage,K)===b.v)return;put(sessionStorage,K,b.v);if(b.v!==V||L.length)location.reload()}catch{}};
+check();addEventListener('pageshow',e=>{if(e.persisted){used=false;check()}})})()</script>
+
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="カメラに映った自分の部屋に隕石が降ってくる。手で割って、しゃがんで、よける運動ゲーム">
+<link rel="icon" href="icon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#1c1430">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<div id="sky"></div>
+<video id="cam" playsinline muted hidden></video><div id="fade" hidden></div>
+<canvas id="cv"></canvas><canvas id="bone" hidden></canvas>
+<div id="flash"></div>
+<div id="hud" hidden>
+ <div id="bar"><i></i></div>
+ <div id="sc"><b>0</b><span></span></div>
+ <div id="cue" role="status"></div>
+ <div id="gauge" hidden><i></i><b>0</b></div>
+</div>
+<div id="pops"></div>
+<div id="guide" role="status" hidden></div>
+<section class="page" id="top"><div class="box">
+ <h1>うちに隕石</h1>
+ <p>天井に裂け目が開いて、隕石が降ってくる。カメラに映った自分の手で割る。</p>
+ <ul id="how"><li><i class="o"></i>手でなぐる</li><li><i class="c"></i>しゃがむ</li><li><i class="v"></i>横へよける</li></ul>
+ <div id="msg" role="status" hidden></div>
+ <div class="two"><button data-r="1">1分</button><button data-r="3">3分</button></div>
+ <small>スマホを立てて、2歩さがる。足は映らなくていい。まわりの物をどけてね。映像はこの端末の中だけで読み取り、保存も送信もしない。痛みやめまいを感じたら、すぐ止めて。</small>
+ <a href="../">ゲームの一覧へ</a><button id="mute" class="t">音を消す</button>
+</div></section>
+<section class="page" id="end" hidden><div class="box">
+ <h1 id="et"></h1><div id="star"></div><p id="es"></p><div class="res" id="er"></div>
+ <div class="two"><button id="again">もう1回</button><button id="back" class="sub">最初へ</button></div>
+</div></section>
+<button id="stop" hidden>やめる</button>
+<script type="module" src="game.js"></script>
+</body></html>
