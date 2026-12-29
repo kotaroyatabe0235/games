@@ -3,13 +3,40 @@
 <head>
 <meta charset="utf-8">
 <title>星が落ちる前に</title>
-<script data-ban>(()=>{const V='284e8f52',K='ban:'+location.pathname.replace(/[^/]*$/,'');let used=false;for(const e of['pointerdown','keydown'])addEventListener(e,()=>{used=true},{capture:true,passive:true});
+<script data-ban>(()=>{const V='7b1a0880',K='ban:'+location.pathname.replace(/[^/]*$/,'');let used=false;for(const e of['pointerdown','keydown'])addEventListener(e,()=>{used=true},{capture:true,passive:true});
 const get=(s,k)=>{try{return s.getItem(k)}catch{return null}},put=(s,k,v)=>{try{s.setItem(k,v)}catch{}};
 const check=async()=>{try{const r=await fetch('ban.json?'+Date.now(),{cache:'no-store'});if(!r.ok)return;const b=await r.json(),now=JSON.stringify(b.f),old=get(localStorage,K);if(b.v===V&&(!old||old===now)){put(localStorage,K,now);return}
 const o=JSON.parse(old||'{}'),L=Object.keys(b.f).filter(f=>/html$/.test(f)?b.v!==V:old&&o[f]&&o[f]!==b.f[f]).map(f=>f==='index.html'?'./':f);
 const me=await(await fetch(location.pathname,{cache:'reload'})).text();if(!me.includes("V='"+b.v+"'"))return;
 await Promise.all(L.map(f=>fetch(f,{cache:'reload'}).then(r=>r.blob())));put(localStorage,K,now);if(used||get(sessionStorage,K)===b.v)return;put(sessionStorage,K,b.v);if(b.v!==V||L.length)location.reload()}catch{}};
 check();addEventListener('pageshow',e=>{if(e.persisted){used=false;check()}})})()</script>
+
+<script data-kyukei>/* 休憩：遊んだ時間が15分になったら、ゲームを止めて休憩を知らせる。計算を3問とくと続きから。
+   時間は車と飛行機で合わせて数え、開き直しても引きつぐ。5分遊ばなければ0に戻る */
+(()=>{const MAX=900,REST=300,NEED=3,KEY='kyukei';let mem=null,on=false,ok=0,ans='',q=null,box=null,seen=performance.now(),last=Date.now(),told=false;
+const read=()=>{let d=mem;try{d=JSON.parse(localStorage.getItem(KEY))||mem}catch{}return d&&d.n>=0&&d.at>0?d:{n:0,at:Date.now()}},write=n=>{mem={n,at:Date.now()};try{localStorage.setItem(KEY,JSON.stringify(mem))}catch{}};
+/* ゲームの画面送りと音を止める */
+const raf=window.requestAnimationFrame.bind(window),wait=[],acs=[];window.requestAnimationFrame=f=>raf(function g(t){if(on)wait.push(f);else f(t)});
+for(const k of['AudioContext','webkitAudioContext']){const A=window[k];if(A)window[k]=class extends A{constructor(...a){super(...a);acs.push(this)}resume(){return on?Promise.resolve():super.resume()}}}
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const make=()=>{const k=R(0,2),old=q&&q.t;do{if(k===0){const a=R(12,58),b=R(6,39);q={t:a+' + '+b,a:a+b}}else if(k===1){const a=R(31,95),b=R(6,29);q={t:a+' − '+b,a:a-b}}else{const a=R(3,9),b=R(3,9);q={t:a+' × '+b,a:a*b}}}while(q.t===old);ans='';draw('')};
+const $=s=>box.querySelector(s),draw=m=>{$('.kq').textContent=q.t+' ＝ '+(ans||'？');$('.kn').textContent=m||'あと'+(NEED-ok)+'問で、続きから遊べる'};
+const push=k=>{if(!on||!q)return;if(k==='消す')ans=ans.slice(0,-1);else if(k==='決定'){if(!ans)return;if(+ans===q.a){if(++ok>=NEED)return go();make()}else{make();draw('おしい。別の問題にしたよ')}return}else if(ans.length<3)ans+=k;draw('')};
+const build=()=>{box=document.createElement('div');box.id='kyukei';box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-label','休憩');
+box.innerHTML='<style>#kyukei{position:fixed;inset:0;z-index:2147483000;background:#10202cf2;color:#fff;font:700 17px/1.5 "Hiragino Sans","Noto Sans JP",sans-serif;display:flex;align-items:center;justify-content:center;padding:14px;overflow:auto;touch-action:manipulation;-webkit-user-select:none;user-select:none}#kyukei .kb{display:grid;gap:12px 32px;width:100%;max-width:360px;margin:auto}#kyukei h2{font:800 25px/1.25 "Hiragino Sans","Noto Sans JP",sans-serif;letter-spacing:0;text-shadow:none;margin:0 0 6px;color:#ffd84d}#kyukei p{margin:0}#kyukei .kq{font-size:36px;line-height:1.3;text-align:center;background:#fff;color:#10202c;border-radius:14px;padding:6px;margin:10px 0 6px;font-variant-numeric:tabular-nums}#kyukei .kn{text-align:center;min-height:1.5em}#kyukei .kp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#kyukei button{all:unset;box-sizing:border-box;cursor:pointer;text-align:center;font-weight:800;font-size:23px;height:54px;line-height:54px;border-radius:12px;background:#2c4a5e}#kyukei button:focus-visible{outline:3px solid #fff}#kyukei button.ky{background:#ffd84d;color:#10202c}#kyukei .kc{font-size:120px;font-weight:800}@media(orientation:landscape) and (max-height:520px){#kyukei .kb{grid-template-columns:1fr 1fr;max-width:700px;align-items:center}#kyukei button{height:48px;line-height:48px}#kyukei h2{font-size:24px}}</style><div class="kb"><div><h2>15分たったよ。休憩しよう</h2><p>立って体をのばして、遠くを見よう。続けるなら、計算を3問。</p><div class="kq"></div><p class="kn" role="status"></p></div><div class="kp"></div></div>';
+for(const k of['1','2','3','4','5','6','7','8','9','消す','0','決定']){const b=document.createElement('button');b.type='button';b.textContent=k;if(k==='決定')b.className='ky';b.onclick=()=>push(k);$('.kp').append(b)}
+for(const e of['pointerdown','pointermove','mousedown','touchstart','touchmove','click','wheel'])box.addEventListener(e,x=>x.stopPropagation(),{passive:true});document.body.append(box)};
+const stop=()=>{if(on||!document.body)return;on=true;ok=0;acs.forEach(a=>a.state==='running'&&a.suspend());build();make();window.dispatchEvent(new Event('blur'))};
+const free=()=>{on=false;box.remove();box=null;q=null;told=false;last=Date.now();seen=performance.now();acs.forEach(a=>a.resume().catch(()=>{}));wait.splice(0).forEach(f=>window.requestAnimationFrame(f))};
+const go=()=>{write(0);q=null;let n=3;const c=document.createElement('div');c.className='kc';$('.kb').replaceWith(c);const s=()=>{if(n===0)return free();c.textContent=n--;setTimeout(s,700)};s()};
+/* 鍵盤。止まっている間は、ゲームへ渡さない */
+addEventListener('keydown',e=>{seen=performance.now();if(!on)return;e.stopImmediatePropagation();if(e.key==='Tab'||e.metaKey||e.ctrlKey)return;const f=document.activeElement?.closest?.('#kyukei button');if(f&&(e.key==='Enter'||e.key===' '))return;const k=/^[0-9]$/.test(e.key)?e.key:e.key==='Backspace'?'消す':e.key==='Enter'?'決定':'';e.preventDefault();if(k&&!e.repeat)push(k)},true);
+for(const e of['pointerdown','pointermove','touchstart'])addEventListener(e,()=>{seen=performance.now()},{capture:true,passive:true});
+const toast=()=>{const t=document.createElement('div');t.textContent='あと1分で休憩';t.setAttribute('role','status');t.style.cssText='position:fixed;left:50%;top:22%;transform:translateX(-50%);z-index:2147482999;background:#10202ce6;color:#ffd84d;font:800 18px/1 "Hiragino Sans",sans-serif;padding:12px 18px;border-radius:99px;pointer-events:none;white-space:nowrap';document.body.append(t);setTimeout(()=>t.remove(),4000)};
+const tick=()=>{const now=Date.now(),dt=Math.min(3,Math.max(0,(now-last)/1000));last=now;if(on||document.hidden)return;let d=read();if(now-d.at>REST*1000){d={n:0,at:now};told=false}
+if(performance.now()-seen<180000){d.n+=dt;write(d.n);if(d.n>=MAX)return stop();if(d.n>=MAX-60&&!told){told=true;toast()}}};
+setInterval(tick,1000);document.readyState==='loading'?addEventListener('DOMContentLoaded',tick):tick()})();
+</script>
 
 <meta name="claude:search" content="全4話の3D空戦ゲーム。国境のスクランブル、敵旗艦との洋上戦、首都に入った高速機の追撃、落ちてくる宇宙ステーションの破壊。各話の前に大佐と隊員の通信があり、出撃前に武装と機体の調整を選ぶと戦い方が変わる。スマホ、マウス、キーボードに対応。フライトシューティング、エースコンバット風。">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
