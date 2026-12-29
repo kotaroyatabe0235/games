@@ -31,3 +31,17 @@ a,button.t{display:inline-flex;align-items:center;min-height:44px;color:#fff7ee;
 [hidden]{display:none!important}
 @media (orientation:landscape) and (max-height:520px){.page{padding:12px 24px}.box{max-width:640px}h1{font-size:34px}p{margin-bottom:8px}#how{margin-bottom:10px}button{min-height:48px}.two{margin-bottom:10px}#cue{font-size:44px;bottom:70px}#gauge{left:30%;right:30%;bottom:26px}small{margin:0}}
 .seg{display:flex;gap:6px;padding:5px;margin:0 0 12px;border-radius:16px;background:#ffffff14}.seg button{flex:1;min-height:44px;border:0;border-radius:12px;background:none;color:#fff7ee;font:700 16px/1 "Zen Kaku Gothic New","Hiragino Sans",sans-serif;box-shadow:none;padding:0}.seg button[aria-pressed=true]{background:#fff7ee;color:#1a1530}
+
+#act{position:absolute;left:50%;bottom:max(140px,calc(env(safe-area-inset-bottom) + 136px));transform:translateX(-50%);display:flex;align-items:center;gap:12px;padding:8px 18px 8px 10px;border-radius:20px;background:#0b0a1cd9;border:4px solid var(--k);opacity:0;white-space:nowrap}#act.on{opacity:1}
+#act i{width:84px;height:84px;flex:none}#act svg{width:100%;height:100%;display:block;fill:#fff;stroke:none}#act path{fill:none;stroke:#fff;stroke-width:8;stroke-linecap:round;stroke-linejoin:round}#act path.a{stroke:var(--k);stroke-width:7}
+#act b{display:block;font:400 clamp(25px,7vw,38px)/1.15 var(--D)}#act u{display:block;height:9px;margin-top:8px;border-radius:5px;background:#ffffff2e;overflow:hidden}#act s{display:block;height:100%;background:var(--k)}
+.rock{--k:#ff8a3a}.beam{--k:#19c8ff}.wall{--k:#b06cff}.step,.up{--k:#ffcf5a}#act.step u,#act.up u{display:none}#act.now{background:var(--k)}#act.now b{color:#0b0a1c}
+#arw b{position:absolute;transform:translate(-50%,-50%);font:900 clamp(48px,14vw,84px)/1 sans-serif;letter-spacing:-.15em;color:var(--k);-webkit-text-stroke:3px #fff;animation:arw .5s ease-in-out infinite alternate}@keyframes arw{to{opacity:.45}}#arw.beam b{animation-name:arwd}@keyframes arwd{to{margin-top:16px}}
+@media (orientation:landscape) and (max-height:520px){#act{bottom:14px;padding:5px 16px 5px 8px}#act i{width:64px;height:64px}#act b{font-size:27px}#arw b{font-size:56px}}
+
+#act.good{background:#1fb866;border-color:#fff}#act.good b{color:#fff}#arw.good{opacity:0}
+#ver{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;opacity:0;font:400 clamp(40px,11vw,76px)/1.1 var(--D);text-shadow:0 5px 0 #000a,0 0 22px #000}
+#ver i{font:900 clamp(110px,34vw,230px)/.95 sans-serif}#ver.ok{color:#7dffb0;animation:ver .8s ease-out}#ver.ng{color:#ff5a4a;box-shadow:inset 0 0 0 16px #ff3a2a,inset 0 0 120px #ff2a1a;animation:ver 1.05s ease-out}
+@keyframes ver{0%{opacity:0;transform:scale(1.12)}10%{opacity:1;transform:none}65%{opacity:1}100%{opacity:0}}
+@media (orientation:landscape) and (max-height:520px){#ver{font-size:44px}#ver i{font-size:140px}}
+#act.now i,#act.good i{background:#0b0a1c;border-radius:12px}
