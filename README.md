@@ -7,6 +7,7 @@
 | ゲーム | 中身 |
 | --- | --- |
 | [星が落ちる前に](https://kotaroyatabe0235.github.io/games/hoshi/) | 全4話の空戦。国境のスクランブルから、落ちてくる宇宙ステーションまで。出撃前に武装と機体の調整を選ぶ |
+| [湾岸スプリント](https://kotaroyatabe0235.github.io/games/wangan/) | 首都高のカーレース。汐留からレインボーブリッジを渡り、湾岸線へ抜ける約9キロを6台で競う。3台から選べて、昼・夕暮れ・夜がある。タイムアタックつき |
 | [脳トレ](https://kotaroyatabe0235.github.io/games/noutore/) | 1日11分の練習。一瞬だけ出る絵を見分ける、顔と名前を覚える、短い話を読んで話す |
 
 ## 作り
@@ -14,7 +15,8 @@
 - ディレクトリ1つが1本。`index.html` を直接直せる（ビルドは要らない）
 - 「星が落ちる前に」の描画は [three.js](https://threejs.org/) r128（MIT License、CDN から読み込む）
 - 「星が落ちる前に」の機体・街・海・音はすべてコードで作っている
-- 空の絵、大佐の絵、見張り台と村人の絵、トップページの絵とアイコンは、画像生成モデル [Z-Image-Turbo](https://huggingface.co/Tongyi-MAI/Z-Image-Turbo)（Apache License 2.0）で描いた。登場人物と出来事は架空のもの
+- 「湾岸スプリント」は three.js r170（MIT License、`wangan/three.min.js`）で描く。コースの線、海岸線、沿道の道の並びは © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)（ODbL）、建物の形と高さは OpenStreetMap と国土交通省 [PLATEAU](https://www.mlit.go.jp/plateau/) のデータを加工した。走りやすさのために形を変えてあり、データの薄い所には架空の建物を足している。車は架空のもので、曲と車の音はコードで作った。`wangan/index.html` は部品から組み立てたもの
+- 空の絵、大佐の絵、見張り台と村人の絵、「湾岸スプリント」の空・壁・路面・看板・アイコン、トップページの絵とアイコンは、画像生成モデル [Z-Image-Turbo](https://huggingface.co/Tongyi-MAI/Z-Image-Turbo)（Apache License 2.0）で描いた。登場人物と出来事は架空のもの
 - 「星が落ちる前に」は、以前「四機編隊」という題名だった。`yonki/` は新しい場所へ送るだけのページ
 - 記録と設定はブラウザの中だけに残り、どこにも送らない。例外は「脳トレ」の通知で、自分で用意した送り元のリンクを貼ったときだけ、記録と通知の宛先をそこへ送る（送り元のプログラムは、ここには含まない）
 - 「脳トレ」の「見る」は、処理速度の練習の研究（[Wolinsky ほか 2013](https://pmc.ncbi.nlm.nih.gov/articles/PMC3641082/)）の課題をもとに作り直したもの。効き目を保証するものではない
