@@ -8,7 +8,7 @@
 | --- | --- |
 | [星が落ちる前に](https://kotaroyatabe0235.github.io/games/hoshi/) | 全4話の空戦。国境のスクランブルから、落ちてくる宇宙ステーションまで。出撃前に武装と機体の調整を選ぶ |
 | [湾岸スプリント](https://kotaroyatabe0235.github.io/games/wangan/) | 首都高のカーレース。汐留からレインボーブリッジを渡り、湾岸線へ抜ける約9キロを6台で競う。3台から選べて、昼・夕暮れ・夜がある。タイムアタックつき |
-| [脳トレ](https://kotaroyatabe0235.github.io/games/noutore/) | 1日11分の練習。一瞬だけ出る絵を見分ける、顔と名前を覚える、短い話を読んで話す |
+| [脳トレ](https://kotaroyatabe0235.github.io/games/noutore/) | 1日7分の練習。一瞬だけ出る絵を見分ける、顔と名前を覚える、短い話を読んで話す |
 
 ## 作り
 

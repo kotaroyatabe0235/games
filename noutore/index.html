@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8"><title>脳トレ</title><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="見る速さ、記憶、読解を、1日11分だけ練習するゲーム"><meta name="theme-color" content="#0b1216">
+<meta name="description" content="見る速さ、記憶、読解を、1日7分だけ練習するゲーム"><meta name="theme-color" content="#0b1216">
 <link rel="icon" href="icon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="脳トレ"><meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kaisei+Tokumin:wght@700&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap">
@@ -93,9 +93,9 @@ async function on(){try{const pm=Notification.requestPermission();if(await pm!==
 /* ---------- 音 ---------- */
 let ac;const tone=(f,d=.12,g=.06)=>{try{ac=ac||new(window.AudioContext||webkitAudioContext)();ac.resume();const o=ac.createOscillator(),a=ac.createGain(),t=ac.currentTime;o.frequency.value=f;o.type='triangle';a.gain.setValueAtTime(g,t);a.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(a).connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}};
 /* ---------- はじめの画面 ---------- */
-const PART=[['w','見る','一瞬だけ出る絵を、見分ける。6分',watch],['m','覚える','人の顔と名前を、覚えて思い出す。2分',memo],['r','読む','短い話を読んで、思い出して話す。3分',read]];
+const PART=[['w','見る','一瞬だけ出る絵を、見分ける。2分',watch],['m','覚える','人の顔と名前を、覚えて思い出す。2分',memo],['r','読む','短い話を読んで、思い出して話す。3分',read]];
 function show(i){for(const x of['home','watch','pg'])$(x).hidden=x!==i;scrollTo(0,0)}
-function home(){show('home');const d=S.days[ymd()]||{},n=streak(),nx=PART.find(p=>!d[p[0]]);$('lead').textContent=full(d)?'今日の分は終わった。また明日。':n?n+'日続いている。今日もやろう。':'見る、覚える、読む。1日11分の練習。';
+function home(){show('home');const d=S.days[ymd()]||{},n=streak(),nx=PART.find(p=>!d[p[0]]);$('lead').textContent=full(d)?'今日の分は終わった。また明日。':n?n+'日続いている。今日もやろう。':'見る、覚える、読む。1日7分の練習。';
  $('go').textContent=nx?(nx===PART[0]?'始める':'続きから　'+nx[1]):'もう一度「見る」をやる';$('go').onclick=()=>(nx||PART[0])[3]();
  $('menu').innerHTML=PART.map((p,i)=>`<button data-i="${i}" class="${d[p[0]]?'d':''}"><span>${p[1]}</span><small>${p[2]}</small><i>${d[p[0]]?'済み':'まだ'}</i></button>`).join('');$('menu').querySelectorAll('button').forEach(b=>b.onclick=()=>PART[b.dataset.i][3]());
  const ds=Object.keys(S.days).filter(k=>S.days[k].w).sort(),l=ds.length&&S.days[ds[ds.length-1]].w,ms=Object.keys(S.mem).length;$('st').innerHTML=`<div><b>${n}</b> 日連続</div>`+(l?`<div><b>${sec(l.ms)}</b> 秒で見えた</div>`:'')+(ms?`<div><b>${ms}</b> 人を覚えた</div>`:'');
@@ -121,13 +121,13 @@ function lamp(x,y,s,k){X.lineWidth=s*.12;if(k===1){X.fillStyle='#f2a541';X.begin
 const TU=[{q:'c',non:false},{q:'c',non:true},{q:'p'},{T:2500},{T:1200}],UP={4:'灯の範囲が広がって、オレンジの丸が混ざる。丸は灯ではない。四角い灯を探す。',7:'灯の範囲が、もっと広がる。'};
 const ask=(t,s='')=>$('ask').innerHTML=t+(s?`<small>${s}</small>`:'');
 function pics(){document.querySelectorAll('#ans canvas').forEach((c,i)=>{const x=c.getContext('2d');x.clearRect(0,0,120,150);onto(x,()=>fig(60,75,140,!!i,Math.max(.6,LV[S.lv-1][0]),{f:1,w:0}))})}
-function watch(){if(!S.tut)return begin(0);pg(`<h2>見る</h2><p>真ん中の影が、人か、にせものか。同時に、灯がどこで光ったか。一瞬だけ見て、両方を当てる。</p><p>にせものは、腕が長い。</p><p class="sub">2分を3回。4回に3回くらい当たる速さに、自動で合わせる。だから、まちがえてもいい。</p><div class="row"><button class="p" id="a">始める</button><button id="b">練習からやる</button></div>`);$('a').onclick=()=>{tone(440);begin(9)};$('b').onclick=()=>begin(0)}
+function watch(){if(!S.tut)return begin(0);pg(`<h2>見る</h2><p>真ん中の影が、人か、にせものか。同時に、灯がどこで光ったか。一瞬だけ見て、両方を当てる。</p><p>にせものは、腕が長い。</p><p class="sub">2分だけ。4回に3回くらい当たる速さに、自動で合わせる。だから、まちがえてもいい。</p><div class="row"><button class="p" id="a">始める</button><button id="b">練習からやる</button></div>`);$('a').onclick=()=>{tone(440);begin(9)};$('b').onclick=()=>begin(0)}
 function begin(tu){size();show('watch');run={tu,rd:1,left:120,win:[],best:[],n:0,ok:0,ph:'',frame:16.7,trial:null};next()}
 function next(){const r=run;if(!r)return;if(r.tu===TU.length){r.tu=9;S.tut=1;save();r.ph='rest';$('watch').hidden=true;pg('<h2>ここから本番</h2><p>やることは同じ。だんだん、一瞬になる。</p><p>まちがえてもいい。4回に3回くらい当たる速さに、自動で合わせていく。</p><div class="row"><button class="p" id="a">始める</button></div>');$('a').onclick=()=>{show('watch');next()};return}
  if(r.up){const l=r.up;r.up=0;r.ph='rest';$('watch').hidden=true;pg(`<h2>レベル${l}に上がった</h2><p>${UP[l]||'にせものの腕が、前より少し短くなる。人と見分けにくくなる。'}</p><canvas id="ex" width="640" height="260" style="width:100%;border-radius:12px;background:#101a1f" role="img" aria-label="左が人、右がにせもの"></canvas><p class="sub">左が人。右がにせもの。</p><div class="row"><button class="p" id="a">続ける</button></div>`);onto($('ex').getContext('2d'),()=>{fig(190,130,200,false,1,{f:1,w:.1});fig(450,130,200,true,LV[l-1][0],{f:1,w:.1})});$('a').onclick=()=>{show('watch');next()};return}
- if(r.left<=0){if(r.rd>=3)return endW();r.rd++;r.left=120;r.ph='rest';const n=r.rd;$('watch').hidden=true;pg(`<h2>ひと息</h2><p>${n-1}回目が終わった。あと${4-n}回。遠くを見て、目を休める。</p><div class="row"><button class="p" id="a">${n}回目へ</button></div>`);$('a').onclick=()=>{show('watch');next()};return}
+ if(r.left<=0){if(r.rd>=1)return endW();r.rd++;r.left=120;r.ph='rest';const n=r.rd;$('watch').hidden=true;pg(`<h2>ひと息</h2><p>${n-1}回目が終わった。あと${4-n}回。遠くを見て、目を休める。</p><div class="row"><button class="p" id="a">${n}回目へ</button></div>`);$('a').onclick=()=>{show('watch');next()};return}
  const tu=TU[r.tu],[d,rings]=tu?LV[0]:LV[S.lv-1],g=geo(),non=tu&&tu.q==='c'?tu.non:Math.random()<.5,dir=Math.random()*8|0,tr=Math.random()*rings|0,it=[];for(let k=0;k<rings;k++)for(let i=0;i<RING[k][0];i++)if(!(k===tr&&i===dir*(RING[k][0]/8)))it.push([k,i,!tu&&S.lv>=4&&Math.random()<.45?1:2]);
- const t=r.trial={d,rings,non,dir,tr,it,tu,o:{f:R(.95,1.05)*(Math.random()<.5?1:-1),w:R(0,.2)},h:Math.min(g.ry*.58,g.s*.26,g.ry*.94-cl(g.s*.052,13,30)*2.4)*R(.94,1.04),T:tu?tu.T:S.T,t0:performance.now()};pics();$('ans').hidden=$('rp').hidden=true;$('tb').firstChild.style.width=tu?'0':(r.rd-1+1-r.left/120)/3*100+'%';
+ const t=r.trial={d,rings,non,dir,tr,it,tu,o:{f:R(.95,1.05)*(Math.random()<.5?1:-1),w:R(0,.2)},h:Math.min(g.ry*.58,g.s*.26,g.ry*.94-cl(g.s*.052,13,30)*2.4)*R(.94,1.04),T:tu?tu.T:S.T,t0:performance.now()};pics();$('ans').hidden=$('rp').hidden=true;$('tb').firstChild.style.width=tu?'0':(1-r.left/120)*100+'%';
  if(tu&&tu.q){base();if(tu.q==='c'){t.h=Math.min(g.ry*1.1,g.s*.42);r.ph='who';fig(g.cx,g.cy,t.h,t.non,t.d,t.o);ask('この影は、人？　にせもの？','にせものは、腕が長い');$('ans').hidden=false}else{r.ph='where';fig(g.cx,g.cy,t.h,t.non,t.d,t.o);items(g,t,lamp);ask('光っている灯を、触って')}return}
  r.ph='fix';tu?ask('影と灯を、両方見て','少しすると、消える'):ask('真ん中を見て');r.dur=tu?1700:R(600,950);r.p0=0;requestAnimationFrame(tick)}
 function base(){X.fillStyle='#0b1216';X.fillRect(0,0,W,H)}
