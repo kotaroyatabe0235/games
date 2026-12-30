@@ -43,7 +43,7 @@ async function make(){const u=f=>new URL(f,document.baseURI).href,files={wasmLoa
   if(!useCpu)try{lm=await Vis.PoseLandmarker.createFromOptions(files,o('GPU'));return}catch(e){useCpu=true}lm=await Vis.PoseLandmarker.createFromOptions(files,o('CPU'))}
 /* 映像が止まったとき：流し直す → カメラをつなぎ直す → だめなら、様子を文字で出す */
 cam.addEventListener('pause',()=>{if(stream&&!document.hidden)cam.play().catch(()=>{})});   // 何かに止められたら、すぐ流し直す
-let vf=0,stall=0,tried=0,triedAt=0,remade=0,opening=false,mending=false;window.SIGN=()=>vf+' '+sign()+(G.seat?'座':'立')+' よこ'+B.x.toFixed(2)+' 肩幅'+Math.round(eye.sw)+' しずみ'+B.drop.toFixed(2)+' 足ぶみ'+B.steps+' とび'+B.rise.toFixed(2)+' ひざ'+B.lift.toFixed(2)+'/'+TH.toFixed(2)+' 上げた'+B.lifts+(G.legs?'':' 足なし');
+let vf=0,stall=0,tried=0,triedAt=0,remade=0,opening=false,mending=false;window.SIGN=()=>vf+' '+sign()+(G.seat?'座':'立')+' よこ'+B.x.toFixed(2)+' 肩幅'+Math.round(eye.sw)+' しずみ'+B.drop.toFixed(2)+' 足ぶみ'+B.feet+' とび'+B.rise.toFixed(2)+' ひざ'+B.lift.toFixed(2)+'/'+TH.toFixed(2)+' 上げた'+B.lifts+(G.legs?'':' 足なし');
 const WANT=()=>({audio:false,video:{facingMode:'user',width:{ideal:innerWidth>innerHeight?854:640},height:{ideal:480},frameRate:{ideal:30}}});
 const sign=()=>{const t=stream?.getVideoTracks()[0];return'（印 '+[cam.paused?'停':'動',cam.readyState,t?t.readyState[0]+(t.muted?'消':''):'無',cam.videoWidth+'x'+cam.videoHeight,useCpu?'C':'G',Math.round(eye.ms),tried].join(' ')+'）'};
 if(cam.requestVideoFrameCallback){const f=()=>{vf++;cam.requestVideoFrameCallback(f)};cam.requestVideoFrameCallback(f)}
@@ -56,17 +56,19 @@ function look(now){ // 1コマ読む。新しい映像が来ていなければ�
   const w=cam.videoWidth,h=cam.videoHeight,q={vis:{}};for(const k in J){const m=p[J[k]];q[k]=[(1-m.x)*w,m.y*h,m.z*w];q.vis[k]=(m.visibility??1)>.5&&m.y>-.04&&m.y<1.04&&m.x>-.04&&m.x<1.04}
   const v=q.vis;eye.raw=q;eye.ok=v.head&&v.sl&&v.sr;if(v.head&&(v.sl||v.sr)||v.sl&&v.sr)eye.seen=now;return true}
 /* 体：横の位置 x、沈み drop、足ぶみ steps、手 hand[左,右] の位置と速さ。単位は L、上が正、肩の高さが 0 */
-const B={x:0,drop:0,steps:0,top:0,rise:0,air:-9,hand:[null,null],lift:0,lifts:0,up:false,upT:-9,knee:null};window.B=B;
+const B={x:0,drop:0,steps:0,feet:0,top:0,rise:0,air:-9,hand:[null,null],lift:0,lifts:0,up:false,upT:-9,knee:null};window.B=B;
 const JUMP=.06;   // 体の長さ（腰から足首）に対する割合。大人で5センチくらい
 const run0=()=>({h:[],m:[],up:0,y:0,n:[0,0,0,0],b:[0,0,0,0],a:[],s0:B.steps,at:0,t:0}),run=run0();
 /* 腿上げ：腰とひざの高さの差が縮む分と、ひざが前に出る分を足して見る。ひざが画面の下に切れていても、読み取りは位置を見つもる。
    切れた画角では左右がまざりやすいので、「どちらかのひざが上がった」とだけ数える */
-let TH=.07;const kn={b:[[0,0],[0,0]],s:[0,0],on:[false,false],pk:0,peaks:[],at:0,since:0,ok:false};window.KN=kn;
+let TH=.07;const kn={b:[[0,0],[0,0]],s:[0,0],on:[false,false],sm:[false,false],fa:0,pk:0,peaks:[],at:0,since:0,ok:false};window.KN=kn;
 const legs=q=>{const L=eye.sw/SW;return['l','r'].map(c=>[(q['k'+c][1]-q['p'+c][1])/L,(q['k'+c][2]-q['p'+c][2])/L])};
 const hips=q=>Math.max(q.pl[1],q.pr[1])<cam.videoHeight*1.01;   // 腰が映っているか
 function kneeReset(b){kn.b=b;kn.s=[0,0];kn.on=[false,false];kn.pk=0;kn.peaks=[];kn.at=kn.since=0;B.lift=0;B.up=false;B.knee=null}
 function knee(q,now){if(G.seat)return;kn.ok=hips(q);if(!kn.ok||B.drop>.13){kn.on=[false,false];B.up=false;B.lift=0;B.knee=null;return}
   const d=legs(q);let best=0;d.forEach((v,i)=>{const b=kn.b[i],s=kn.s[i]=mix(kn.s[i],(b[0]-v[0])+.15*clamp(b[1]-v[1],-.3,1.2),.7);
+    // 足ぶみ：低いひざでも1歩。叩く動きを歩数に入れないように、腕や肩ではなく、ひざだけを見る
+    if(!kn.sm[i]&&s>TH*.6){kn.sm[i]=true;if(now-kn.fa>170){B.feet++;kn.fa=now}}else if(kn.sm[i]&&s<TH*.3)kn.sm[i]=false;
     if(Math.abs(s)<TH*.5||s<0){b[0]=mix(b[0],v[0],.02);b[1]=mix(b[1],v[1],.02)}   // 立っている間だけ、もとの高さをゆっくり合わせる
     if(!kn.on[i]&&s>TH){kn.on[i]=true;if(now-kn.at>200){B.lifts++;B.upT=G.t}kn.at=now}else if(kn.on[i]&&s<TH*.55)kn.on[i]=false;if(s>kn.s[best])best=i});
   B.lift=kn.s[best];const up=kn.on[0]||kn.on[1];if(up){if(!B.up)kn.since=now;kn.pk=Math.max(kn.pk,B.lift)}else if(kn.pk){kn.peaks.push(kn.pk);kn.pk=0}B.up=up;
@@ -90,7 +92,8 @@ function body(q,now){
   const turn=(i,val,th,both)=>{const a=run.a[i]||(run.a[i]={d:1,e:val,t:0});if(a.d>0?val>a.e:val<a.e)a.e=val;else if(Math.abs(val-a.e)>th){const g=now-a.t;a.d=-a.d;a.e=val;if(both||a.d<0){if(g>(both?170:230)&&g<1300)run.n[i]++;a.t=now}}};
   turn(0,y/L,.012);if(v.el&&v.er)turn(1,((q.el[1]-q.sl[1])-(q.er[1]-q.sr[1]))/L,.03,1);if(v.hl&&v.hr)turn(2,((q.hl[1]-q.sl[1])-(q.hr[1]-q.sr[1]))/L,.05,1);if(v.kl&&v.kr)turn(3,(q.kr[1]-q.kl[1])/L,.05,1);
   if(now-run.at>2500){run.at=now;run.b=run.n.slice();run.s0=B.steps}
-  B.steps=Math.max(B.steps,run.s0+Math.max(...run.n.map((a,i)=>a-run.b[i])));
+  const st0=B.steps;B.steps=Math.max(B.steps,run.s0+Math.max(...run.n.map((a,i)=>a-run.b[i])));
+  if(G.seat||!G.legs)B.feet+=B.steps-st0;   // 座り・足なしは、腕の振りと体のはずみで数える
   // 手：手首より少し先。手首が見えないときは、ひじから先へのばす
   ['l','r'].forEach((c,i)=>{const s=q['s'+c],e=q['e'+c],w=q['h'+c];let p=null;if(v['h'+c])p=[w[0]+(w[0]-e[0])*.28,w[1]+(w[1]-e[1])*.28];else if(v['e'+c])p=[e[0]+(e[0]-s[0])*.9,e[1]+(e[1]-s[1])*.9];
     const o=B.hand[i];if(!p){if(o&&now-o.at>250)B.hand[i]=null;return}
@@ -203,7 +206,7 @@ const HAND=[[.82,.16],[.66,.74],[.62,-.2],[.34,.98]];
 const store={get:k=>{try{return+localStorage.getItem(k)||0}catch(e){return 0}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
 // 減る量。読みまちがいがあっても続けられるように、体力は多め。5回続けて成功すると少しもどる
 const LOSS={rock:2},HEAL=3,lose=k=>LOSS[k]||5;
-const STG=125,WALK=.8,STEP=.15,RUN=14;   // ボスまでの道のり。立っているだけでも1秒に0.8進み、足ぶみ1歩ごとに0.15足す（走りつづけると1秒に1くらい）。RUN は追いかけっこの秒。ボスは40秒ほどなので、合わせて3分くらい
+const STG=125,RUN=14;   // ボスまでの道のり。止まっていれば進まない。ゆっくり腿上げ（1秒に1歩）で1秒に0.75、走る（1秒に2歩から）と1ほど進む。止まっている間は、新しい敵も来ない。RUN は追いかけっこの秒。ボスは40秒ほどなので、合わせて3分くらい
 /* 同時に来る数：ステージごと（前半・後半）。4つ目は、少しおくれて来る */
 const MANY=[[1,1.6],[1.7,2],[2.2,2.8],[3,3.5],[3.8,5]],many=(b,u)=>{const m=MANY[b][u>.5?1:0];const n=(m|0)+(Math.random()<m%1);return G.legs?n:Math.min(n,4)};
 const wide=S=>clamp((S.bi+clamp(S.d/STG,0,1))/ST.length,0,1);
@@ -218,12 +221,12 @@ function deal(S){ // 次の1回分を決めて、並べる。S.q は次に当た
 const txt=(i,t)=>{const e=$(i);if(e.textContent!==t)e.textContent=t};
 
 /* 看板：棒人間のお手本と、ひとこと。大きいものは毎回。来るものは、それぞれの割り方が2回うまくいくまで（のがしたら、また出す） */
-const WORD=(k,o)=>k==='dodge'?(o.d>0?'ひだりへ':'みぎへ'):({beam:G.seat?'かがむ':'しゃがむ',jump:'ジャンプ！',h:'たたく',l:'ける',run:'はしる',pun:'ボスを なぐれ！'})[k];
+const WORD=(k,o)=>k==='dodge'?(o.d>0?'ひだりへ':'みぎへ'):({beam:G.seat?'かがむ':'しゃがむ',jump:'ジャンプ！',h:'たたく',l:'ける',run:o?.go?'足ぶみで すすむ':'はしる',pun:'ボスを なぐれ！'})[k];
 const DOWN=()=>G.seat?.09:.15;
 /* 見分けの決まり：わっかが出たら割れる。赤いものは壊せないので、赤く光った所から体を出す。横からのものは、光った側から出て同じ側へ引っこむ（12/30 本人の案） */
 const SIDE=()=>G.seat?.1:.15,okNow=o=>o.k==='jump'?G.t-B.air<.12:o.k==='wall'?B.x*o.d<-SIDE():B.drop>DOWN();
 function zone(){const o=G.mode==='play'&&G.objs.find(o=>o.k!=='rock'&&!o.done),e=$('zone');e.hidden=!o;if(!o)return;const L=clamp(1+(G.t-o.t)/o.ld,0,1),x=SX(.07*(o.d||0));e.style.left=(o.d>0?x:0)+'px';e.style.width=Math.max(0,!o.d?W:o.d>0?W-x:x)+'px';const J=o.k==='jump';e.style.top=(J?SY(jy()):0)+'px';e.style.height=o.d||J?H+'px':SY(.2)+'px';e.className=J?'B':!o.d?'T':o.d>0?'R':'L';e.style.opacity=okNow(o)?.3:.5+.4*Math.abs(Math.sin(G.t*(4+L*7)))}
-let actK='',actG=false;function act(o,left=1){const e=$('act'),ar=$('arw'),k=o?o.k==='wall'?'dodge':o.z||o.k:'',ky=k+(o?.d||'');if(ky!==actK){actK=ky;actG=false;e.className=k?'on '+o.k:'';ar.className=/beam|jump/.test(k)?'on '+k:'';man(e.firstChild,k,o?.x<0);if(k){e.children[1].firstChild.textContent=WORD(k,o);ar.innerHTML=/beam|jump/.test(k)?'<b></b><b></b>':'';[...ar.children].forEach((b,i)=>{b.textContent=k==='jump'?'▲':'▼';b.style.left=SX(i?.62:-.62)+'px';b.style.top=SY(.15)+'px'})}}
+let actK='',actG=false;function act(o,left=1){const e=$('act'),ar=$('arw'),k=o?o.k==='wall'?'dodge':o.z||o.k:'',ky=k+(o?.d||'')+(o?.go||'');if(ky!==actK){actK=ky;actG=false;e.className=k?'on '+o.k:'';ar.className=/beam|jump/.test(k)?'on '+k:'';man(e.firstChild,k,o?.x<0);if(k){e.children[1].firstChild.textContent=WORD(k,o);ar.innerHTML=/beam|jump/.test(k)?'<b></b><b></b>':'';[...ar.children].forEach((b,i)=>{b.textContent=k==='jump'?'▲':'▼';b.style.left=SX(i?.62:-.62)+'px';b.style.top=SY(.15)+'px'})}}
   if(k){const g=/beam|dodge|jump/.test(k)&&okNow(o);if(g!==actG){actG=g;e.classList.toggle('good',g);ar.classList.toggle('good',g);e.children[1].firstChild.textContent=g?'OK！':WORD(k,o)}e.children[1].lastChild.firstChild.style.width=clamp(left,0,1)*100+'%';e.classList.toggle('now',left<.16&&k!=='run')}}
 let cueT=0;function cue(t,l=1.3){const e=$('cue');e.textContent=t;e.classList.toggle('on',!!t);cueT=G.t+l}
 const pops=[...Array(8)].map(()=>{const s=document.createElement('span');$('pops').append(s);return s});let pi=0;
@@ -261,7 +264,9 @@ function step(dt,now){
   whit=Math.max(0,whit-dt*1.4);$('whit').style.opacity=whit*.85;if(slow>0){slow-=dt;dt*=.3}
   if(stop>0){stop-=dt;return}
   G.t+=dt;const U=px(),S=G.seg;if(B.lifts!==G.ls){G.ls=B.lifts;G.kt=G.t}if(cueT&&G.t>cueT){cueT=0;$('cue').classList.remove('on','sm')}
-  if(S?.k&&S.ph!=='run'){const c=B.steps-G.sl;if(c>0){gV=Math.min(.9,gV+.2*c);G.n.foot=(G.n.foot||0)+c;if(S.k==='mix')S.d+=STEP*c;for(const q of[-1,1])burst(SX(B.x)-W/2+q*px()*.25,-H/2+H*.05,0,px()*.06,cur().gnd,1,px()*.5)}if(S.k==='mix')S.d+=WALK*dt}G.sl=B.steps;
+  if(S?.k&&S.ph!=='run'){const c=B.feet-G.sl,h=B.lifts-G.hl;if(c>0){for(;G.ft.length>7;)G.ft.shift();for(let i=0;i<c;i++)G.ft.push(G.t);G.n.foot=(G.n.foot||0)+c;for(const q of[-1,1])burst(SX(B.x)-W/2+q*px()*.25,-H/2+H*.05,0,px()*.06,cur().gnd,1,px()*.5)}if(h>0)G.hi=G.t;
+    const last=G.ft.at(-1)??-9,rate=G.ft.filter(t=>G.t-t<2).length/2,go=G.t-last<1.3?clamp(.35+rate*.33+(G.t-G.hi<1.3?.12:0),.5,1.15):0;G.mv=mix(G.mv,go,1-Math.exp(-dt*(go?7:9)));if(!go&&G.mv<.03)G.mv=0;
+    if(S.k==='mix'){S.d+=G.mv*dt;const w=dt*(1-Math.min(1,G.mv));if(!S.wait)S.q+=w;for(const o of S.L){o.t+=w;o.at+=w}G.idle=go?0:G.idle+dt}}G.sl=B.feet;G.hl=B.lifts;
   if(S&&S.L){if(S.k==='mix')while(!S.wait&&S.q<G.t+6)deal(S);while(S.L.length&&S.L[0].at<=G.t)spawn(S.L.shift());$('bar').firstChild.style.width=(S.k==='boss'?1:clamp(S.d/STG,0,1))*100+'%';if(S.wait&&S.k==='mix'&&!S.L.length&&!G.objs.length)startRun(S)}
   for(const o of G.objs){const p=1+(G.t-o.t)/o.ld,e=G.t-o.t,k=clamp((G.t-o.born)*5,0,1);let c;if(o.m){c=at(o,p);o.m.position.set(...c)}
     if(o.g){const r=U*o.r*k,q=clamp(-e/2,0,1),x=SX(o.x)-W/2,y=H/2-SY(o.y),z=o.r/.21;o.m.scale.setScalar(r);if(o.m.userData.face)o.m.rotation.set(0,Math.sin(G.t*3+o.t)*.25,Math.sin(G.t*5+o.t)*.16);else{o.m.rotation.x+=o.w[0]*dt;o.m.rotation.y+=o.w[1]*dt}o.g.visible=true;o.g.position.set(...c);o.g.scale.setScalar(r*3.4);o.g.material.opacity=.5;
@@ -272,7 +277,7 @@ function step(dt,now){
         if(kneeOn(o,e)){G.ku=B.lifts;win(o,150,'けった！',.6,'knee');continue}}if(e>=.3)fail1(o,'のがした')}
     else{if(o.k==='jump'?e>-.45&&e<.3&&B.air>o.t-.45:Math.abs(e)<.18&&okNow(o))o.ok=true;if(e>.3){if(o.ok)win(o,150,{wall:'よけた！',jump:'とびこえた！',beam:'くぐった！'}[o.k]);else fail1(o,'ぶつかった！')}}}
   G.objs=G.objs.filter(o=>!o.dead);
-  {const o=G.objs.find(o=>!o.done&&o.k!=='rock')||G.objs.find(o=>!o.done&&G.teach?.[o.z]>0);if(S?.ph==='run')act({k:'run'},S.pr);else if(S?.ph==='near'||S?.ph==='fin')act({k:'pun',x:S.side},S.ph==='fin'?1-S.fn/FINN:1-(G.t-S.at)/NEAR);else act(o,o?(o.t-G.t)/o.ld:1)}
+  {const o=G.objs.find(o=>!o.done&&o.k!=='rock')||G.objs.find(o=>!o.done&&G.teach?.[o.z]>0);if(S?.ph==='run')act({k:'run'},S.pr);else if(S?.ph==='near'||S?.ph==='fin')act({k:'pun',x:S.side},S.ph==='fin'?1-S.fn/FINN:1-(G.t-S.at)/NEAR);else if(!o&&S?.k==='mix'&&!S.wait&&G.idle>1.5&&!G.objs.length)act({k:'run',go:1},0);else act(o,o?(o.t-G.t)/o.ld:1)}
   if(S&&S.k==='boss')boss(S,dt,U);
   $('hp').firstChild.style.width=G.hp+'%';$('hp').classList.toggle('low',G.hp<30);txt('tm',S?.ph==='run'?'はしれ！':S?.k==='boss'?'ボス！':S?.k==='mix'?'ボスまで '+Math.max(0,Math.ceil((STG-S.d)*4))+'m':'');txt('co',G.combo>1?G.combo+' 連続':'');
   if(G.hp<=0&&G.mode==='play')finish(false)}
@@ -290,11 +295,11 @@ const bossAt=()=>{const T0=72,head=SY(0)-eye.sw*V.s*1.12,r=split?Math.min(W*.13,
 const NEAD=26,ground=new T.Mesh(new T.PlaneGeometry(1,1),new T.ShaderMaterial({transparent:true,depthTest:false,depthWrite:false,uniforms:{d:{value:0},a:{value:0},c:{value:new T.Color()}},vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
  fragmentShader:`varying vec2 u;uniform float d,a;uniform vec3 c;void main(){float z=1./(1.04-u.y),x=(u.x-.5)*z;float st=step(.5,fract(z*.55+d)),road=smoothstep(.62,.58,abs(x)),ed=smoothstep(.05,.0,abs(abs(x)-.6)),ln=smoothstep(.035,.0,abs(x))*st;vec3 g=mix(c*.16,c*.3,st)*(1.-road)+vec3(.07,.06,.13)*road*(1.+st*.5);g+=c*ed+vec3(1.)*ln*.9;gl_FragColor=vec4(g,a*(1.-smoothstep(.86,1.,u.y)));}`}));ground.visible=false;ground.renderOrder=-1;scene.add(ground);
 let posts=[],pi0=-1,gA=0,gV=0,gD=0,GH=.3;
-function startRun(S){const b=S.b=BOSS[S.bi],c=cur().run==='chase';mend(b);Object.assign(S,{k:'boss',ph:'run',brk:0,fn:0,at:G.t,hp:b.hp,fl:0,die:0,on:false,pr:0,s0r:B.steps,l0r:B.lifts,cnt:0,m:b.g,cl:0,side:1,pos:null});gV=0;snd.open();cue(c?'ボスが にげる！\nはしって おいかけろ！':'ボスが 来る！\nはしって にげろ！',3)}
-function running(S,dt){const e=G.t-S.at,c=cur().run==='chase',n=Math.max(B.steps-S.s0r,(B.lifts-S.l0r)*2);if(n>S.cnt){const k=n-S.cnt;S.cnt=n;G.n.foot=(G.n.foot||0)+k;G.score+=20*k;gV=Math.min(1.6,gV+.42*k);S.pr=clamp(n/NEAD,0,1);snd.step(S.pr);shake=Math.max(shake,.14);for(const q of[-1,1])burst(SX(B.x)-W/2+q*px()*.25,-H/2+H*.06,0,px()*.1,cur().gnd,3,px()*.7)}
+function startRun(S){const b=S.b=BOSS[S.bi],c=cur().run==='chase';mend(b);Object.assign(S,{k:'boss',ph:'run',brk:0,fn:0,at:G.t,hp:b.hp,fl:0,die:0,on:false,pr:0,s0r:B.feet,cnt:0,m:b.g,cl:0,side:1,pos:null});gV=0;snd.open();cue(c?'ボスが にげる！\nはしって おいかけろ！':'ボスが 来る！\nはしって にげろ！',3)}
+function running(S,dt){const e=G.t-S.at,c=cur().run==='chase',n=B.feet-S.s0r;if(n>S.cnt){const k=n-S.cnt;S.cnt=n;G.n.foot=(G.n.foot||0)+k;G.score+=20*k;gV=Math.min(1.6,gV+.42*k);S.pr=clamp(n/NEAD,0,1);snd.step(S.pr);shake=Math.max(shake,.14);for(const q of[-1,1])burst(SX(B.x)-W/2+q*px()*.25,-H/2+H*.06,0,px()*.1,cur().gnd,3,px()*.7)}
   if(!c&&S.pr<(e-2)/RUN*.6)hurtA=Math.max(hurtA,.16+.1*Math.sin(G.t*9));
   if(S.pr>=1||e>RUN){const ok=S.pr>=1;if(ok){S.hp-=S.b.hp*.2;verdict(true,c?'おいついた！':'にげきった！');snd.full()}else cue(c?'ボスが ふりむいた！':'ボスに つかまった！',1.6);S.ph='in';S.at=G.t;$('gauge').hidden=false}}
-function scenery(dt){const go=G.mode==='play'&&!!G.seg,on=go&&G.seg.ph==='run',f=1-Math.exp(-dt*4);gA=mix(gA,on?1:go?.62:0,f);GH=mix(GH,on?.4:.3,f);gV*=Math.exp(-dt*1.6);const v=go?.22+gV:0;
+function scenery(dt){const go=G.mode==='play'&&!!G.seg,on=go&&G.seg.ph==='run',f=1-Math.exp(-dt*4);gA=mix(gA,on?1:go?.62:0,f);GH=mix(GH,on?.4:.3,f);gV*=Math.exp(-dt*1.6);const v=on?.12+gV:go?G.mv*(G.seg.k==='boss'?.6:.75):0;
   if(go&&pi0!==G.seg.bi){pi0=G.seg.bi;posts.forEach(o=>scene.remove(o.m));posts=[...Array(10)].map((_,i)=>{const m=cur().side();scene.add(m);return{m,q:i/10,s:i%2?1:-1}});ground.material.uniforms.c.value.set(cur().gnd)}gD+=v*dt*2.2;ground.visible=gA>.02;if(!ground.visible){if(posts.length){posts.forEach(o=>scene.remove(o.m));posts=[];pi0=-1}return}
   ground.scale.set(W*1.1,H*GH,1);ground.position.set(0,-H/2+H*GH/2,0);ground.material.uniforms.d.value=gD;ground.material.uniforms.a.value=gA*.86;
   for(const o of posts){o.q+=v*dt*.55;if(o.q>1.1)o.q-=1.1;const q=clamp(o.q,0,1.1)**2.2,s=(.06+q)*Math.min(W,H)*.16*gA;o.m.scale.setScalar(Math.max(.01,s));o.m.position.set(o.s*mix(W*.06,W*.62,q),-H/2+H*GH*(1-q*.95)+s*.8,20)}
@@ -331,7 +336,7 @@ function boss(S,dt,U){const b=S.b,g=b.g,e=G.t-S.at,far=bossAt(),z=-900,k=(F-z)/F
   else if(S.ph==='gone'&&e>2.2)bossEnd(S)}
 function bossEnd(S){S.b.g.visible=false;$('gauge').hidden=true;RU.hot.value=0;if(++S.bi>=BOSS.length)return finish(true);rest(S)}
 /* お手本：遊ぶ前に、棒人間がひととおりやって見せる。両手を振りつづけるか、ボタンで、とばせる */
-const LES=()=>[['h','<b class="w">わっか</b>が 出たら たたく'],...(G.legs?[['l','ひざで けっても いい']]:[]),['dodge','<b class="d">赤い</b>のは こわせない<br>赤くない ほうへ よける'],['beam','上が 赤いときは '+(G.seat?'かがむ':'しゃがむ')],...(G.seat?[]:[['jump','下が 赤くなったら<br>1回 ジャンプ']]),['run',(G.seat?'うでを ふると':'その場で はしると')+'<br>どんどん すすむ'],['pun','ボスが 近づいたら なぐれ！']],LT=3.2;
+const LES=()=>[['h','<b class="w">わっか</b>が 出たら たたく'],...(G.legs?[['l','ひざで けっても いい']]:[]),['dodge','<b class="d">赤い</b>のは こわせない<br>赤くない ほうへ よける'],['beam','上が 赤いときは '+(G.seat?'かがむ':'しゃがむ')],...(G.seat?[]:[['jump','下が 赤くなったら<br>1回 ジャンプ']]),['run',(G.seat?'うでを ふると':'その場で 足ぶみで')+' すすむ<br>とまると とまる'],['pun','ボスが 近づいたら なぐれ！']],LT=3.2;
 let lesT=0,lesI=-1,wav=0;
 function lesson(){G.mode='lesson';lesT=0;lesI=-1;wav=0;man($('lw'),'wave');$('les').hidden=false}
 function lesLook(dt){lesT+=dt;const L=LES(),i=lesT/LT|0;const fast=B.hand.filter(h=>h&&h.v>1.7).length;wav=clamp(wav+(fast?dt*(fast>1?1:.6):-dt*.5),0,1.2);$('lp').style.width=wav/1.2*100+'%';if(i>=L.length||wav>=1.2)return lesEnd();if(i!==lesI){lesI=i;man($('lm'),L[i][0]);$('lt').innerHTML=L[i][1];$('ln').textContent=(i+1)+' / '+L.length;tone(520,780,.14,.25)}}
@@ -343,9 +348,9 @@ function restLook(now,dt){const h=B.hand,ok=now-restAt>3000&&now-eye.seen<400&&h
 let again=false;function leave(rep){if(G.mode!=='rest')return;again=rep===true;audio();snd.full();$('rest').hidden=true;$('stop').hidden=false;resume='rest';stall=tried=0;Object.assign(eye,{hold:0,raw:null,ok:false,n:0});setT=kt=0;G.mode='setup';bone.hidden=false;const t=stream?.getVideoTracks()[0];if(t&&t.readyState!=='live')reopen();else cam.play().catch(()=>{});try{navigator.wakeLock?.request('screen').catch(()=>{})}catch(e){}}
 /* はじめの様子を覚えておいて、「くり返す」ではそこへ戻す */
 const mark=S=>S.s0={t:G.t,score:G.score,hp:G.hp,n:{...G.n}};
-function nextStage(){const S=G.seg;if(again){again=false;S.bi--;Object.assign(G,S.s0,{hp:100,combo:0,n:{...S.s0.n}});G.ku=G.ls=B.lifts;G.kt=-9;nextB=0}else mark(S);Object.assign(S,{k:'mix',ph:'',wait:false,d:0,t0:G.t,q:G.t+5,L:[]});G.mode='play';G.lost=false;eye.seen=performance.now();$('rest').hidden=true;$('hud').hidden=false;place();theme(S.bi);cue('ステージ'+(S.bi+1)+'\n'+ST[S.bi].n,2.4)}
+function nextStage(){const S=G.seg;Object.assign(G,{ft:[],hi:-9,mv:0,idle:0});if(again){again=false;S.bi--;Object.assign(G,S.s0,{hp:100,combo:0,n:{...S.s0.n}});G.ku=G.ls=B.lifts;G.kt=-9;nextB=0}else mark(S);Object.assign(S,{k:'mix',ph:'',wait:false,d:0,t0:G.t,q:G.t+5,L:[]});G.mode='play';G.lost=false;eye.seen=performance.now();$('rest').hidden=true;$('hud').hidden=false;place();theme(S.bi);cue('ステージ'+(S.bi+1)+'\n'+ST[S.bi].n,2.4)}
 function clear(){act(null);G.objs.forEach(kill);G.objs=[];BOSS.forEach(b=>b.g.visible=false);posts.forEach(o=>scene.remove(o.m));posts=[];pi0=-1;gA=gV=0;G.seg=null;RU.hot.value=0;$('gauge').hidden=true;$('gauge').firstChild.style.width=0;$('cue').classList.remove('on','sm');cueT=0;stop=slow=whit=0;$('whit').style.opacity=0}
-function begin(from=0){Object.assign(G,{mode:'play',t:0,score:0,combo:0,max:0,hp:100,objs:[],lost:false,n:{}});G.teach={h:2,l:2};G.sl=0;G.seg={k:'mix',d:0,t0:0,q:5,L:[],s:1,f:1,p:0,br:0,bi:from,wait:false,ph:''};theme(from);mark(G.seg);B.steps=run.s0=0;run.at=0;B.air=-9;B.lifts=G.ls=G.ku=0;G.kt=-9;nextB=0;stop=0;RU.o.value=0;$('hud').hidden=false;$('bar').firstChild.style.width=0;snd.open();place();cue('ステージ'+(from+1)+'\n'+ST[from].n,2.4)}
+function begin(from=0){Object.assign(G,{mode:'play',t:0,score:0,combo:0,max:0,hp:100,objs:[],lost:false,n:{}});G.teach={h:2,l:2};Object.assign(G,{sl:0,hl:0,ft:[],hi:-9,mv:0,idle:0});G.seg={k:'mix',d:0,t0:0,q:5,L:[],s:1,f:1,p:0,br:0,bi:from,wait:false,ph:''};theme(from);mark(G.seg);B.steps=run.s0=B.feet=0;run.at=0;B.air=-9;B.lifts=G.ls=G.ku=0;G.kt=-9;nextB=0;stop=0;RU.o.value=0;$('hud').hidden=false;$('bar').firstChild.style.width=0;snd.open();place();cue('ステージ'+(from+1)+'\n'+ST[from].n,2.4)}
 const res=L=>$('er').replaceChildren(...L.map(([a,b])=>{const d=document.createElement('div'),e=document.createElement('b');e.textContent=b;d.append(e,a);return d}));
 const rk=()=>'inseki-5-'+(G.seat?'s':'t'),bestTxt=()=>{const b=store.get(rk()),p=store.get(rk()+'p');return!b?'まだ記録はない':(b>=ST.length?'5ステージ 守りきった':'ステージ'+b+'まで クリア')+(p?'　最高 '+p.toLocaleString()+'点':'')};
 function finish(ok){const n=G.n,sc=G.score,k=(...a)=>a.reduce((s,q)=>s+(n[q]||0),0),c=ok?ST.length:G.seg?.bi||0,q=G.mode==='rest',was=store.get(rk()+'p');if(ok)store.set(rk(),c);if(sc>was)store.set(rk()+'p',sc);G.from=ok?0:Math.min(c,ST.length-1);
