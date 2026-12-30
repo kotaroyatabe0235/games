@@ -1,5 +1,5 @@
 <!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="description" content="油とサビにまみれた重い機体で、だれも受けたがらない依頼を片づける。全5ステージと、1対1のアリーナ"><title>鉄と重油</title>
-<script data-ban>(()=>{const V='b380f853',K='ban:'+location.pathname.replace(/[^/]*$/,'');let used=false;for(const e of['pointerdown','keydown'])addEventListener(e,()=>{used=true},{capture:true,passive:true});
+<script data-ban>(()=>{const V='98ed3b84',K='ban:'+location.pathname.replace(/[^/]*$/,'');let used=false;for(const e of['pointerdown','keydown'])addEventListener(e,()=>{used=true},{capture:true,passive:true});
 const get=(s,k)=>{try{return s.getItem(k)}catch{return null}},put=(s,k,v)=>{try{s.setItem(k,v)}catch{}};
 const check=async()=>{try{const r=await fetch('ban.json?'+Date.now(),{cache:'no-store'});if(!r.ok)return;const b=await r.json(),now=JSON.stringify(b.f),old=get(localStorage,K);if(b.v===V&&(!old||old===now)){put(localStorage,K,now);return}
 const o=JSON.parse(old||'{}'),L=Object.keys(b.f).filter(f=>/html$/.test(f)?b.v!==V:old&&o[f]&&o[f]!==b.f[f]).map(f=>f==='index.html'?'./':f);
@@ -31,6 +31,11 @@ check();addEventListener('pageshow',e=>{if(e.persisted){used=false;check()}})})(
 .pn[data-m=gear],.pn[data-m=rec],.pn[data-m=list]{overflow:hidden}
 @media(orientation:portrait){#gh{right:50%;bottom:auto;top:calc(48% - 26px)}#ob{max-width:72vw;top:calc(118px + var(--st))}#tb{top:calc(166px + var(--st))}.pn h1{font-size:min(21vw,96px)!important;white-space:nowrap}.gf{display:grid;gap:12px}.pn[data-m=gear]{background:linear-gradient(0deg,#0d0c08f6 0,#0d0c08e8 40%,#0d0c0800 52%);padding-bottom:calc(20px + var(--sb))}.pn[data-m=gear] h2{display:none}.pn[data-m=gear] .sc{max-height:44vh}}
 @media(max-height:460px) and (orientation:landscape){.pn[data-m=gear] h2{display:none}#gl_ h3{min-height:0;margin:3px 0}.gf{display:flex;gap:14px;align-items:center;width:min(100%,430px)}.gf #gs{flex:1;grid-template-columns:1fr}.gf #gs div{font-size:11px;line-height:1.15}#gl_{flex-shrink:0!important}.pn h2{font-size:18px}.pn p{font-size:13px;line-height:1.6}.pn h1{font-size:54px}}
+/* iPad と PC：文字とボタンを大きく。位置を画面の点で決めているもの（#lk #gm）は、字だけ大きく */
+@media(min-width:740px) and (min-height:700px){.pn,.b,#pz,#left,.h:not(#lk):not(#gm){zoom:1.35}#ln,#gm span{font-size:15px!important}}
+@media(min-width:1400px) and (min-height:860px){.pn,.b,#pz,#left,.h:not(#lk):not(#gm){zoom:1.6}#ln,#gm span{font-size:17px!important}}
+@media(min-width:740px) and (min-height:700px) and (orientation:landscape){.gf{display:grid;gap:14px;justify-items:start}}
+@media(min-width:740px) and (min-height:700px) and (orientation:portrait){#say{max-width:62vw}#bs{width:50vw}#ob{max-width:50vw}.pn[data-m=gear] .sc{max-height:31vh}}
 </style></head><body data-m="title"><canvas id="c"></canvas><div id="pad"></div>
 <div class="h" id="hp"><small>耐久</small><span id="ap">9000</span><i><s id="en"></s></i></div><div class="h" id="say"></div><div class="h" id="lk"><span id="ln"></span><u><s id="lh"></s></u></div><div class="h" id="ob"></div><div class="h" id="tb"></div><div class="h" id="gm"><i></i><span id="gt"></span></div><div class="h" id="bs"><span id="bn"></span><u><s id="bh"></s></u></div>
 <div id="left"><div id="kn"></div></div><button class="b" id="bf">撃</button><button class="b" id="bc">砲</button><button class="b" id="bj">跳</button><button class="b" id="bp">突</button><button id="pz" aria-label="ひと休み">❚❚</button>
