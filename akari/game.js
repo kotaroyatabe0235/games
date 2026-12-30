@@ -407,7 +407,7 @@ function layer(w,t,cx,cy,par,h,y0,c,seed,gap){const n0=Math.floor((cx*par-400)/g
 const fogq=(t,cx,y,h,c,a,sp,par)=>{for(let i=0;i<4;i++){const W=620,x=(((i*330-cx*par+t*sp)%1320)+1320)%1320-360;for(const o of VW>900?[0,1320]:[0])spr(FOG,x+o,y,W,h,C(c[0],c[1],c[2],a,1))}};
 
 /* ---- 主人公：部品を関節でつなぐ ---- 角度は度。0＝まっすぐ下、＋＝前。もとの絵は右向き */
-const RG={leg:{n:'k_leg1',cx:216,y0:60,js:[348,585],end:652,K:.0635,bl:52,rows:13},arm:{n:'k_arm1',cx:192,y0:92,js:[272,505],end:642,K:.0515,bl:40,rows:11},body:{n:'k_body1',cx:266,y0:338,js:[352],end:606,K:.0735,bl:26,rows:11},head:{n:'k_head1',cx:262,y0:368,js:[],end:474,K:.0635,bl:1,rows:2}},SW={n:'k_sword1',gx:150,gy:141,K:.072};
+const RG={leg:{n:'k_leg1',cx:216,y0:60,js:[348,585],end:652,K:.0635,bl:52,rows:13},arm:{n:'k_arm1',cx:192,y0:92,js:[272,505],end:642,K:.0515,bl:40,rows:11},body:{n:'k_body1',cx:266,y0:338,js:[352],end:606,K:.0735,bl:26,rows:11},head:{n:'k_head1',cx:262,y0:368,js:[],end:474,K:.054,bl:1,rows:2}},SW={n:'k_sword1',gx:150,gy:141,K:.072};
 const HERO=[...Object.values(RG).map(r=>r.n),SW.n],D2=Math.PI/180;
 /* 中心の線を曲げながら、帯にして貼る。返すのは、絵の高さ→場所 */
 const limb=(r,x,y,A,f,c,wf)=>{const z=ZU[r.n],s=IM[r.n];if(!z||!s)return()=>[x,y,0];const t=z[1],b=z[1]+z[3],Y=[],K=r.K,xl=(z[0]-r.cx)*K,xr=(z[0]+z[2]-r.cx)*K;for(let i=0;i<=r.rows;i++)Y.push(lerp(t,b,i/r.rows));
