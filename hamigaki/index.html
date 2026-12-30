@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><title>ばいきん ばいばい</title>
+<script data-ban>(()=>{const V='dabaa3da',K='ban:'+location.pathname.replace(/[^/]*$/,'');let used=false;for(const e of['pointerdown','keydown'])addEventListener(e,()=>{used=true},{capture:true,passive:true});
+const get=(s,k)=>{try{return s.getItem(k)}catch{return null}},put=(s,k,v)=>{try{s.setItem(k,v)}catch{}};
+const check=async()=>{try{const r=await fetch('ban.json?'+Date.now(),{cache:'no-store'});if(!r.ok)return;const b=await r.json(),now=JSON.stringify(b.f),old=get(localStorage,K);if(b.v===V&&(!old||old===now)){put(localStorage,K,now);return}
+const o=JSON.parse(old||'{}'),L=Object.keys(b.f).filter(f=>/html$/.test(f)?b.v!==V:old&&o[f]&&o[f]!==b.f[f]).map(f=>f==='index.html'?'./':f);
+const me=await(await fetch(location.pathname,{cache:'reload'})).text();if(!me.includes("V='"+b.v+"'"))return;
+await Promise.all(L.map(f=>fetch(f,{cache:'reload'}).then(r=>r.blob())));put(localStorage,K,now);if(used||get(sessionStorage,K)===b.v)return;put(sessionStorage,K,b.v);if(b.v!==V||L.length)location.reload()}catch{}};
+check();addEventListener('pageshow',e=>{if(e.persisted){used=false;check()}})})()</script>
+
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="description" content="はみがきの間、ひかる場所をみがいてばいきんをたおす。じぶんみがきと、しあげみがきつき">
+<link rel="icon" href="icon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#d8f1f6">
+<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap">
+<style>
+/* Layout: one-screen app. Top bar (time + zone dots), the mouth in the middle, a speech line and big buttons below. Single bright look on purpose. */
+:root{
+  --sky:#d8f1f6; --sky2:#bfe6ee; --ink:#203a5c; --soft:#5b7393;
+  --coral:#ff7a59; --coral-d:#e2583a; --mint:#36c2a0;
+  --germ:#8a57d4; --germ-d:#5f35a3; --tooth:#fffdf7; --gum:#f39cb3;
+  --mouth:#7a1f35; --lip:#e8667c; --gold:#ffc83d; --card:#ffffff;
+  --round:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Sans",system-ui,sans-serif;
+  color-scheme: light;
+}
+html,body{height:100%}
+body{
+  background:var(--sky); color:var(--ink); font-family:var(--round); font-weight:500;
+  padding-left:max(16px, env(safe-area-inset-left,0px)); padding-right:max(16px, env(safe-area-inset-right,0px));
+  box-sizing:border-box; overflow-x:hidden; -webkit-user-select:none; user-select:none;
+  background-image:
+    radial-gradient(circle at 12% 18%, #ffffff88 0 22px, transparent 23px),
+    radial-gradient(circle at 88% 30%, #ffffff66 0 14px, transparent 15px),
+    radial-gradient(circle at 78% 86%, #ffffff77 0 28px, transparent 29px),
+    radial-gradient(circle at 20% 78%, #ffffff55 0 10px, transparent 11px);
+}
+.app{height:100%; max-width:560px; margin:0 auto; display:flex; flex-direction:column; gap:10px; padding-block:12px; box-sizing:border-box}
+.top{display:flex; align-items:center; justify-content:space-between; gap:12px}
+.clock{font-weight:800; font-size:2rem; font-variant-numeric:tabular-nums; letter-spacing:.02em}
+.phase{font-weight:800; font-size:.95rem; padding:4px 12px; border-radius:99px; background:var(--mint); color:#0d2f35; white-space:nowrap}
+.dots{display:flex; gap:6px; flex-wrap:wrap}
+.dot{width:16px; height:16px; border-radius:50%; background:var(--sky2); border:2px solid #fff}
+.dot.now{background:var(--coral); transform:scale(1.25)}
+.dot.done{background:var(--mint)}
+.bar{height:12px; background:var(--sky2); border-radius:99px; overflow:hidden}
+.bar i{display:block; height:100%; width:0; background:linear-gradient(90deg,var(--mint),#7fe0c4); border-radius:99px}
+.stage{flex:1; min-height:0; display:flex; align-items:center; justify-content:center; position:relative}
+svg.mouth{width:100%; max-width:100%; max-height:100%; overflow:visible; touch-action:manipulation}
+.say{min-height:3.2em; text-align:center; font-weight:800; font-size:1.45rem; line-height:1.35; text-wrap:balance}
+.say small{display:block; font-size:.95rem; font-weight:500; color:var(--soft)}
+.controls{display:flex; gap:10px; justify-content:center; flex-wrap:wrap}
+button{font-family:var(--round); font-weight:800; border:0; cursor:pointer; color:var(--ink)}
+button:focus-visible{outline:4px solid var(--ink); outline-offset:3px}
+.btn{font-size:1.05rem; padding:12px 20px; border-radius:16px; background:var(--card); box-shadow:0 4px 0 var(--sky2)}
+.btn:active{transform:translateY(3px); box-shadow:0 1px 0 var(--sky2)}
+.big{font-size:1.7rem; padding:18px 44px; border-radius:24px; background:var(--coral); color:#fff; box-shadow:0 6px 0 var(--coral-d)}
+.big:active{transform:translateY(4px); box-shadow:0 2px 0 var(--coral-d)}
+
+/* teeth & germs */
+.tooth{fill:var(--tooth); stroke:#e7dccb; stroke-width:1.5; transition:fill .3s}
+.tooth.on{fill:#fff; stroke:var(--gold); stroke-width:3}
+.zoneRing{fill:none; stroke:var(--gold); stroke-width:4; stroke-dasharray:8 6; opacity:0; transition:opacity .3s}
+.zoneRing.on{opacity:1; animation:dash 1s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-28}}
+.germ{cursor:pointer}
+.germ .wob{transform-box:fill-box; transform-origin:center; animation:wob 1.4s ease-in-out infinite}
+.germ.pop .wob{animation:pop .45s ease-out forwards}
+@keyframes wob{0%,100%{transform:rotate(-8deg) scale(1)}50%{transform:rotate(8deg) scale(1.08)}}
+@keyframes pop{0%{transform:scale(1);opacity:1}60%{transform:scale(1.8);opacity:.6}100%{transform:scale(.1);opacity:0}}
+.shine{fill:#fff; opacity:0; transform-box:fill-box; transform-origin:center}
+.shine.on{animation:twinkle 1.6s ease-in-out infinite}
+@keyframes twinkle{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:1;transform:scale(1.1)}}
+.brush{transition:transform .6s cubic-bezier(.5,1.6,.5,1)}
+.brush .scrub{transform-box:fill-box; animation:scrub .28s ease-in-out infinite alternate}
+.paused .brush .scrub,.paused .germ .wob{animation-play-state:paused}
+@keyframes scrub{from{transform:translateX(-7px)}to{transform:translateX(7px)}}
+
+/* overlays */
+.ov{position:fixed; inset:0; display:flex; align-items:center; justify-content:center; background:#d8f1f6ee; z-index:5;
+  padding:max(16px, env(safe-area-inset-top,0px)) max(16px, env(safe-area-inset-right,0px)) max(16px, env(safe-area-inset-bottom,0px)) max(16px, env(safe-area-inset-left,0px))}
+.panel{background:var(--card); border-radius:28px; padding:24px 22px; width:100%; max-width:440px; text-align:center; display:flex; flex-direction:column; gap:16px; box-shadow:0 8px 0 var(--sky2); max-height:100%; overflow:auto; box-sizing:border-box}
+.panel h1{margin:0; font-size:2.1rem; font-weight:800; line-height:1.2; text-wrap:balance}
+.panel h1 span{color:var(--germ)}
+.panel p{margin:0; color:var(--soft); line-height:1.6}
+.choose{display:flex; gap:8px; justify-content:center}
+.choose button{padding:10px 16px; border-radius:14px; background:var(--sky); font-size:1.05rem}
+.choose button[aria-pressed="true"]{background:var(--ink); color:#fff}
+.lab{font-weight:800; font-size:.95rem; color:var(--ink); margin-bottom:6px}
+.ghost{font-size:1rem; padding:10px 18px; border-radius:14px; background:var(--sky)}
+.row{display:flex; gap:10px; justify-content:center; align-items:center; flex-wrap:wrap; font-size:.95rem; color:var(--soft)}
+.toggle{background:var(--sky); padding:8px 14px; border-radius:12px; font-size:.95rem}
+.toggle[aria-pressed="false"]{opacity:.55}
+.count{font-size:7rem; font-weight:800; color:var(--coral)}
+.week{display:grid; grid-template-columns:repeat(7,1fr); gap:6px}
+.day{background:var(--sky); border-radius:12px; padding:6px 2px; display:flex; flex-direction:column; align-items:center; gap:2px; min-width:0}
+.day b{font-size:.8rem; color:var(--soft); font-weight:500}
+.day .st{font-size:1.1rem; color:var(--gold); line-height:1.1; min-height:1.3em; letter-spacing:-.1em}
+.day.today{outline:3px solid var(--coral)}
+.stamp{font-size:5rem; line-height:1; color:var(--gold); animation:stamp .7s cubic-bezier(.3,1.8,.5,1)}
+@keyframes stamp{from{transform:scale(3) rotate(-30deg);opacity:0}to{transform:scale(1) rotate(0)}}
+.total{font-weight:800; color:var(--ink)}
+@media (prefers-reduced-motion: reduce){
+  .germ .wob,.brush .scrub,.shine.on,.zoneRing.on,.stamp{animation:none}
+  .brush{transition:none}
+}
+@media (max-height:640px){ .say{font-size:1.2rem} .clock{font-size:1.6rem} .count{font-size:5rem} }
+</style>
+</head><body>
+<div class="app" id="app">
+  <div class="top">
+    <div class="clock" id="clock">2:00</div>
+    <div class="phase" id="phaseTag">じぶん</div>
+    <div class="dots" id="dots" aria-label="みがく ばしょ"></div>
+  </div>
+  <div class="bar"><i id="bar"></i></div>
+  <div class="stage"><svg class="mouth" id="mouth" viewBox="0 0 400 320" role="img" aria-label="くちの なか。ばいきんが いる"></svg></div>
+  <div class="say" id="say">ばいきんを やっつけよう！<small>はじめると、みがく ばしょが ひかるよ</small></div>
+  <div class="controls">
+    <button class="btn" id="pauseBtn" type="button">いちじ ていし</button>
+    <button class="btn" id="quitBtn" type="button">やめる</button>
+  </div>
+</div>
+
+<div class="ov" id="startOv">
+  <div class="panel">
+    <h1>ばいきん<br><span>ばいばい</span></h1>
+    <p>はみがきの あいだ、ひかって いる ところを ごしごし しよう。じかんが たつと ばいきんが きえるよ。ゆびで さわっても やっつけられる。</p>
+    <div><div class="lab">じぶんみがき</div>
+    <div class="choose" id="choose">
+      <button type="button" data-sec="60" aria-pressed="false">1ぷん</button>
+      <button type="button" data-sec="120" aria-pressed="true">2ふん</button>
+      <button type="button" data-sec="180" aria-pressed="false">3ぷん</button>
+    </div></div>
+    <div><div class="lab">しあげみがき</div>
+    <div class="choose" id="chooseFin">
+      <button type="button" data-sec="0" aria-pressed="false">なし</button>
+      <button type="button" data-sec="60" aria-pressed="true">1ぷん</button>
+      <button type="button" data-sec="120" aria-pressed="false">2ふん</button>
+    </div></div>
+    <div class="row">
+      <button class="toggle" type="button" id="soundBtn" aria-pressed="true">おと あり</button>
+      <button class="toggle" type="button" id="voiceBtn" aria-pressed="true">こえ あり</button>
+    </div>
+    <div><button class="big" id="startBtn" type="button">はじめる</button></div>
+    <div id="weekStart"></div>
+  </div>
+</div>
+
+<div class="ov" id="countOv" hidden><div class="count" id="countNum">3</div></div>
+
+<div class="ov" id="handOv" hidden>
+  <div class="panel">
+    <h1>つぎは<br><span>しあげみがき</span></h1>
+    <p>まだ かくれてる ばいきんが いるよ！ おうちの ひとに はブラシを わたして、ごろんして あーん。</p>
+    <div><button class="big" id="finBtn" type="button">しあげ スタート</button></div>
+    <div><button class="ghost" id="skipBtn" type="button">きょうは ここで おわり</button></div>
+  </div>
+</div>
+
+<div class="ov" id="endOv" hidden>
+  <div class="panel">
+    <div class="stamp">★</div>
+    <h1>ぴっかぴか！</h1>
+    <p id="endMsg">ばいきん ぜんぶ やっつけた！</p>
+    <div id="weekEnd"></div>
+    <div><button class="big" id="againBtn" type="button">おわり</button></div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const NS = "http://www.w3.org/2000/svg";
+  const $ = id => document.getElementById(id);
+  const svg = $("mouth");
+
+  // ---------- storage (per-viewer convenience) ----------
+  const store = {
+    get(k, d){ try{ const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); }catch(e){ return d; } },
+    set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+  };
+  let settings = Object.assign({sec:120, fin:60, sound:true, voice:true}, store.get("hamigaki-settings", {}));
+
+  // ---------- geometry ----------
+  const N = 10;
+  function makeTeeth(arch){
+    const out = [];
+    for(let i=0;i<N;i++){
+      const cx = 78 + i*27.1, dx = cx-200, front = i>=3 && i<=6;
+      const w = front ? 25 : 24, h = front ? 44 : 34;
+      if(arch === "u"){ const top = 92 + 0.0013*dx*dx; out.push({x:cx-w/2, y:top, w, h, cx, cy:top+h/2}); }
+      else { const bot = 238 - 0.0013*dx*dx; out.push({x:cx-w/2, y:bot-h, w, h, cx, cy:bot-h/2}); }
+    }
+    return out;
+  }
+  const T = {u:makeTeeth("u"), l:makeTeeth("l")};
+  // snake order: upper (screen left -> right), then lower (right -> left)
+  const ZONES = [
+    {arch:"u", idx:[0,1,2],   say:"うえの おくば", sub:"ひかってる ところを ごしごし", fin:"おおきく あーん", finSay:"おおきく あーん"},
+    {arch:"u", idx:[3,4,5,6], say:"うえの まえば", sub:"やさしく こちょこちょ", fin:"はを みせて いー", finSay:"歯を みせて いー"},
+    {arch:"u", idx:[7,8,9],   say:"はんたいの うえの おくば", sub:"おくまで とどくかな", fin:"もういちど あーん", finSay:"もういちど あーん"},
+    {arch:"l", idx:[7,8,9],   say:"したの おくば", sub:"ばいきんが かくれてるよ", fin:"じょうずだね、あーん", finSay:"じょうずだね。 あーん"},
+    {arch:"l", idx:[3,4,5,6], say:"したの まえば", sub:"うらがわも わすれずに", fin:"はを みせて いー", finSay:"歯を みせて いー"},
+    {arch:"l", idx:[0,1,2],   say:"はんたいの したの おくば", sub:"これで さいご！", fin:"さいごの あーん", finSay:"これで さいご。 あーん"}
+  ];
+
+  function el(tag, attrs, parent){
+    const e = document.createElementNS(NS, tag);
+    for(const k in attrs) e.setAttribute(k, attrs[k]);
+    if(parent) parent.appendChild(e);
+    return e;
+  }
+  function curvePath(baseY, k, dir){
+    let d = dir === "u" ? "M0,0 H400" : "M0,320 H400";
+    for(let x=400;x>=0;x-=10){ const dx=x-200; d += ` L${x},${dir==="u" ? baseY + k*dx*dx : baseY - k*dx*dx}`; }
+    return d + " Z";
+  }
+
+  function drawMouth(){
+    svg.innerHTML = "";
+    const defs = el("defs", {}, svg);
+    const cp = el("clipPath", {id:"mclip"}, defs);
+    el("ellipse", {cx:200, cy:165, rx:172, ry:112}, cp);
+    const inner = el("g", {"clip-path":"url(#mclip)"}, svg);
+    el("rect", {x:0, y:0, width:400, height:320, fill:"var(--mouth)"}, inner);
+    el("ellipse", {cx:200, cy:205, rx:92, ry:34, fill:"#d9546d"}, inner);
+    el("path", {d:"M200,180 V215", stroke:"#b83c55", "stroke-width":3, "stroke-linecap":"round", fill:"none"}, inner);
+    el("path", {d:curvePath(104, 0.0013, "u"), fill:"var(--gum)"}, inner);
+    el("path", {d:curvePath(226, 0.0013, "l"), fill:"var(--gum)"}, inner);
+    for(const arch of ["u","l"]){
+      T[arch].forEach((t,i) => {
+        t.node = el("rect", {x:t.x, y:t.y, width:t.w, height:t.h, rx:9, class:"tooth"}, inner);
+        // little sparkle that turns on once the zone is clean
+        const s = el("path", {d:`M${t.cx},${t.cy-8} l2.5,5.5 5.5,2.5 -5.5,2.5 -2.5,5.5 -2.5,-5.5 -5.5,-2.5 5.5,-2.5z`, class:"shine"}, inner);
+        s.style.animationDelay = (i*0.13)+"s";
+        t.shine = s;
+      });
+    }
+    // zone rings
+    ZONES.forEach(z => {
+      const ts = z.idx.map(i => T[z.arch][i]);
+      const x0 = Math.min(...ts.map(t=>t.x))-6, x1 = Math.max(...ts.map(t=>t.x+t.w))+6;
+      const y0 = Math.min(...ts.map(t=>t.y))-6, y1 = Math.max(...ts.map(t=>t.y+t.h))+6;
+      z.box = {cx:(x0+x1)/2, cy:(y0+y1)/2};
+      z.ring = el("rect", {x:x0, y:y0, width:x1-x0, height:y1-y0, rx:14, class:"zoneRing"}, svg);
+    });
+    el("ellipse", {cx:200, cy:165, rx:172, ry:112, fill:"none", stroke:"var(--lip)", "stroke-width":20}, svg);
+    germLayer = el("g", {}, svg);
+    brush = el("g", {class:"brush"}, svg);
+    const flip = el("g", {}, brush);
+    const sc = el("g", {class:"scrub"}, flip);
+    el("rect", {x:14, y:-7, width:150, height:14, rx:7, fill:state.phase === "fin" ? "var(--mint)" : "var(--coral)"}, sc);
+    el("rect", {x:-26, y:-10, width:46, height:20, rx:6, fill:"#4fb3d9"}, sc);
+    for(let i=0;i<6;i++) el("rect", {x:-23+i*7, y:-24, width:5, height:16, rx:2, fill:"#ffffff", stroke:"#cfe6f0"}, sc);
+    brush.flip = flip;
+    brush.style.opacity = 0;
+  }
+
+  // ---------- germs ----------
+  let germLayer, brush, germs = [];
+  function germShape(g, hue){
+    const w = el("g", {class:"wob"}, g);
+    el("circle", {cx:0, cy:0, r:20, fill:"transparent"}, w); // larger touch target
+    for(let a=0;a<8;a++){ const r = a*Math.PI/4; el("circle", {cx:Math.cos(r)*11, cy:Math.sin(r)*11, r:4.2, fill:hue}, w); }
+    el("circle", {cx:0, cy:0, r:11, fill:hue}, w);
+    el("circle", {cx:-4, cy:-2, r:3.3, fill:"#fff"}, w);
+    el("circle", {cx:4, cy:-2, r:3.3, fill:"#fff"}, w);
+    el("circle", {cx:-3.6, cy:-1.6, r:1.5, fill:"#1d1033"}, w);
+    el("circle", {cx:4.4, cy:-1.6, r:1.5, fill:"#1d1033"}, w);
+    el("path", {d:"M-4,4 Q0,7 4,4", stroke:"#1d1033", "stroke-width":1.6, fill:"none", "stroke-linecap":"round"}, w);
+  }
+  function perZone(){ return state.phase === "fin" ? 2 : 4; }
+  function spawnGerms(){
+    germLayer.innerHTML = ""; germs = [];
+    const hues = ["var(--germ)", "#4fae4a", "var(--germ-d)", "#e0913a"];
+    ZONES.forEach((z, zi) => {
+      for(let k=0;k<perZone();k++){
+        const t = T[z.arch][z.idx[(k + zi) % z.idx.length]];
+        const x = t.cx + (Math.random()*10-5), y = t.cy + (Math.random()*16-8);
+        const g = el("g", {class:"germ", transform:`translate(${x.toFixed(1)},${y.toFixed(1)})`}, germLayer);
+        germShape(g, hues[(k+zi)%hues.length]);
+        g.querySelector(".wob").style.animationDelay = (-Math.random()*1.4).toFixed(2)+"s";
+        const germ = {g, zone:zi, k, alive:true};
+        g.addEventListener("pointerdown", ev => { ev.preventDefault(); if(state.running && !state.paused) kill(germ, true); });
+        germs.push(germ);
+      }
+    });
+  }
+  function kill(germ, byTap){
+    if(!germ.alive) return;
+    germ.alive = false;
+    germ.g.classList.add("pop");
+    sfx.pop(byTap);
+    setTimeout(() => germ.g.remove(), 460);
+    if(byTap){ state.taps++; }
+  }
+
+  // ---------- sound ----------
+  let ac = null;
+  function audio(){
+    if(!settings.sound) return null;
+    try{ if(!ac) ac = new (window.AudioContext || window.webkitAudioContext)(); if(ac.state === "suspended") ac.resume(); }catch(e){ ac = null; }
+    return ac;
+  }
+  function tone(f, dur, when=0, type="sine", vol=.18, f2){
+    const a = audio(); if(!a) return;
+    const t0 = a.currentTime + when, o = a.createOscillator(), g = a.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t0);
+    if(f2) o.frequency.exponentialRampToValueAtTime(f2, t0+dur);
+    g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0+.02); g.gain.exponentialRampToValueAtTime(0.0001, t0+dur);
+    o.connect(g).connect(a.destination); o.start(t0); o.stop(t0+dur+.05);
+  }
+  const sfx = {
+    pop(big){ tone(big?520:420, .16, 0, "triangle", big?.22:.12, big?1400:900); },
+    beep(){ tone(660, .18, 0, "square", .08); },
+    go(){ tone(990, .35, 0, "square", .09); },
+    zone(){ tone(784, .14, 0, "triangle"); tone(1046, .22, .14, "triangle"); },
+    end(){ [523,659,784,1046,1318].forEach((f,i)=>tone(f, .3, i*.12, "triangle", .2)); }
+  };
+  function speak(text){
+    if(!settings.voice) return;
+    try{
+      const s = window.speechSynthesis; if(!s) return;
+      s.cancel();
+      const u = new SpeechSynthesisUtterance(text); u.lang = "ja-JP"; u.rate = 1.0; u.pitch = 1.3;
+      s.speak(u);
+    }catch(e){}
+  }
+
+  // ---------- wake lock ----------
+  let lock = null;
+  async function keepAwake(){ try{ if(navigator.wakeLock) lock = await navigator.wakeLock.request("screen"); }catch(e){ lock = null; } }
+  function letSleep(){ try{ lock && lock.release(); }catch(e){} lock = null; }
+  document.addEventListener("visibilitychange", () => { if(document.visibilityState === "visible" && state.running && !state.paused) keepAwake(); });
+
+  // ---------- game state ----------
+  const state = {running:false, paused:false, elapsed:0, last:0, zone:-1, taps:0, phase:"self", total:settings.sec, timer:0};
+  const dotsEl = $("dots");
+  function drawDots(){
+    dotsEl.innerHTML = "";
+    ZONES.forEach((z,i) => { const d = document.createElement("span"); d.className = "dot"; dotsEl.appendChild(d); });
+  }
+  function fmt(s){ s = Math.max(0, Math.ceil(s)); return Math.floor(s/60) + ":" + String(s%60).padStart(2,"0"); }
+
+  function showZone(z){ $("say").innerHTML = `${z.say}<small>${state.phase === "fin" ? z.fin : z.sub}</small>`; }
+  function setZone(i){
+    state.zone = i;
+    ZONES.forEach((z, zi) => {
+      z.ring.classList.toggle("on", zi === i);
+      z.idx.forEach(ti => T[z.arch][ti].node.classList.toggle("on", zi === i));
+      dotsEl.children[zi].className = "dot" + (zi < i ? " done" : zi === i ? " now" : "");
+    });
+    // previous zone sparkles
+    if(i > 0){ const p = ZONES[i-1]; p.idx.forEach(ti => T[p.arch][ti].shine.classList.add("on")); }
+    const z = ZONES[i];
+    const side = z.box.cx < 170 ? 1 : z.box.cx > 230 ? -1 : 1;
+    const dy = z.arch === "u" ? 10 : -10;
+    brush.setAttribute("transform", `translate(${z.box.cx},${z.box.cy + dy})`);
+    brush.style.transform = "";
+    brush.flip.setAttribute("transform", `scale(${side},${z.arch === "u" ? 1 : -1})`);
+    brush.style.opacity = 1;
+    showZone(z);
+    sfx.zone();
+    speak((i === ZONES.length/2 ? "はんぶん きたよ。 " : "") + z.say + (state.phase === "fin" ? "。 " + z.finSay : "を ごしごし"));
+  }
+
+  function frame(now){
+    if(!state.running) return;
+    if(!state.paused){
+      state.elapsed += (now - state.last) / 1000;
+    }
+    state.last = now;
+    const total = state.total, d = total / ZONES.length, e = Math.min(state.elapsed, total);
+    const zi = Math.min(ZONES.length-1, Math.floor(e / d));
+    if(zi !== state.zone) setZone(zi);
+    const inZone = e - zi*d;
+    germs.forEach(g => {
+      if(!g.alive) return;
+      if(g.zone < zi || (g.zone === zi && inZone >= d*(g.k+1)/(perZone()+.6))) kill(g, false);
+    });
+    $("clock").textContent = fmt(total - e);
+    $("bar").style.width = (e/total*100).toFixed(2) + "%";
+    if(e >= total){ finish(); return; }
+    requestAnimationFrame(frame);
+  }
+
+  function resetBoard(phase){
+    state.running = false; state.paused = false; state.elapsed = 0; state.zone = -1; clearTimeout(state.timer); clearInterval(state.iv);
+    state.phase = phase === "fin" ? "fin" : "self";
+    state.total = state.phase === "fin" ? settings.fin : settings.sec;
+    if(state.phase === "self") state.taps = 0;
+    $("phaseTag").textContent = state.phase === "fin" ? "しあげ" : "じぶん";
+    $("app").classList.remove("paused");
+    drawMouth(); spawnGerms(); drawDots();
+    $("clock").textContent = fmt(state.total);
+    $("bar").style.width = "0%";
+    $("pauseBtn").textContent = "いちじ ていし";
+    $("say").innerHTML = "ばいきんを やっつけよう！<small>はじめると、みがく ばしょが ひかるよ</small>";
+  }
+
+  function countdown(){
+    $("startOv").hidden = true;
+    const ov = $("countOv"), num = $("countNum");
+    ov.hidden = false;
+    let n = 3; num.textContent = n; sfx.beep(); speak("さん");
+    const words = {2:"に", 1:"いち"};
+    const iv = state.iv = setInterval(() => {
+      n--;
+      if(n > 0){ num.textContent = n; sfx.beep(); speak(words[n]); }
+      else { clearInterval(iv); ov.hidden = true; sfx.go(); begin(); }
+    }, 1000);
+  }
+  function begin(){
+    state.running = true; state.last = performance.now();
+    keepAwake();
+    requestAnimationFrame(frame);
+  }
+  function finish(){
+    state.running = false; letSleep();
+    germs.forEach(g => g.alive && kill(g, false));
+    ZONES.forEach(z => { z.ring.classList.remove("on"); z.idx.forEach(ti => { const t = T[z.arch][ti]; t.node.classList.remove("on"); t.shine.classList.add("on"); }); });
+    [...dotsEl.children].forEach(d => d.className = "dot done");
+    brush.style.opacity = 0;
+    const fin = state.phase === "fin";
+    if(!fin) addStamp(); // the star is for brushing yourself, so it stays even if the finish is skipped
+    if(!fin && settings.fin > 0){
+      state.timer = setTimeout(() => { $("handOv").hidden = false; sfx.zone(); speak("じぶんみがき、よく できました。 つぎは しあげみがき。 歯ブラシを わたして、ごろんして あーん"); }, 700);
+      return;
+    }
+    showEnd(700);
+  }
+  function showEnd(wait){
+    $("endMsg").textContent = state.taps > 0
+      ? `ばいきん ぜんぶ やっつけた！ゆびで ${state.taps}ひき つかまえたよ。`
+      : "ばいきん ぜんぶ やっつけた！";
+    renderWeek($("weekEnd"));
+    state.timer = setTimeout(() => { $("endOv").hidden = false; sfx.end(); speak("ぴっかぴか！ よく がんばったね"); }, wait);
+  }
+
+  // ---------- stamp card ----------
+  function dayKey(dt){ return dt.getFullYear()+"-"+String(dt.getMonth()+1).padStart(2,"0")+"-"+String(dt.getDate()).padStart(2,"0"); }
+  function addStamp(){
+    const s = store.get("hamigaki-stamps", {});
+    const k = dayKey(new Date()); s[k] = (s[k] || 0) + 1;
+    store.set("hamigaki-stamps", s);
+  }
+  function renderWeek(host){
+    const s = store.get("hamigaki-stamps", {});
+    const names = ["にち","げつ","か","すい","もく","きん","ど"];
+    const wrap = document.createElement("div"); wrap.className = "week";
+    let total = 0; for(const k in s) total += s[k];
+    for(let i=6;i>=0;i--){
+      const dt = new Date(); dt.setDate(dt.getDate() - i);
+      const n = s[dayKey(dt)] || 0;
+      const c = document.createElement("div"); c.className = "day" + (i === 0 ? " today" : "");
+      c.innerHTML = `<b>${names[dt.getDay()]}</b><span class="st">${"★".repeat(Math.min(n,3))}${n>3?"+":""}</span>`;
+      wrap.appendChild(c);
+    }
+    host.innerHTML = "";
+    host.appendChild(wrap);
+    const p = document.createElement("p"); p.style.marginTop = "8px";
+    p.innerHTML = `ほし ぜんぶで <span class="total">${total}こ</span>`;
+    host.appendChild(p);
+  }
+
+  // ---------- controls ----------
+  const chooseBtns = [...$("choose").querySelectorAll("button")];
+  const finBtns = [...$("chooseFin").querySelectorAll("button")];
+  function syncSettings(){
+    chooseBtns.forEach(b => b.setAttribute("aria-pressed", String(Number(b.dataset.sec) === settings.sec)));
+    finBtns.forEach(b => b.setAttribute("aria-pressed", String(Number(b.dataset.sec) === settings.fin)));
+    $("soundBtn").setAttribute("aria-pressed", String(settings.sound)); $("soundBtn").textContent = settings.sound ? "おと あり" : "おと なし";
+    $("voiceBtn").setAttribute("aria-pressed", String(settings.voice)); $("voiceBtn").textContent = settings.voice ? "こえ あり" : "こえ なし";
+    $("clock").textContent = fmt(settings.sec);
+    store.set("hamigaki-settings", settings);
+  }
+  chooseBtns.forEach(b => b.addEventListener("click", () => { settings.sec = Number(b.dataset.sec); syncSettings(); }));
+  finBtns.forEach(b => b.addEventListener("click", () => { settings.fin = Number(b.dataset.sec); syncSettings(); }));
+  $("finBtn").addEventListener("click", () => { $("handOv").hidden = true; audio(); resetBoard("fin"); countdown(); });
+  $("skipBtn").addEventListener("click", () => { $("handOv").hidden = true; showEnd(0); });
+  $("soundBtn").addEventListener("click", () => { settings.sound = !settings.sound; syncSettings(); });
+  $("voiceBtn").addEventListener("click", () => { settings.voice = !settings.voice; syncSettings(); });
+  $("startBtn").addEventListener("click", () => { audio(); resetBoard(); countdown(); });
+  $("againBtn").addEventListener("click", () => { $("endOv").hidden = true; resetBoard(); renderWeek($("weekStart")); $("startOv").hidden = false; });
+  $("pauseBtn").addEventListener("click", () => {
+    if(!state.running) return;
+    state.paused = !state.paused;
+    $("app").classList.toggle("paused", state.paused);
+    $("pauseBtn").textContent = state.paused ? "つづける" : "いちじ ていし";
+    if(state.paused){ letSleep(); $("say").innerHTML = "ちょっと おやすみ<small>「つづける」で また はじまるよ</small>"; }
+    else { keepAwake(); if(state.zone >= 0) showZone(ZONES[state.zone]); }
+  });
+  $("quitBtn").addEventListener("click", () => {
+    state.running = false; letSleep();
+    try{ window.speechSynthesis && window.speechSynthesis.cancel(); }catch(e){}
+    resetBoard(); renderWeek($("weekStart")); $("startOv").hidden = false;
+  });
+
+  syncSettings();
+  resetBoard();
+  renderWeek($("weekStart"));
+})();
+</script>
+
+</body></html>
