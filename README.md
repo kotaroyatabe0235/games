@@ -11,7 +11,7 @@
 | [うちに隕石](https://kotaroyatabe0235.github.io/games/inseki/) | カメラに映った自分の部屋に隕石が降ってくる運動ゲーム。手とひざで割る、しゃがむ、横によける、ジャンプする、その場で走って道を進む、ボスを直接なぐる。1ステージ3分くらいで全5ステージ、あいだは好きなだけ休める |
 | [脳トレ](https://kotaroyatabe0235.github.io/games/noutore/) | 1日5分の練習。一瞬だけ出る絵を見分ける、短い話を読んで話す |
 | [ばいきん ばいばい](https://kotaroyatabe0235.github.io/games/hamigaki/) | 子どものはみがき用。ひかる場所を順番にみがくと、ばいきんが消える。じぶんみがきと、しあげみがきの時間を選べて、みがいた日に星がつく |
-| [見てればわかるSAA](https://kotaroyatabe0235.github.io/games/saa/) | AWS認定 SAA-C03 の範囲を、小さなお店の町のアニメで見る。1本1分くらいで全146本、問題2問つき |
+| [見てればわかるSAA](https://kotaroyatabe0235.github.io/games/saa/) | AWS認定 SAA-C03 の範囲を、小さなお店の町のアニメで見る。1本1分くらいで全146本、問題2問つき。パズル、問題演習、忘れたころに戻る単語帳もある |
 
 ## 作り
 
