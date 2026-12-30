@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8"><title>ばいきん ばいばい</title>
-<script data-ban>(()=>{const V='dabaa3da',K='ban:'+location.pathname.replace(/[^/]*$/,'');let used=false;for(const e of['pointerdown','keydown'])addEventListener(e,()=>{used=true},{capture:true,passive:true});
+<script data-ban>(()=>{const V='8224045c',K='ban:'+location.pathname.replace(/[^/]*$/,'');let used=false;for(const e of['pointerdown','keydown'])addEventListener(e,()=>{used=true},{capture:true,passive:true});
 const get=(s,k)=>{try{return s.getItem(k)}catch{return null}},put=(s,k,v)=>{try{s.setItem(k,v)}catch{}};
 const check=async()=>{try{const r=await fetch('ban.json?'+Date.now(),{cache:'no-store'});if(!r.ok)return;const b=await r.json(),now=JSON.stringify(b.f),old=get(localStorage,K);if(b.v===V&&(!old||old===now)){put(localStorage,K,now);return}
 const o=JSON.parse(old||'{}'),L=Object.keys(b.f).filter(f=>/html$/.test(f)?b.v!==V:old&&o[f]&&o[f]!==b.f[f]).map(f=>f==='index.html'?'./':f);
@@ -105,6 +105,8 @@ button:focus-visible{outline:4px solid var(--ink); outline-offset:3px}
   .brush{transition:none}
 }
 @media (max-height:640px){ .say{font-size:1.2rem} .clock{font-size:1.6rem} .count{font-size:5rem} }
+.ret{display:inline-block;color:var(--ink);font-family:var(--round);font-weight:800;text-decoration:none;min-height:44px;box-sizing:border-box}
+.ret:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
 </style>
 </head><body>
 <div class="app" id="app">
@@ -144,6 +146,7 @@ button:focus-visible{outline:4px solid var(--ink); outline-offset:3px}
     </div>
     <div><button class="big" id="startBtn" type="button">はじめる</button></div>
     <div id="weekStart"></div>
+    <div><a class="ghost ret" href="../">ゲームの いちらんへ</a></div>
   </div>
 </div>
 
@@ -165,6 +168,7 @@ button:focus-visible{outline:4px solid var(--ink); outline-offset:3px}
     <p id="endMsg">ばいきん ぜんぶ やっつけた！</p>
     <div id="weekEnd"></div>
     <div><button class="big" id="againBtn" type="button">おわり</button></div>
+    <div><a class="ghost ret" href="../">ゲームの いちらんへ</a></div>
   </div>
 </div>
 
