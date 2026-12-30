@@ -14,6 +14,7 @@
 | [五つの灯](https://kotaroyatabe0235.github.io/games/akari/) | 横スクロールの剣のアクション。銀の髪の剣士が、森・海の底・雲の上の社・氷原・影の城をめぐって五つの灯をともし、姫を迎えにゆく。全5面 |
 | [鉄と重油](https://kotaroyatabe0235.github.io/games/robo/) | 重いロボットの3Dアクション。報酬で部品を買って機体を組み、全5ステージの依頼をこなす。弾代・修理代・街の弁償が報酬から引かれる。1対1のアリーナもある |
 | [壊走](https://kotaroyatabe0235.github.io/games/kaisou/) | ぶつけて潰すカーレース。夕焼けの埠頭、真夜中の環状線、赤い谷の3面を2周する。破壊モードは壊した点で称号が決まり（いちばん上は破壊王）、競争モードは1位を目指す。車8台、難易度3つ。相手には耐久力があり、壁や障害物や通行車に当てて削る。面ごとに分岐と曲があり、パトカーも追ってくる。始める前にかけ算が1問出る |
+| [解体屋](https://kotaroyatabe0235.github.io/games/kaitai/) | 現実のタスクを片づけるためのゲーム。タスクを書くとビルが建ち、種類で形、難しさで材料、制限時間で高さが変わる。中身を分けると階の塊になる。25分集中して5分休む時計で進め、終わらせると壊せる。期限が近づくとビルに異変が起きる。作業と休憩の時刻が記録に残る。タスクと記録はブラウザの中だけに置き、どこにも送らない |
 | [見てればわかるSAA](https://kotaroyatabe0235.github.io/games/saa/) | AWS認定 SAA-C03 の範囲を、小さなお店の町のアニメで見る。1本1分くらいで全146本、問題2問つき。パズル、問題演習、忘れたころに戻る単語帳もある |
 
 ## 作り
@@ -23,6 +24,7 @@
 - 「星が落ちる前に」の機体・街・海・音はすべてコードで作っている
 - 「湾岸スプリント」は three.js r170（MIT License、`wangan/three.min.js`）で描く。コースの線、海岸線、沿道の道の並びは © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)（ODbL）、建物の形と高さは OpenStreetMap と国土交通省 [PLATEAU](https://www.mlit.go.jp/plateau/) のデータを、海岸線の一部は国土地理院の[標高タイル](https://maps.gsi.go.jp/development/ichiran.html)を加工した。走りやすさのために形を変えてあり、データの薄い所には架空の建物を足している。車は架空のもので、曲と車の音はコードで作った。`wangan/index.html` は部品から組み立てたもの
 - 「壊走」も three.js r170（`kaisou/three.min.js`）で描く。コース・景色・曲・効果音はコードで作った架空のもの。車の形とエンジン音は「湾岸スプリント」と同じ
+- 「解体屋」も three.js r170（`kaitai/three.min.js`）で描く。街・ビル・壊れ方・音はコードで作っている
 - 空の絵、大佐の絵、見張り台と村人の絵、「湾岸スプリント」の空・路面・看板・アイコン、トップページの絵とアイコンは、画像生成モデル [Z-Image-Turbo](https://huggingface.co/Tongyi-MAI/Z-Image-Turbo)（Apache License 2.0）で描いた。登場人物と出来事は架空のもの
 - 「星が落ちる前に」は、以前「四機編隊」という題名だった。`yonki/` は新しい場所へ送るだけのページ
 - 「見てればわかるSAA」は個人が作った勉強用のもので、AWS の公式のものではない。動く絵はコードで描き、挿絵・背景・依頼人の絵は画像生成モデル [FLUX.2 klein 4B](https://huggingface.co/black-forest-labs/FLUX.2-klein-4B)（Apache License 2.0）で描いた。声はブラウザの読み上げを使う。中身は2026年12月に公式の資料で確かめた。問題はすべて自作
