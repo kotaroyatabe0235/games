@@ -416,7 +416,13 @@ const limb=(r,x,y,A,f,c,wf)=>{const z=ZU[r.n],s=IM[r.n];if(!z||!s)return()=>[x,y
   if(p){const v0=lerp(s.u[1],s.u[3],(i-1)/r.rows),v1=lerp(s.u[1],s.u[3],i/r.rows),m=lerp(s.u[0],s.u[2],(r.cx-z[0])/z[2]);quad(s.t,p[0],p[1],p[2],p[3],q[2],q[3],q[0],q[1],s.u[0],v0,m,v1,c);quad(s.t,p[2],p[3],p[4],p[5],q[4],q[5],q[2],q[3],m,v0,s.u[2],v1,c)}p=q}}return go};
 /* なめらかにくり返す曲線 */
 const cyc=(K,u)=>{const n=K.length,x=((u%1)+1)%1*n,i=x|0,t=x-i,a=K[(i+n-1)%n],b=K[i],c=K[(i+1)%n],d=K[(i+2)%n];return b+.5*t*(c-a+t*(2*a-5*b+4*c-d+t*(3*(b-c)+d-a)))};
-const CH=[39,27,5,-22,-38,-16,28,50],CK=[14,30,24,12,26,82,104,58],CF=[14,2,0,-6,-34,-30,-14,4];
+/* 足：地面についた足はその場に残し、腰のほうが動く。もも18.3・すね15、足首から底4.3・つま先8・かかと2 */
+const IK=(x,y,H)=>{const a=18.3,b=15.05,dy=H-y,d=clamp(Math.hypot(x,dy),9,33.2),h=Math.atan2(x,dy)+Math.acos(clamp((a*a+d*d-b*b)/(2*a*d),-1,1)),k=Math.PI-Math.acos(clamp((a*a+b*b-d*d)/(2*a*b),-1,1));return[h/D2,k/D2]};
+const FOOT=(a,up,th,H)=>{const c=Math.cos(th*D2),s=Math.sin(th*D2),x=th<0?a+8-(8*c+4.3*s):a-2+2*c-4.3*s,y=4.3*c+(th<0?-8:2)*s+up,[h,k]=IK(x,y,H);return[h,k,th-h+k]};
+const STEP=sp=>34+.34*sp;   // 2歩で進む長さ。足の運びと同じ値なので、すべらない
+/* 1歩：かかとから着き、つま先で蹴り、ひざから振り出す。r＝0 歩き、1 走り */
+const STRIDE=(p,r,S)=>{p=((p%1)+1)%1;const D=lerp(.62,.36,r),w=S*D,xf=w*lerp(.42,.34,r),xb=xf-w,hs=lerp(16,5,r),to=lerp(-34,-48,r);if(p<D){const q=p/D;return[xf-w*q,0,hs*(1-sm(0,.22,q))+to*sm(.55,1,q)]}
+ const q=(p-D)/(1-D),m=-S*(1-D)*.6,q2=q*q,q3=q2*q;return[(2*q3-3*q2+1)*xb+(q3-2*q2+q)*m+(3*q2-2*q3)*xf+(q3-q2)*m,lerp(4,16,r)*Math.sin(Math.PI*Math.pow(q,.72)),to*(1-sm(0,.75,q))-r*46*Math.sin(Math.PI*q)*(1-q)+hs*sm(.7,1,q)]};
 /* 姿勢：胴 頭 手前の足(もも・ひざ・足首) 奥の足 手前の腕(肩・ひじ) 奥の腕 剣 腰の高さ 地面に合わせる 全身の回転 */
 const POSE=(P,t,v)=>{const wt=v.wt,sp=Math.abs(P.vx),q=(...a)=>a;
  if(P.dead)return q(-16,-22,18,24,0,-14,30,-10,-50,20,70,30,-40,-34,0,-82*sm(0,.45,P.dead));
@@ -425,10 +431,18 @@ const POSE=(P,t,v)=>{const wt=v.wt,sp=Math.abs(P.vx),q=(...a)=>a;
  if(P.da>0)return q(50,-28,-46,22,-46,46,98,-30,-66,12,58,82,-78,-31,0,0);
  if(P.at>0&&P.ab<.24||P.at>0&&P.an===3){const n=P.an,u=clamp(P.ab/(n===3?.34:.26),0,1),e=sm(0,.45,u),A=n===1?[212,43]:n===2?[6,178]:[258,26],a=lerp(A[0],A[1],Math.min(1,e*1.12)),k=n===2?1-e:e,L=P.gr?q(lerp(6,-46,e),lerp(26,10,e),lerp(0,-30,e),lerp(18,60,e),lerp(24,54,e),0):q(lerp(20,-20,e),50,-30,54,72,-10);
   return q(lerp(-10,n===3?30:22,k),lerp(4,-14,k),...L,a-lerp(34,12,e),lerp(28,6,e),lerp(70,-46,k),44,a,-37-(n===3?Math.sin(u*Math.PI)*7:0),P.gr?1:0,0)}
- if(!P.gr){if(wt){const m=sm(30,110,sp),s=Math.sin(t*8),r=Math.sin(t*3.6);return q(lerp(12,64,m),lerp(-4,-40,m),lerp(26,-52,m)+s*20,34-s*16,-40,lerp(-8,-52,m)-s*20,34+s*16,-40,lerp(-30,-40,m)+r*14,24,lerp(80,120,m)+r*46,24-r*18,lerp(-50,-92,m)+r*8,-34,0,0)}
-  const d=sm(-260,260,P.vy),fl=Math.sin(t*15)*4*d;return q(lerp(12,-2,d),lerp(-10,12,d),lerp(66,34,d),lerp(94,46,d),-20,lerp(-18,2,d),lerp(30,44,d)+fl,-32,lerp(-42,-74,d),lerp(24,20,d),lerp(120,104,d)+fl,lerp(34,16,d),lerp(-64,-104,d)+fl,-37,0,0)}
- if(sp>34){const u=v.ph,r=sm(30,190,sp),H=i=>[cyc(CH,u+i)*lerp(.45,1,r),cyc(CK,u+i)*lerp(.45,1,r),cyc(CF,u+i)*r],a=Math.cos(u*TAU);return q(lerp(5,17,r)+Math.cos(u*TAU*2)*1.6,-8*r+Math.cos(u*TAU*2+1)*2,...H(0),...H(.5),-34*r-a*17*r,38,12+a*44*r,lerp(24,84,r)+a*10,lerp(38,-58,r)-a*9*r,-37,1,0)}
- const b=Math.sin(t*2.1),l=P.land;return q(3+b*1.1+l*20,-1-b*1.4-l*8,-9+l*50,9+l*70,0,15+l*32,13+l*74,0,-16-b*2-l*20,40+b*2,16+b*2+l*36,34,42+b*2.6-l*40,-37,1,0)};
+ const mix=(a,b,k)=>a.map((x,i)=>lerp(x,b[i],k));if(!P.gr){if(wt){const m=sm(30,110,sp),s=Math.sin(t*8),r=Math.sin(t*3.6);return q(lerp(12,64,m),lerp(-4,-40,m),lerp(26,-52,m)+s*20,34-s*16,-40,lerp(-8,-52,m)-s*20,34+s*16,-40,lerp(-30,-40,m)+r*14,24,lerp(80,120,m)+r*46,24-r*18,lerp(-50,-92,m)+r*8,-34,0,0)}
+  /* 跳ぶ：地面を蹴った足が残る → 体を縮める → 下を見て、足をのばして着地に備える */
+  const fl=Math.sin(t*13),up=[10,-10,60,88,-18,-22,30,-34,-42,26,118,36,-62,-37,0,0],go=[15,-14,80,98,-14,-36,5,-50,-30,30,138,30,-56,-37,0,0],ap=[3,3,42,66,-16,-4,46,-28,-62,24,106,22,-84,-37,0,0],dn=[7,13,27,22,4,-8,24,-14,-78+fl*3,28,98+fl*4,16-fl*3,-104+fl*3,-37,0,0];
+  return mix(mix(mix(up,ap,sm(-300,60,P.vy)),dn,sm(80,460,P.vy)),go,P.vy<0&&!v.fl?1-sm(.05,.2,v.air):0)}
+ const hp=v.hp;
+ if(sp>34){const u=v.ph,r=sm(105,200,sp),S=STEP(sp),H=lerp(35+.9*Math.cos((u-.31)*TAU*2),33.2-1.7*Math.cos((u-.2)*TAU*2),r)+hp*.6,A=STRIDE(u,r,S),B=STRIDE(u+.5,r,S),a=Math.cos(u*TAU),a2=Math.cos(u*TAU-.7),tw=Math.cos((u-.1)*TAU*2);
+  return q(lerp(3,14,r)+tw*lerp(.8,2.2,r)+v.w*5,lerp(0,-7,r)-tw*lerp(.6,1.6,r),...FOOT(...A,H),...FOOT(...B,H),-lerp(8,30,r)-a*lerp(12,22,r),lerp(24,44,r)-a2*lerp(5,14,r),lerp(4,10,r)+a*lerp(20,46,r),lerp(20,82,r)+a2*lerp(7,16,r),lerp(34,-56,r)-a2*lerp(6,12,r),-37,1,0,Math.min(A[1],B[1]))}
+ /* 立つ：息をする、体重を左右の足に移しかえる。敵が近いと構え、疲れると肩で息をし、しばらくすると気をゆるめる */
+ const b=Math.sin(v.bp),e=.7+v.ex*1.7+v.w*1.1,g=v.g,w=v.w,o=(1-g)*(1-v.ex*.6),sh=Math.sin(t*.62)*o,H=36.5-g*3.2-w*1.4-Math.abs(sh)*.35+b*e*.22+hp,hx=sh*1.9+g*Math.sin(t*1.7)*.8+v.le*.12;
+ let A=q(2+b*e*1.2+g*6+w*9+sh*1.2-hp*1.9,-1-b*e*.9-g*3+w*7+hp*.7,...FOOT(lerp(-8,-14,g)-hx,0,0,H),...FOOT(lerp(5,12,g)-hx,0,0,H),lerp(-14-b*e*1.6,6+b*2,g)+hp*1.6,lerp(38+b*e*1.6,64,g)-hp,lerp(12+b*e*1.8+w*10,34+b*3,g)-hp*3,lerp(30-w*6,66,g)-hp*2,lerp(41+b*e*1.4,98+b*3+Math.sin(t*1.1)*3,g)+hp*2,-37,1,0,0,0,hx);
+ if(v.st>5){const n=((v.st-5)/6.5|0)%3,k=(v.st-5)%6.5,z=sm(0,.7,k)*(1-sm(2.6,3.4,k)),B=A.slice();if(n===1){B[1]+=9;B[8]=26;B[9]=74+Math.sin(k*2.4)*5;B[12]=148+Math.sin(k*2.4)*12}else if(n===2){B[0]-=7;B[1]-=11;B[10]=142;B[11]=58+Math.sin(k*3)*9;B[8]-=12}else B[0]-=3;A=mix(A,B,z)}
+ return A};
 /* マフラーの尾：前の節についていき、風の向きへ流れる（はね返らない） */
 const TL=9,mkTail=(x,y,l)=>({l,p:Array.from({length:TL},(_,i)=>[x-i*l,y])});
 const stepTail=(q,x,y,f,dt,wx,wy)=>{const n=Math.max(1,Math.ceil(dt*120)),h=dt/n,p=q.p,x0=p[0][0],y0=p[0][1];for(let k=1;k<=n&&dt;k++){p[0][0]=lerp(x0,x,k/n);p[0][1]=lerp(y0,y,k/n);for(let i=1;i<TL;i++){const a=p[i-1],o=p[i];let dx=o[0]-a[0]-f*wx*h,dy=o[1]-a[1]+wy*h;if(i>1){dx+=(a[0]-p[i-2][0])*h*7;dy+=(a[1]-p[i-2][1])*h*7}const e=Math.hypot(dx,dy)||1;o[0]=a[0]+dx/e*q.l;o[1]=a[1]+dy/e*q.l}}};
@@ -437,10 +451,12 @@ const flut=(p,t,w,am)=>p.map((o,i)=>{const a=p[Math.max(0,i-1)],b=p[Math.min(TL-
 /* 点の間を丸くつなぐ・ふちをぼかした帯 */
 const curve=p=>{const o=[];for(let i=0;i<p.length-1;i++){const a=p[Math.max(0,i-1)],b=p[i],c=p[i+1],d=p[Math.min(p.length-1,i+2)];for(let k=0;k<3;k++){const t=k/3,g=n=>b[n]+.5*t*(c[n]-a[n]+t*(2*a[n]-5*b[n]+4*c[n]-d[n]+t*(3*(b[n]-c[n])+d[n]-a[n])));o.push([g(0),g(1)])}}o.push(p[p.length-1]);return o};
 const band=(r,P,wf,c)=>{const n=P.length,u=(r.u[0]+r.u[2])/2,v=(r.u[1]+r.u[3])/2;let A=null;for(let i=0;i<n;i++){const p=P[Math.max(0,i-1)],q=P[Math.min(n-1,i+1)],dx=q[0]-p[0],dy=q[1]-p[1],l=Math.hypot(dx,dy)||1,w=wf(i/(n-1)),nx=-dy/l,ny=dx/l,B=[w+.7,w,-w,-w-.7].map(k=>[P[i][0]+nx*k,P[i][1]+ny*k]);if(A)for(let k=0;k<3;k++){const a=k?c:0,b=k<2?c:0;quad(r.t,A[k][0],A[k][1],B[k][0],B[k][1],B[k+1][0],B[k+1][1],A[k+1][0],A[k+1][1],u,v,u,v,a,a,b,b)}A=B}};
-const HV={a:null,v:null,f:1,ph:0,sk:0,sv:0,fl:0,jn:1,lt:0,lx:0,T:null};
+/* 体の芯から先へ、少しずつ遅れて動く（胴・頭・ひじ・剣） */
+const LAG={0:.85,1:.5,8:.85,9:.62,10:.85,11:.62};
+const HV={a:null,v:null,f:1,ph:0,sk:0,sv:0,fl:0,jn:1,lt:0,lx:0,T:null,hf:1,hp:0,hv:0,le:0,lv:0,bp:0,ex:0,w:0,g:0,ga:0,st:0,air:0,gt:0,vx:0,vy:0,gr:1,lk:0};
 const RED=()=>{const s=IM[RG.head.n],z=ZU[RG.head.n];if(!s||!z)return null;const U=v=>lerp(s.u[0],s.u[2],(v-z[0])/z[2]),V=v=>lerp(s.u[1],s.u[3],(v-z[1])/z[3]);return{t:s.t,u:[U(236),V(392),U(262),V(408)]}};
 /* 体を描く。mode=0 ふつう、1＝影（青い残像） */
-function body(x,y,f,A,sk,c,dk,tails,red){const lk=A[14],rot=A[15]*D2*f,L=RG.leg,sink=(h,k,an)=>limb(L,0,0,[h,h-k,h-k+an],1,0)(L.end)[1]+Math.max(0,Math.sin((h-k+an)*D2))*-2+3.2*Math.abs(Math.sin((h-k+an)*D2));
+function body(x,y,f,A,sk,c,dk,tails,red,hf){const lk=A[14],rot=A[15]*D2*f,L=RG.leg,sink=(h,k,an)=>limb(L,0,0,[h,h-k,h-k+an],1,0)(L.end)[1]+Math.max(2*Math.sin((h-k+an)*D2),-8*Math.sin((h-k+an)*D2));
  const low=Math.max(sink(A[2],A[3],A[4]),sink(A[5],A[6],A[7])),hy=lerp(A[13],-low-(A[16]||0),lk);
  const piv=[x,y-(A[17]||0)*34],R=(X,Y)=>{if(!rot)return[X,Y];const k=Math.cos(rot),n=Math.sin(rot),dx=X-piv[0],dy=Y-piv[1];return[piv[0]+dx*k-dy*n,piv[1]+dx*n+dy*k]},ra=rot/D2*f;
  const ag=a=>a-ra,at=(ox,oy)=>R(x+ox*f,y+hy+oy),ln=A[0]*D2,up=(px,py)=>{const dx=(px-RG.body.cx)*RG.body.K,dy=(py-RG.body.y0)*RG.body.K;return[dx*Math.cos(ln)-dy*Math.sin(ln),dx*Math.sin(ln)+dy*Math.cos(ln)]};
@@ -448,21 +464,26 @@ function body(x,y,f,A,sk,c,dk,tails,red){const lk=A[14],rot=A[15]*D2*f,L=RG.leg,
  const arm=(px,py,n,col)=>{const o=up(px,py),p=at(o[0],o[1]);return limb(RG.arm,p[0],p[1],[ag(A[n]),ag(A[n]+A[n+1]),ag(A[n]+A[n+1]+4)],f,col)(585)};
  arm(278,142,10,dk);leg(5,1.6,dk);if(tails&&red)tails(red,0);leg(2,-1.4,c);
  const sp=clamp(Math.abs(A[2]-A[5])/110,0,1),b=at(0,0),kF=Math.max(A[2],A[5]),kB=Math.min(A[2],A[5]);limb(RG.body,b[0],b[1],[ag(-A[0]),ag(sk)],f,c,v=>v<=.06?[1,1]:[1+(v-.06)*(.1+clamp(-kB-8,0,60)/60*.75),1+(v-.06)*(.1+clamp(kF-10,0,70)/70*.95)]);
- const n=up(264,104),h=at(n[0],n[1]);if(tails&&red)tails(red,1);limb(RG.head,h[0],h[1],[ag(-(A[0]*.45+A[1]))],f,c);
+ const n=up(264,104),h=at(n[0],n[1]);if(tails&&red)tails(red,1);{const F=hf||f;limb(RG.head,h[0],h[1],[-A[0]*.45*Math.sign(f*F)-A[1]-ra*Math.sign(f*F)],F,c)}
  const o=up(224,146),p=at(o[0],o[1]),H=limb(RG.arm,p[0],p[1],[ag(A[8]),ag(A[8]+A[9]),0],f,0),g=limb({...RG.arm,js:[272]},p[0],p[1],[ag(A[8]),ag(A[8]+A[9])],f,0)(588);
  const z=ZU[SW.n],s=IM[SW.n];if(z&&s){const a=ag(A[12])*D2,ux=Math.sin(a)*f,uy=Math.cos(a),vx=uy*f,vy=-ux*f,q=(X,Y)=>{const i=(X-SW.gx)*SW.K,j=(Y-SW.gy)*SW.K;return[g[0]+ux*i-vx*j*f,g[1]+uy*i-vy*j*f]},a0=q(z[0],z[1]),a1=q(z[0]+z[2],z[1]),a2=q(z[0]+z[2],z[1]+z[3]),a3=q(z[0],z[1]+z[3]);quad(s.t,a0[0],a0[1],a1[0],a1[1],a2[0],a2[1],a3[0],a3[1],s.u[0],s.u[1],s.u[2],s.u[3],c)}
  limb({...RG.arm,js:[272]},p[0],p[1],[ag(A[8]),ag(A[8]+A[9])],f,c);return{h,g,low}}
 function drawHero(w,cx,cy,t){const P=w.P,x=P.x-cx,y=P.y-cy+1;if(P.hid){HV.a=null;return}const V=HV,wt=!!w.L.water,dt=clamp(t-V.lt,0,.05);V.lt=t;V.wt=wt;const dx=Math.abs(P.x-V.lx);V.lx=P.x;
- if(P.gr&&dx<60&&P.at<=0)V.ph+=Math.abs(P.vx)*dt/lerp(78,122,sm(40,268,Math.abs(P.vx)));if(P.jn<V.jn&&!P.gr&&!wt)V.fl=1;V.jn=P.jn;if(P.gr||P.at>0||P.dn||P.da>0)V.fl=0;V.fl=Math.max(0,V.fl-dt/.36);
- const G=POSE(P,t,V);if(!V.a||dx>200)V.a=G.slice();const sw=P.at>0&&(P.ab<.24||P.an===3),k=P.dead?14:sw?(P.ab<.05?34:70):P.da>0?46:P.hurt>0?34:P.gr&&Math.abs(P.vx)>34?26:P.gr?17:20,e=1-Math.exp(-k*dt);if(sw&&P.an!==V.an)for(const i of[8,9,12])V.a[i]=G[i];V.an=sw?P.an:0;for(let i=0;i<16;i++){let d=G[i]-V.a[i];V.a[i]+=d*(i===15?1-Math.exp(-14*dt):i===12&&!sw?1-Math.exp(-Math.min(k,18)*dt):e)}
- V.f+=clamp(P.f-V.f,-dt*22,dt*22);const f=Math.abs(V.f)<.22?.22*P.f:V.f;
+ const vx=Math.abs(P.vx),run=P.gr&&vx>34;if(P.gr&&dx<60&&P.at<=0)V.ph+=vx*dt/STEP(vx);
+ if(dt>0){/* 着地で腰が沈む・止まると体が前へ残る（ばね） */if(P.gr&&!V.gr&&!wt&&V.vy>120)V.hv-=Math.min(V.vy,820)*(run?.4:.56);V.air=P.gr?0:V.air+dt;V.gt=run&&P.at<=0&&P.da<=0?V.gt+dt:0;const n=Math.ceil(dt*240),h=dt/n,ac=dx>200||P.hurt>0?0:clamp((P.vx-V.vx)/dt,-2600,2600)*P.f*.0075;for(let i=0;i<n;i++){V.hv+=(-V.hp*560-V.hv*29)*h;V.hp=clamp(V.hp+V.hv*h,-13,1.5);V.lv+=((ac-V.le)*190-V.lv*12)*h;V.le+=V.lv*h}V.vx=P.vx;V.vy=P.vy;V.gr=P.gr;
+  /* 息：走る・斬るで上がり、休むと落ちつく。いのちが少ないと、ずっと荒い */const lo=P.hp<=2&&!P.dead?1:0;V.ex=clamp(V.ex+(run&&vx>180||P.at>0||P.da>0?dt/7:-dt/6),0,1);V.w+=clamp(lo-V.w,-dt*2,dt*2);V.bp+=dt*(1.9+V.ex*3.4+V.w*1.8);
+  /* いちばん近い敵を見る。近ければ構える */let E=null,ed=1e9;for(const e of w.E){if(e.dead||e.gone||e.hp<=0)continue;const d=Math.hypot(e.x-P.x,(e.y-(e.h||40)/2)-(P.y-46));if(d<ed){ed=d;E=e}}if(ed>300)E=null;V.ga=P.at>0?1.3:Math.max(0,V.ga-dt);const G1=(E&&ed<230||V.ga>0)&&!wt?1:0;V.g+=(G1-V.g)*(1-Math.exp(-dt*(G1?9:4)));V.st=P.gr&&vx<10&&P.at<=0&&!G1&&!P.dead&&P.hurt<=0?V.st+dt:0;
+  const bk=E?(E.x-P.x)*P.f<-20&&!run:V.st>5&&((V.st-5)/6.5|0)%3===0&&(V.st-5)%6.5>.35&&(V.st-5)%6.5<2.8;const free=P.at<=0&&P.da<=0&&!P.dn&&!P.dead&&P.hurt<=0;V.hf+=clamp((bk&&free?-P.f:P.f)-V.hf,-dt*28,dt*28);const tl=E&&free?clamp(Math.atan2(E.y-(E.h||40)*.6-(P.y-52),Math.max(40,Math.abs(E.x-P.x)))/D2*.6,-24,20):0;V.lk+=(tl-V.lk)*(1-Math.exp(-dt*8))}
+ if(P.jn<V.jn&&!P.gr&&!wt)V.fl=1;V.jn=P.jn;if(P.gr||P.at>0||P.dn||P.da>0)V.fl=0;V.fl=Math.max(0,V.fl-dt/.36);
+ const G=POSE(P,t,V);if(!V.a||dx>200)V.a=G.slice();const sw=P.at>0&&(P.ab<.24||P.an===3),k=P.dead?14:sw?(P.ab<.05?34:70):P.da>0?46:P.hurt>0?34:P.gr&&Math.abs(P.vx)>34?26:P.gr?17:20,e=1-Math.exp(-k*dt);if(sw&&P.an!==V.an)for(const i of[8,9,12])V.a[i]=G[i];V.an=sw?P.an:0;for(let i=0;i<19;i++){let d=(G[i]||0)-(V.a[i]||0);const a0=V.a[i]||0;V.a[i]=a0+d*(run&&!sw&&(i>1&&i<8||i===14||i===16)?1-Math.exp(-lerp(20,300,sm(0,.22,V.gt))*dt):!sw&&LAG[i]?1-Math.exp(-k*LAG[i]*dt):i===15?1-Math.exp(-14*dt):i===12&&!sw?1-Math.exp(-Math.min(k,18)*dt):e);if(run&&!sw&&i>1&&i<8)V.a[i]=a0+clamp(V.a[i]-a0,-2700*dt,2700*dt)}
+ const fr=P.at>0||P.da>0?34:15;V.f+=clamp(P.f-V.f,-dt*fr,dt*fr);const hf=Math.abs(V.hf)<.45?.45*Math.sign(V.hf||1):V.hf,f=Math.abs(V.f)<.4?.4*P.f:V.f;
  const tv=clamp(-P.f*P.vx*(wt?.16:.13),-52,20)*(P.f*P.vx>0?1:-.6)+(P.gr?0:clamp(P.vy*.03,-10,12));V.sv+=((tv-V.sk)*170-V.sv*15)*dt;V.sk+=V.sv*dt;const sk=clamp(V.sk+Math.sin(t*(Math.abs(P.vx)>40?13:2.1))*(Math.abs(P.vx)>40?3.4:1.2),-62,34);
- const A=V.a.slice();if(V.fl>0){A[15]+=360*(1-sm(0,1,V.fl));A[17]=1;const u=Math.sin(V.fl*Math.PI);A[2]+=30*u;A[3]+=30*u;A[5]+=70*u;A[6]+=70*u;A[0]+=20*u}
+ const A=V.a.slice();A[17]=0;{const l=clamp(V.le,-15,15);A[0]+=l;A[1]+=V.lk-l*.5;A[8]-=l*.9;A[10]-=l*1.3;A[12]-=l*.7}if(V.fl>0){A[15]+=360*(1-sm(0,1,V.fl));A[17]=1;const u=Math.sin(V.fl*Math.PI);A[2]+=30*u;A[3]+=30*u;A[5]+=70*u;A[6]+=70*u;A[0]+=20*u}
  const bl=P.inv>0&&P.hurt<=0&&P.da<=0&&!P.dead&&(t*14|0)%2?.42:1,am=TH[w.s].amb,m=(k,a)=>C(Math.min(1,am[0]*1.05)*k,Math.min(1,am[1]*1.05)*k,Math.min(1,am[2]*1.05)*k,a);
  if(P.gr)spr(GLOW,x,y,66,13,C(0,0,0,.5));lit(x,y-34,72,TH[w.s].lamp,.13);
  if(P.da>0)for(let i=3;i>0;i--){const c=C(.35,.65,1,.26-i*.055,1);body(x-P.f*i*17,y,P.f,A,sk,c,c)}
  const tails=(r,j)=>{if(!V.T)return;const q=V.T[j],c0=C(.95*am[0],.9*am[1],.9*am[2],bl),c1=C(.62*am[0],.55*am[1],.62*am[2],bl);band(r,curve(flut(q.p,t,j*1.9,wt?2.2:lerp(1.3,4.2,sm(20,250,Math.abs(P.vx)))).map(o=>[o[0]-cx,o[1]-cy])),k=>1.5+2*Math.sin(Math.min(1,k*1.1+.1)*Math.PI*.55),j?c0:c1)};
- const o=body(x,y-(P.dead?10*sm(0,.45,P.dead):0),f,A,sk,m(1,bl),m(.66,bl),tails,RED());if(bl===1)body(x,y-(P.dead?10*sm(0,.45,P.dead):0),f,A,sk,C(.13,.14,.17,1,1),C(.05,.06,.09,1,1));
+ const X=x+(A[18]||0)*f,Y=y-(P.dead?10*sm(0,.45,P.dead):0),o=body(X,Y,f,A,sk,m(1,bl),m(.66,bl),tails,RED(),hf);if(bl===1)body(X,Y,f,A,sk,C(.13,.14,.17,1,1),C(.05,.06,.09,1,1),0,0,hf);
  const nx=o.h[0]+cx-P.f*5.5,ny=o.h[1]+cy+1;if(!V.T||dx>200)V.T=[mkTail(nx,ny,4.3),mkTail(nx,ny,5)];V.T.forEach((q,j)=>stepTail(q,nx,ny+j*1.6,P.f,dt,wt?14:lerp(17,46,sm(20,240,Math.abs(P.vx)))-j*3,wt?1:lerp(24,13,sm(20,240,Math.abs(P.vx)))+j*5));P.pose=P.at>0?'s'+P.an:P.gr?(Math.abs(P.vx)>34?'run':'idle'):'air'}
 
 /* 音：曲も効果音も、その場で作る */
