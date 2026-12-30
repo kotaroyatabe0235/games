@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8"><title>五つの灯</title>
-<script data-ban>(()=>{const V='69c1e8bf',K='ban:'+location.pathname.replace(/[^/]*$/,'');let used=false;for(const e of['pointerdown','keydown'])addEventListener(e,()=>{used=true},{capture:true,passive:true});
+<script data-ban>(()=>{const V='6a6b3487',K='ban:'+location.pathname.replace(/[^/]*$/,'');let used=false;for(const e of['pointerdown','keydown'])addEventListener(e,()=>{used=true},{capture:true,passive:true});
 const get=(s,k)=>{try{return s.getItem(k)}catch{return null}},put=(s,k,v)=>{try{s.setItem(k,v)}catch{}};
 const check=async()=>{try{const r=await fetch('ban.json?'+Date.now(),{cache:'no-store'});if(!r.ok)return;const b=await r.json(),now=JSON.stringify(b.f),old=get(localStorage,K);if(b.v===V&&(!old||old===now)){put(localStorage,K,now);return}
 const o=JSON.parse(old||'{}'),L=Object.keys(b.f).filter(f=>/html$/.test(f)?b.v!==V:old&&o[f]&&o[f]!==b.f[f]).map(f=>f==='index.html'?'./':f);
@@ -29,25 +29,25 @@ html,body{margin:0;height:100%;overflow:hidden;background:#07070d;color:#fdf6e6;
 #ba{width:calc(84px*var(--z));height:calc(84px*var(--z));right:calc(var(--sr) + calc(18px*var(--z)));bottom:calc(var(--sb) + calc(106px*var(--z)))}#bj{width:calc(84px*var(--z));height:calc(84px*var(--z));right:calc(var(--sr) + calc(14px*var(--z)));bottom:calc(var(--sb) + calc(14px*var(--z)))}#bd{width:calc(64px*var(--z));height:calc(64px*var(--z));right:calc(var(--sr) + calc(108px*var(--z)));bottom:calc(var(--sb) + calc(24px*var(--z)))}#pad #bd{font-size:calc(18px*var(--z))}
 .sc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px calc(var(--sr) + 24px) calc(var(--sb) + 20px) calc(var(--sl) + 24px);text-align:center}
 .sc button{min-height:52px;min-width:190px;padding:10px 30px;font:inherit;font-size:20px;letter-spacing:.14em;color:#1b1420;background:linear-gradient(#fff3cf,#ffd27c);border:0;border-radius:30px;box-shadow:0 0 26px #ffcf7a88,inset 0 1px #fff}.sc button.k{background:#0c0c1a88;color:#fff;border:1.5px solid #ffffff66;box-shadow:none;font-size:17px;min-height:46px}
-.sc button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.sc a.k{display:inline-flex;align-items:center;justify-content:center;min-height:46px;min-width:190px;padding:8px 26px;font-size:17px;letter-spacing:.08em;color:#fff;text-decoration:none;background:#0c0c1a88;border:1.5px solid #ffffff66;border-radius:30px;touch-action:manipulation}.sc button:focus-visible,.sc a:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #title{align-items:flex-start;padding-left:calc(var(--sl) + 7vw);background:linear-gradient(90deg,#05050fbb,#05050f33 48%,#0000)}h1{margin:0;font-size:clamp(46px,9vw,88px);font-weight:600;letter-spacing:.1em;line-height:1.1;text-shadow:0 0 34px #ffcf7a99,0 3px 12px #000}#title p{margin:0 0 6px;font-size:18px;letter-spacing:.2em;text-shadow:0 1px 6px #000}
 #card{background:radial-gradient(#0000,#05050fcc)}#card>*{opacity:0}#card.go>*{animation:in 2.6s forwards}#card.go #cn{animation-delay:.2s}#card.go #cl{animation-delay:.6s}@keyframes in{0%{opacity:0;transform:translateY(10px)}35%,100%{opacity:1;transform:none}}#cs{font-size:19px;letter-spacing:.5em;color:var(--gold)}#cn{font-size:clamp(40px,8vw,68px);letter-spacing:.18em;text-shadow:0 0 30px #ffffff66}#cl{font-size:18px;line-height:1.7}
 #over,#pausep{background:#05050fbb}#over h2,#pausep h2,#end h2{margin:0;font-size:38px;letter-spacing:.2em;font-weight:600}#over p,#end p{margin:0;font-size:18px;line-height:1.9}#end{background:linear-gradient(#0000 20%,#1a0d18cc);justify-content:flex-end;padding-bottom:calc(var(--sb) + 5vh);text-shadow:0 1px 8px #000}
 @media(orientation:portrait){#cv{height:calc(100% - var(--sb) - calc(236px*var(--z)))}#ui:not(.play) #cv{height:100%}#left{height:calc(var(--sb) + calc(236px*var(--z)));width:48%}#stick{left:50%;top:calc(50% - var(--sb)/2)}#boss{bottom:calc(var(--sb) + calc(246px*var(--z)));width:80vw}
 #pad::before{content:"";position:absolute;left:0;right:0;bottom:0;height:calc(var(--sb) + calc(236px*var(--z)));background:linear-gradient(#171427,#0a0912);border-top:1px solid #ffdf9a44}#ba{right:calc(var(--sr) + calc(18px*var(--z)));bottom:calc(var(--sb) + calc(132px*var(--z)))}#bj{right:calc(var(--sr) + calc(14px*var(--z)));bottom:calc(var(--sb) + calc(38px*var(--z)))}#bd{right:calc(var(--sr) + calc(108px*var(--z)));bottom:calc(var(--sb) + calc(50px*var(--z)))}
-#title{justify-content:flex-start;padding-top:calc(var(--sa) + 11vh);align-items:center;padding-left:24px;background:linear-gradient(#05050faa,#0000 55%)}#title button{margin-top:auto;margin-bottom:9vh}h1{font-size:58px}}
+#title{justify-content:flex-start;padding-top:calc(var(--sa) + 11vh);align-items:center;padding-left:24px;background:linear-gradient(#05050faa,#0000 55%)}#title button{margin-top:auto}#title a.k{margin-bottom:6vh}h1{font-size:58px}}
 @media(max-height:430px) and (orientation:landscape){h1{font-size:56px}.sc{gap:10px}#over p,#end p{line-height:1.6}}
 #title .ky{display:none;font-size:15px;letter-spacing:.06em;line-height:1.9}@media(hover:hover) and (pointer:fine){#title .ky{display:block}}
-@media(min-width:760px) and (min-height:700px){.sc button{font-size:24px;min-height:64px;min-width:240px}h1{font-size:112px}#title p{font-size:23px}#over p,#end p,#cl{font-size:23px}}
+@media(min-width:760px) and (min-height:700px){.sc button{font-size:24px;min-height:64px;min-width:240px}.sc a.k{font-size:20px;min-height:56px;min-width:240px}h1{font-size:112px}#title p{font-size:23px}#over p,#end p,#cl{font-size:23px}}
 </style></head><body>
 <div id="ui"><canvas id="cv"></canvas>
 <div id="hud"><div><div id="life" role="img"></div><div id="gem"></div></div><button id="pb" aria-label="ひと休み">休</button></div>
 <div id="pad"><div id="left"><div id="stick"><div id="nub"></div></div></div><button id="ba" aria-label="斬る">斬</button><button id="bj" aria-label="跳ぶ">跳</button><button id="bd" aria-label="駆ける">駆</button></div>
 <div id="boss" hidden><span id="bname"></span><div><i id="bbar"></i></div></div>
-<section id="title" class="sc"><p>姫をさがして</p><h1>五つの灯</h1><button id="go">旅に出る</button><p class="ky">移動 ← →　跳ぶ スペース　斬る J か X　駆ける L か C<br>跳んで下を押しながら斬ると、真下へ突く</p></section>
+<section id="title" class="sc"><p>姫をさがして</p><h1>五つの灯</h1><button id="go">旅に出る</button><a class="k" href="../">ゲームの一覧へ</a><p class="ky">移動 ← →　跳ぶ スペース　斬る J か X　駆ける L か C<br>跳んで下を押しながら斬ると、真下へ突く</p></section>
 <section id="card" class="sc" hidden><div id="cs"></div><div id="cn"></div><div id="cl"></div></section>
-<section id="over" class="sc" hidden><h2>灯が尽きた</h2><p id="ot"></p><button id="again">はじめから</button></section>
-<section id="pausep" class="sc" hidden><h2>ひと休み</h2><button id="cont">続ける</button><button id="snd" class="k">音を消す</button><button id="quit" class="k">タイトルへ</button></section>
-<section id="end" class="sc" hidden><h2 id="eh"></h2><p id="el"></p><p id="et"></p><button id="fin">タイトルへ</button></section>
+<section id="over" class="sc" hidden><h2>灯が尽きた</h2><p id="ot"></p><button id="again">はじめから</button><a class="k" href="../">ゲームの一覧へ</a></section>
+<section id="pausep" class="sc" hidden><h2>ひと休み</h2><button id="cont">続ける</button><button id="snd" class="k">音を消す</button><button id="quit" class="k">タイトルへ</button><a class="k" href="../">ゲームの一覧へ</a></section>
+<section id="end" class="sc" hidden><h2 id="eh"></h2><p id="el"></p><p id="et"></p><button id="fin">タイトルへ</button><a class="k" href="../">ゲームの一覧へ</a></section>
 </div>
 <script src="game.js"></script></body></html>
