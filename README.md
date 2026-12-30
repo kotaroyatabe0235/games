@@ -9,7 +9,7 @@
 | [星が落ちる前に](https://kotaroyatabe0235.github.io/games/hoshi/) | 全5話の空戦。国境のスクランブルから、落ちてくる宇宙ステーション、雲の上の母艦まで。出撃前に武装と機体の調整を選ぶ |
 | [湾岸スプリント](https://kotaroyatabe0235.github.io/games/wangan/) | 首都高のカーレース。汐留からレインボーブリッジを渡り、湾岸線へ抜ける約9キロのほか、いろは坂と東海北陸道をもとにしたコースを6台で競う。昼・夕暮れ・夜がある。タイムアタックつき |
 | [うちに隕石](https://kotaroyatabe0235.github.io/games/inseki/) | カメラに映った自分の部屋に隕石が降ってくる運動ゲーム。手で割る、しゃがんでくぐる、横によける、足ぶみで力をためる。全6ステージで、少しずつ難しくなる |
-| [脳トレ](https://kotaroyatabe0235.github.io/games/noutore/) | 1日7分の練習。一瞬だけ出る絵を見分ける、顔と名前を覚える、短い話を読んで話す |
+| [脳トレ](https://kotaroyatabe0235.github.io/games/noutore/) | 1日5分の練習。一瞬だけ出る絵を見分ける、短い話を読んで話す |
 | [ばいきん ばいばい](https://kotaroyatabe0235.github.io/games/hamigaki/) | 子どものはみがき用。ひかる場所を順番にみがくと、ばいきんが消える。じぶんみがきと、しあげみがきの時間を選べて、みがいた日に星がつく |
 | [見てればわかるSAA](https://kotaroyatabe0235.github.io/games/saa/) | AWS認定 SAA-C03 の範囲を、小さなお店の町のアニメで見る。1本1分くらいで全146本、問題2問つき |
 
