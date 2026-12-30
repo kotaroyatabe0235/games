@@ -100,3 +100,6 @@ svg .wn{fill:#ff2a1a;fill-opacity:.55;opacity:0}svg .wb{fill:#ff3a2a}#how{grid-t
 @media (orientation:landscape) and (max-height:520px){#les .box{max-width:720px;display:grid;grid-template-columns:auto 1fr;column-gap:24px;align-items:center}#ln{grid-column:2}#lm{grid-row:1/4;width:58vh;margin:0}#lt{text-align:left;font-size:26px;margin:0}#ls{justify-content:start;margin:0}}
 
 #how{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}#how li{font-size:12px}#zone.B{border-top:6px solid #ff3a2a}.jump{--k:#ff5a4a}#arw.jump b{animation-name:arwu}@keyframes arwu{to{margin-top:-22px}}
+/* iPad や PC：字とボタンを大きく */
+@media(min-width:740px) and (min-height:700px){.page .box,#sc,#guide,#act{zoom:1.35}#cue{font-size:104px}}
+@media(min-width:740px) and (min-height:700px) and (max-height:930px){.page .box{zoom:1.2}}

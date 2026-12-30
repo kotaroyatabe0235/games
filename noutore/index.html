@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8"><title>脳トレ</title>
-<script data-ban>(()=>{const V='2c0437be',K='ban:'+location.pathname.replace(/[^/]*$/,'');let used=false;for(const e of['pointerdown','keydown'])addEventListener(e,()=>{used=true},{capture:true,passive:true});
+<script data-ban>(()=>{const V='8ae8a3fe',K='ban:'+location.pathname.replace(/[^/]*$/,'');let used=false;for(const e of['pointerdown','keydown'])addEventListener(e,()=>{used=true},{capture:true,passive:true});
 const get=(s,k)=>{try{return s.getItem(k)}catch{return null}},put=(s,k,v)=>{try{s.setItem(k,v)}catch{}};
 const check=async()=>{try{const r=await fetch('ban.json?'+Date.now(),{cache:'no-store'});if(!r.ok)return;const b=await r.json(),now=JSON.stringify(b.f),old=get(localStorage,K);if(b.v===V&&(!old||old===now)){put(localStorage,K,now);return}
 const o=JSON.parse(old||'{}'),L=Object.keys(b.f).filter(f=>/html$/.test(f)?b.v!==V:old&&o[f]&&o[f]!==b.f[f]).map(f=>f==='index.html'?'./':f);
@@ -52,6 +52,8 @@ label.k{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-botto
 textarea{width:100%;min-height:130px;background:var(--pn);border:1px solid var(--ln);border-radius:10px;padding:12px;font-size:17px}
 select,input[type=text]{background:var(--pn);border:1px solid var(--ln);border-radius:10px;min-height:48px;padding:6px 12px;max-width:100%}
 .good{color:var(--ok)}.bad{color:var(--ng)}a{color:var(--am)}
+@media(min-width:740px) and (min-height:700px){main:not(#home),#home .in,.hero>*,#ask,#ans,#wq{zoom:1.35}#home .in{max-width:610px}main:not(#home){max-width:600px}.hero{padding-left:max(27px,calc(50vw - 384px))}}
+@media(min-width:740px) and (min-height:700px) and (max-height:930px){#ans,#ask{zoom:1.1}}
 </style></head><body>
 <main id="home"><div class="hero"><div><h1>脳トレ</h1><p id="lead"></p></div></div><div class="in">
 <div class="row"><button class="p" id="go">始める</button><a class="bt" href="../">ゲーム一覧へ</a></div>
