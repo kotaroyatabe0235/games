@@ -21,7 +21,7 @@
 - 「湾岸スプリント」は three.js r170（MIT License、`wangan/three.min.js`）で描く。コースの線、海岸線、沿道の道の並びは © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)（ODbL）、建物の形と高さは OpenStreetMap と国土交通省 [PLATEAU](https://www.mlit.go.jp/plateau/) のデータを、海岸線の一部は国土地理院の[標高タイル](https://maps.gsi.go.jp/development/ichiran.html)を加工した。走りやすさのために形を変えてあり、データの薄い所には架空の建物を足している。車は架空のもので、曲と車の音はコードで作った。`wangan/index.html` は部品から組み立てたもの
 - 空の絵、大佐の絵、見張り台と村人の絵、「湾岸スプリント」の空・路面・看板・アイコン、トップページの絵とアイコンは、画像生成モデル [Z-Image-Turbo](https://huggingface.co/Tongyi-MAI/Z-Image-Turbo)（Apache License 2.0）で描いた。登場人物と出来事は架空のもの
 - 「星が落ちる前に」は、以前「四機編隊」という題名だった。`yonki/` は新しい場所へ送るだけのページ
-- 「見てればわかるSAA」は個人が作った勉強用のもので、AWS の公式のものではない。絵はコードで描き、声はブラウザの読み上げを使う。中身は2026年12月に公式の資料で確かめた。問題はすべて自作
+- 「見てればわかるSAA」は個人が作った勉強用のもので、AWS の公式のものではない。動く絵はコードで描き、挿絵・背景・依頼人の絵は画像生成モデル [FLUX.2 klein 4B](https://huggingface.co/black-forest-labs/FLUX.2-klein-4B)（Apache License 2.0）で描いた。声はブラウザの読み上げを使う。中身は2026年12月に公式の資料で確かめた。問題はすべて自作
 - 「うちに隕石」の体の読み取りは [MediaPipe](https://github.com/google-ai-edge/mediapipe) Tasks Vision と Pose Landmarker（Apache License 2.0、`inseki/mediapipe-license.txt`）。使用記録を送る処理は止めてある（`vision_bundle.mjs` に手を加えた）。カメラの映像は端末の中だけで読み取り、保存も送信もしない
 - 記録と設定はブラウザの中だけに残り、どこにも送らない。例外は「脳トレ」の通知で、自分で用意した送り元のリンクを貼ったときだけ、記録と通知の宛先をそこへ送る（送り元のプログラムは、ここには含まない）
 - 「脳トレ」の「見る」は、処理速度の練習の研究（[Wolinsky ほか 2013](https://pmc.ncbi.nlm.nih.gov/articles/PMC3641082/)）の課題をもとに作り直したもの。効き目を保証するものではない
