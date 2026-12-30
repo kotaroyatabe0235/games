@@ -1,5 +1,5 @@
 <!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="description" content="体当たりで壊して、点を稼ぐカーレース。3つのステージ"><title>壊走</title>
-<script data-ban>(()=>{const V='7eeacfbb',K='ban:'+location.pathname.replace(/[^/]*$/,'');let used=false;for(const e of['pointerdown','keydown'])addEventListener(e,()=>{used=true},{capture:true,passive:true});
+<script data-ban>(()=>{const V='eed7c137',K='ban:'+location.pathname.replace(/[^/]*$/,'');let used=false;for(const e of['pointerdown','keydown'])addEventListener(e,()=>{used=true},{capture:true,passive:true});
 const get=(s,k)=>{try{return s.getItem(k)}catch{return null}},put=(s,k,v)=>{try{s.setItem(k,v)}catch{}};
 const check=async()=>{try{const r=await fetch('ban.json?'+Date.now(),{cache:'no-store'});if(!r.ok)return;const b=await r.json(),now=JSON.stringify(b.f),old=get(localStorage,K);if(b.v===V&&(!old||old===now)){put(localStorage,K,now);return}
 const o=JSON.parse(old||'{}'),L=Object.keys(b.f).filter(f=>/html$/.test(f)?b.v!==V:old&&o[f]&&o[f]!==b.f[f]).map(f=>f==='index.html'?'./':f);
@@ -72,6 +72,12 @@ h1{font:400 clamp(64px,24vmin,132px)/.95 var(--d);margin:0;transform:skewX(-8deg
 @media(orientation:landscape){#p_menu{background:linear-gradient(90deg,transparent 42%,#14110fe8 66%),linear-gradient(#14110fa0,transparent 30%)}#crs,#kdt{width:min(47vw,520px)}#kna{font-size:clamp(17px,2.4vw,25px)}#spc{width:calc(100% - min(400px,47vw) - 26px);max-width:660px}#cx{position:absolute;right:calc(20px + var(--r));top:0;bottom:0;margin:0;width:min(400px,46vw);display:flex;flex-direction:column;justify-content:center}}
 @media(orientation:landscape) and (max-height:430px){#p_menu h1{font-size:50px}#crs{margin-top:6px}#kc{min-height:66px;padding:5px 8px}#crs .ar{height:52px}#p_menu .sg button{height:36px}#hd .ar{height:46px!important}#cn{font-size:19px}#cb{margin:4px 0 7px;gap:3px 18px}.pn #rcl{margin:3px auto 4px}#gos{margin-top:7px}#p_menu .go{min-height:48px}#gos button{min-height:48px!important}#p_menu #ft a,#p_menu #ft button{min-height:32px;padding:3px 2px}}
 #rl i{white-space:nowrap;min-width:46px}#rk small{font:700 17px/1 "Hiragino Sans",sans-serif;margin-left:3px}
+/* iPad と PC：文字とボタンを大きく。位置を画面の点で決めているもの（.hp #gm #sk）は変えない */
+@media(min-width:740px) and (min-height:700px){.pn,.b,.h:not(.hp):not(#gm):not(#sk){zoom:1.35}#p_menu #sh{max-height:none;max-width:none}#spc{max-width:none!important}}
+@media(min-width:740px) and (min-height:700px) and (orientation:landscape){#crs,#kdt{width:34vw}#kna{font-size:22px}#p_menu h1{font-size:74px}#spc{width:calc(100% - 450px)}}
+@media(min-width:1400px) and (min-height:860px){.pn,.b,.h:not(.hp):not(#gm):not(#sk){zoom:1.65}#crs,#kdt{width:27vw}}
+@media(min-width:740px) and (max-width:1179px) and (min-height:700px) and (orientation:landscape){.pn{zoom:1.15}#crs,#kdt{width:calc(100% - 425px)}#spc{width:calc(100% - 425px)}#p_menu h1{font-size:66px}}
+@media(min-width:740px) and (min-height:700px) and (orientation:portrait){#vm{width:52vw}}
 </style></head><body data-m="menu"><canvas id="c"></canvas><div id="pad"></div>
 <div class="h" id="tl"><span id="rk"></span></div><div class="h" id="lp"></div><div class="h" id="kn"></div><div class="h" id="kt"><span id="mu"></span><i id="mb"></i></div><svg class="h" id="mp" viewBox="0 0 100 100"></svg><div class="h" id="vm"><div id="sp"></div><div id="bo"><i></i></div></div><div class="h" id="sy"></div><div class="h" id="tp"></div><div class="h" id="gm"></div><div id="sk"><i></i></div>
 <div class="b" id="bb">噴かす</div><button class="b" id="pz">停止</button>
