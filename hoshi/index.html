@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>星が落ちる前に</title>
-<script data-ban>(()=>{const V='6c10cae3',K='ban:'+location.pathname.replace(/[^/]*$/,'');let used=false;for(const e of['pointerdown','keydown'])addEventListener(e,()=>{used=true},{capture:true,passive:true});
+<script data-ban>(()=>{const V='7fc05a54',K='ban:'+location.pathname.replace(/[^/]*$/,'');let used=false;for(const e of['pointerdown','keydown'])addEventListener(e,()=>{used=true},{capture:true,passive:true});
 const get=(s,k)=>{try{return s.getItem(k)}catch{return null}},put=(s,k,v)=>{try{s.setItem(k,v)}catch{}};
 const check=async()=>{try{const r=await fetch('ban.json?'+Date.now(),{cache:'no-store'});if(!r.ok)return;const b=await r.json(),now=JSON.stringify(b.f),old=get(localStorage,K);if(b.v===V&&(!old||old===now)){put(localStorage,K,now);return}
 const o=JSON.parse(old||'{}'),L=Object.keys(b.f).filter(f=>/html$/.test(f)?b.v!==V:old&&o[f]&&o[f]!==b.f[f]).map(f=>f==='index.html'?'./':f);
@@ -99,6 +99,12 @@ h3{font:400 24px/1.2 "Dela Gothic One",sans-serif;margin:0}
 .tn{display:grid;grid-template-columns:3.2em 44px minmax(60px,1fr) 44px;gap:8px;align-items:center;margin-bottom:5px;font-size:15px}.scr .tn button{min-height:40px;padding:0;font-size:22px;background:#fff2}.scr .tn button:disabled{opacity:.3}.pip{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}.pip i{height:14px;background:#fff2}.pip i.f{background:#ffd98a}
 .pan{scroll-padding-bottom:110px}.pan>.row{position:sticky;z-index:2;bottom:calc(-16px - var(--b));background:#1a0e1a;padding:8px 0 calc(12px + var(--b));margin-bottom:-14px}
 #spec{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:4px 14px;font-size:14px}#spec b{color:#ffd98a;font-size:17px}
+.sc{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap}.sc:empty{display:none}.sc i,#rl i{font:400 44px/1 "Dela Gothic One",sans-serif;color:#ffd98a}.sc b{font:400 34px/1 "Dela Gothic One",sans-serif}.sc b small{display:inline;font:900 16px "Zen Kaku Gothic New","Hiragino Sans",sans-serif;margin-left:4px}.sc span{font-size:15px}
+#sel em{display:block;font-style:normal;font-size:13px;color:#ffd98a}
+#rec{background:#120a14e8;justify-content:flex-start;padding-top:calc(16px + var(--t));gap:8px;overflow:hidden}#rt button{min-height:44px;padding:0 14px;font-size:15px}#rt [aria-pressed=true]{background:#7a1f35;border-color:#ffd98a}
+#rl{flex:1;min-height:0;width:100%;max-width:760px;overflow:auto;touch-action:pan-y;list-style:none;margin:0;padding:0;font-size:14px}#rl li{display:grid;grid-template-columns:28px 76px 72px 64px 1fr auto;gap:4px 10px;align-items:center;padding:8px 4px;border-bottom:1px solid #fff2;font-weight:500}#rl i{font-size:20px}#rl b{font-size:17px}#rl .mx{background:#ffd98a1c}#rl .no{display:block}
+@media(min-aspect-ratio:1/1){#end dl{grid-template-columns:auto auto auto auto}#end{gap:9px}}
+@media(max-aspect-ratio:1/1){#rt{gap:6px}#rt button{padding:0 9px}#rl li{grid-template-columns:28px 76px 1fr 1fr}#rl li span:nth-of-type(3){grid-column:2/4}#rl time{text-align:right}}
 .k{display:none}body.mouse .k{display:block}body.mouse .t{display:none}
 </style>
 </head>
@@ -116,7 +122,7 @@ h3{font:400 24px/1.2 "Dela Gothic One",sans-serif;margin:0}
 <section class="scr show" id="title">
   <h1>星が落ちる前に</h1>
   <p>国境の朝から始まる、4機の長い一日。</p>
-  <div class="row"><button id="go" disabled>読み込み中</button><button class="sub inv">上下：標準</button><a class="lk" href="../">ゲーム一覧へ</a></div>
+  <div class="row"><button id="go" disabled>読み込み中</button><button class="sub" id="recb">記録</button><button class="sub inv">上下：標準</button><a class="lk" href="../">ゲーム一覧へ</a></div>
   <div class="row" id="sel"></div>
 </section>
 <section class="scr" id="brief"><div class="face"><img id="face" src="taisa.jpg" alt="鷹取大佐の顔"><b>鷹取 大佐</b></div>
@@ -126,7 +132,8 @@ h3{font:400 24px/1.2 "Dela Gothic One",sans-serif;margin:0}
   <fieldset><legend>調整　残り <b id="pt"></b></legend><div id="oT"></div></fieldset><div id="spec"></div>
   <div class="row"><button id="sortie">出撃する</button><button class="sub" id="reset">標準に戻す</button><button class="sub tt">トップへ</button></div></div></section>
 <section class="scr" id="pause"><h2>一時停止</h2><p class="t">左側をなぞると機首が向く。印が赤くなったらミサイル。減速しながら曲がると小さく回れる。ミサイルに追われたらデコイ。海、建物、敵の機体や船にぶつかると、一発で落ちる。黄色い「上げろ」「よけろ」が出たら、すぐ機首を起こす。</p><p class="k">マウスか矢印キーで機首、W 加速、S 減速。左クリックかスペースで機銃、右クリックか X でミサイル、Q でデコイ。C を押す間は敵を見る。F で敵を切替、R で僚機に指示。</p><div class="row"><button id="resume">続ける</button><button class="sub" id="quit">整備に戻る</button><button class="sub tt">トップへ</button></div></section>
-<section class="scr" id="end"><h2 id="et"></h2><p id="ep"></p><dl id="ed"></dl><div class="row"><button id="again"></button><button class="sub" id="end2">整備に戻る</button><button class="sub tt">トップへ</button></div></section>
+<section class="scr" id="rec"><h3>記録</h3><div class="row" id="rt"></div><p id="rn"></p><div class="sc" id="rb"></div><ol id="rl"></ol><div class="row"><button id="rx">もどる</button></div></section>
+<section class="scr" id="end"><h2 id="et"></h2><p id="ep"></p><div class="sc" id="sc"></div><dl id="ed"></dl><div class="row"><button id="again"></button><button class="sub" id="endr">記録</button><button class="sub" id="end2">整備に戻る</button><button class="sub tt">トップへ</button></div></section>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 {
@@ -623,11 +630,11 @@ function fly(){sfx.on();P=calc(load);clearAll();dec=P.dec;decT=0;fls.length=0;pu
  if(si===3){putBit(0,0,-240,700,80,5.6,58);putBit(1,0,260,790,-80,6,58);putBit(2,0,60,890,-420,6.4,58);putBit(3,0,-330,960,-360,6.6,58);putBit(4,2,60,1010,-20,6.6,150);later.push([1,()=>wsay(3,'5つ、全部見えています')],[6,()=>say('大佐：高度の低いものからだ。急げ',3,2)]);inten=true}
  if(si===4)start5();city(me.pos,true);st='play';paused=false;setOrder();show(null);window.focus();nextT()}
 function jet(i,k,x,y,z,h,hp){const e=foes[i];e.put(x,y,z,h,120);e.A.visible=k==='A';e.B.visible=k==='B';e.C.visible=k==='C';e.k=k;e.hp=e.max=hp;e.cd=R(3,6);e.tg=me;e.gt=0;e.leg='';e.r=k==='B'?7:5.5;e.name=k==='B'?'高速機':'敵機';return e}
-function show(id){for(const s of['title','brief','hangar','pause','end'])$(s).classList.toggle('show',s===id);document.body.classList.toggle('play',['play','win','over'].includes(st)&&id!=='end')}
+function show(id){for(const s of['title','brief','hangar','pause','end','rec'])$(s).classList.toggle('show',s===id);document.body.classList.toggle('play',['play','win','over'].includes(st)&&id!=='end'&&id!=='rec')}
 function win(s){if(st!=='play')return;st='win';dieT=si===1?5.5:3.4;ebs.length=0;for(const m of mss)if(!m.own)m.l=0;say(s,4,4)}
 function lose(s){if(st!=='play')return;st='over';dieT=2.4;why=s;say('大佐：'+s,3,4)}
-function finish(ok){st='done';look=false;show('end');$('et').textContent=ok?(si===4?'夜が明けた':si===3?'星は落ちなかった':'任務完了'):'任務失敗';$('ep').textContent=ok?S.win:why;if(ok&&si<4&&open<si+2)open=si+2;if(ok)chk=0;save();
- const rows=[['君の戦果',kills],['僚機の戦果',wk],['残った体力',Math.ceil(me.hp)],['残した弾','ミサイル'+mis+'、機銃'+gun],['かかった時間',Math.round(played)+'秒']];if(si===2)rows.push(['首都の被害',Math.round(harm)+' / 100']);if(si===3)rows.push(['地上の被害',Math.round(harm)+' / 100']);$('ed').innerHTML=rows.map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('');
+function finish(ok){st='done';look=false;show('end');$('et').textContent=ok?(si===4?'夜が明けた':si===3?'星は落ちなかった':'任務完了'):'任務失敗';$('ep').textContent=ok?S.win:why;if(ok&&si<4&&open<si+2)open=si+2;save();
+ tally(ok);if(ok)chk=0;
  const b=$('again');b.textContent=ok?(si===4?'最初の話へ':'次の話へ'):si===4&&chk>1?(chk===2?'母艦の入口から再出撃':'エース戦から再出撃'):'もう一度出撃する';b.onclick=()=>ok?brief((si+1)%5):fly()}
 
 /* 味方の輸送機からの補給：弾と体力が少し戻る */
@@ -730,7 +737,7 @@ let eg0=null;function engine(v){if(!ac||!noise)return;if(!eg0){const s=ac.create
 
 /* ---------- 通信と整備の画面 ---------- */
 let bi=0,ty=0,tyS='',tyI=0;const blip=()=>{if(ac)sfx.o(tyS&&STAGES[si].brief[bi][0]==='t'?210:330,190,.03,.035,'square')};
-function brief(i){chk=0;sfx.on();scenery(i);st='brief';stand();bi=0;$('bh').textContent='第'+(i+1)+'話　'+S.name;show('brief');bline()}
+function brief(i){chk=0;carry={t:0,k:0,w:0,f:0};sfx.on();scenery(i);st='brief';stand();bi=0;$('bh').textContent='第'+(i+1)+'話　'+S.name;show('brief');bline()}
 function bline(){const[w,s]=S.brief[bi];$('who').textContent=WHO[w];$('face').parentNode.classList.toggle('off',w!=='t');tyS=s;tyI=0;$('line').textContent='';$('bn').textContent=bi===S.brief.length-1?'整備へ':'次へ'}
 function bnext(){if(tyI<tyS.length){tyI=tyS.length;$('line').textContent=tyS;return}if(++bi>=S.brief.length)hangar();else bline()}
 function typing(dt){if(tyI>=tyS.length)return;ty+=dt*(calm?999:34);while(ty>=1&&tyI<tyS.length){ty--;tyI++;if(tyI%3===0)blip()}$('line').textContent=tyS.slice(0,tyI)}
@@ -740,7 +747,26 @@ function drawH(){P=calc(load);mis=P.mis;for(const[id,L,k]of[['oM',MISL,'m'],['oG
  $('pt').textContent=left();$('oT').innerHTML=Object.entries(TUNE).map(([k,[n,d]])=>`<div class="tn"><span>${n}</span><button data-k="${k}" data-v="-1" aria-label="${n}を下げる" ${load[k]<=0?'disabled':''}>−</button><div class="pip" role="img" aria-label="${n} ${load[k]}、${d}">${[0,1,2,3,4].map(i=>`<i class="${i<load[k]?'f':''}"></i>`).join('')}</div><button data-k="${k}" data-v="1" aria-label="${n}を上げる" ${load[k]>=5||left()<=0?'disabled':''}>＋</button></div>`).join('');
  $('oT').querySelectorAll('button').forEach(b=>b.onclick=()=>{load[b.dataset.k]+=+b.dataset.v;save();drawH();sfx.o(700,700,.04,.07,'triangle')});
  $('spec').innerHTML=[['最高速度',Math.round(P.top*10.8)],['曲がりやすさ',Math.round(P.turn/1.12*100)],['受ける傷',Math.round(P.arm*100)+'%'],['ミサイル',P.mis+'発'],['1発の威力',P.m.dmg],['届く距離',P.m.range*3+'m'],['機銃',P.gun+'発'],['デコイ',P.dec+'回'],['重さ',['軽い','ふつう','重い','とても重い'][P.w]]].map(a=>`<div>${a[0]}<br><b>${a[1]}</b></div>`).join('')}
-function sel(){$('sel').innerHTML=open>1?STAGES.slice(0,open).map((s,i)=>`<button class="sub" data-i="${i}">第${i+1}話　${s.name}</button>`).join(''):'';$('sel').querySelectorAll('button').forEach(b=>b.onclick=()=>brief(+b.dataset.i));$('go').textContent=open>1?'続きから':'はじめる'}
+function sel(){$('sel').innerHTML=open>1?STAGES.slice(0,open).map((s,i)=>`<button class="sub" data-i="${i}">第${i+1}話　${s.name}${best(i)?`<em>${rankOf(best(i))} ${N3(best(i))}点</em>`:''}</button>`).join(''):'';$('sel').querySelectorAll('button').forEach(b=>b.onclick=()=>brief(+b.dataset.i));$('go').textContent=open>1?'続きから':'はじめる'}
+/* ---------- 得点と記録 ---------- */
+const TM=[[120,20],[300,90],[150,30],[240,60],[480,140]],KN=[3,8,5,7,10],N3=n=>Math.round(n).toLocaleString('ja-JP'),RK=[[24000,'S'],[20000,'A'],[16000,'B'],[0,'C']],rankOf=s=>RK.find(r=>s>=r[0])[1],mmss=t=>Math.floor(t/60)+'分'+String(Math.round(t)%60).padStart(2,'0')+'秒';
+let LOG=[[],[],[],[],[]],carry={t:0,k:0,w:0,f:0},rsi=0,rback='title';
+try{const a=JSON.parse(localStorage.getItem('hoshi-rec')||'[]');if(Array.isArray(a))LOG=LOG.map((_,i)=>Array.isArray(a[i])?a[i].filter(r=>r&&Number.isFinite(r.s)&&Number.isFinite(r.t)&&Number.isFinite(r.d)):[])}catch(e){}
+const best=i=>LOG[i].reduce((m,r)=>Math.max(m,r.s),0);
+function tokuten(){const t=carry.t+played,k=carry.k+kills,am=(mis/P.mis+gun/P.gun)/2,L=[['任務完了','',10000],['君の戦果',k+'つ',Math.round(Math.min(1,k/KN[si])*50)*100],['残った体力',Math.ceil(me.hp)+'',Math.ceil(me.hp)*50],['かかった時間',mmss(t),Math.round(clamp((TM[si][0]-t)/(TM[si][0]-TM[si][1]),0,1)*5e3)],['残した弾',Math.round(am*100)+'%',Math.round(am*100)*30]];
+ if(si===2||si===3)L.push([si===2?'首都の被害':'地上の被害',Math.round(harm)+'',-Math.round(harm)*50]);if(carry.f)L.push(['途中で落ちた',carry.f+'回',-2000*carry.f]);
+ return{L,t,k,s:Math.max(0,L.reduce((a,r)=>a+r[2],0))}}
+/* 残す数は、話ごとに新しい20回と、いちばん良かった1回 */
+function keep(i,r){const b=best(i),old=LOG[i].length;LOG[i].unshift(r);if(LOG[i].length>20){const m=best(i);let x=LOG[i].length-1;if(LOG[i][x].s===m&&LOG[i].findIndex(q=>q.s===m)===x)x--;LOG[i].splice(x,1)}try{localStorage.setItem('hoshi-rec',JSON.stringify(LOG))}catch(e){}return!old?'はじめての記録':r.s>b?'自己最高':'自己最高は '+N3(b)}
+function tally(ok){if(!ok){$('sc').innerHTML='';$('ed').innerHTML=[['君の戦果',carry.k+kills+'つ'],['僚機の戦果',carry.w+wk+'つ'],['飛んだ時間',mmss(carry.t+played)]].map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('');
+  if(si===4&&chk>1){carry.t+=played;carry.k+=kills;carry.w+=wk;carry.f++}else carry={t:0,k:0,w:0,f:0};return}
+ const p=tokuten(),w=keep(si,{s:p.s,t:Math.round(p.t),k:p.k,h:Math.ceil(me.hp),f:carry.f,m:load.m,g:load.g,d:Date.now()});
+ $('ed').innerHTML=p.L.map(r=>`<dt>${r[0]}${r[1]?'　'+r[1]:''}</dt><dd>${r[2]<0?'−':'+'}${N3(Math.abs(r[2]))}</dd>`).join('')+`<dt>僚機の戦果</dt><dd>${carry.w+wk}つ</dd>`;
+ $('sc').innerHTML=`<i>${rankOf(p.s)}</i><b>${N3(p.s)}<small>点</small></b><span>${w}</span>`;carry={t:0,k:0,w:0,f:0}}
+function recs(i,b){rsi=i;if(b)rback=b;show('rec');$('rt').innerHTML=STAGES.map((s,j)=>`<button class="sub" aria-pressed="${j===i}">第${j+1}話</button>`).join('');$('rt').querySelectorAll('button').forEach((e,j)=>e.onclick=()=>recs(j));
+ const A=LOG[i],m=best(i);let top=1;$('rn').textContent=STAGES[i].name;$('rb').innerHTML=A.length?`<i>${rankOf(m)}</i><b>${N3(m)}<small>点</small></b><span>最短 ${mmss(Math.min(...A.map(r=>r.t)))}</span>`:'';
+ $('rl').innerHTML=A.length?A.map(r=>{const d=new Date(r.d),x=r.s===m&&top;if(x)top=0;return`<li${x?' class="mx"':''}><i>${rankOf(r.s)}</i><b>${N3(r.s)}</b><span>${mmss(r.t)}</span><span>体力${+r.h||0}</span><span>${(MISL[r.m]||MISL.std).n}・${(GUNS[r.g]||GUNS.std).n}</span><time>${d.getMonth()+1}月${d.getDate()}日 ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}</time></li>`}).join(''):'<li class="no">まだ記録が無い。任務を終えると、ここに残る。</li>';$('rl').scrollTop=0}
+$('recb').onclick=()=>recs(Math.min(open,5)-1,'title');$('endr').onclick=()=>recs(si,'end');$('rx').onclick=()=>{show(rback);if(rback==='title')sel()};
 $('go').onclick=()=>brief(open-1);$('bn').onclick=bnext;$('bk').onclick=hangar;$('sortie').onclick=fly;$('reset').onclick=()=>{load={...DEF};save();drawH()};$('end2').onclick=()=>{hangar()};$('quit').onclick=()=>{paused=false;hangar()};
 document.querySelectorAll('.tt').forEach(b=>b.onclick=()=>{paused=false;st='title';stand();show('title');sel()});
 /* ---------- 毎コマ ---------- */
@@ -816,7 +842,7 @@ const status=()=>si===1?'残り '+core3.filter(p=>p.on).length+'か所':si===4?(
 function goal(land){if(si===0)return;let a,k,c;if(si===1){a='旗艦の残り';k=core3.reduce((s,p)=>s+(p.on?p.hp:0),0)/216;c='#7ff6ff'}else if(si===4){const e=foes[9];a=ph===1?'母艦の守り':ph===2?'動力炉':'敵のエース';k=ph===1?gens.reduce((s,p)=>s+(p.on?p.hp:0),0)/(GH*3):ph===2?heart.hp/heart.max:e.on?e.hp/e.max:1;c=ph===3?'#ff6a5a':'#7ff6ff'}else if(si===2){a='首都の被害 '+Math.round(harm);k=harm/100;c='#ff6a5a'}else{const L=bits.filter(b=>b.on);const y=L.length?Math.min(...L.map(b=>b.pos.y)):0;a='いちばん低い破片　雲まで '+Math.max(0,Math.round((y-16)*3))+'m　被害 '+harm;k=clamp((y-16)/900,0,1);c=y<220?'#ff6a5a':'#ffe08a'}
  const w=Math.min(W*.4,300),y=land?66:264;hx.fillStyle='#1c0e1a9e';hx.fillRect(W/2-w/2,y,w,7);hx.fillStyle=c;hx.fillRect(W/2-w/2,y,w*k,7);txt(a,W/2,y+23,'#fff7ee',14)}
 /* 試験用の口 */
-const G=window.G={get ph(){return ph},set chk(v){chk=v},get inT(){return inT},base,baseHit,heart,gens,btur,get pull(){return pull},get why(){return why},wreck,bitHit,god:false,manual:false,fire:false,auto:null,fly,brief,hangar,bnext,scenery,pose(a){if(!a)return;for(const p of[me,...wing])if(p.o.visible)moveJet(p,p.J);me.o.updateMatrixWorld();cam.clearViewOffset();cam.position.copy(me.o.localToWorld(V(...a)));cam.fov=50;cam.updateProjectionMatrix();cam.up.set(0,1,0);cam.lookAt(me.o.localToWorld(V(0,.1,a[2]<-4?-2:0)));cam.updateMatrixWorld();sky.position.copy(cam.position);ren.render(scene,cam)},go(i,l){Object.assign(load,DEF,l||{});scenery(i);fly()},sim(n,dt=1/60){for(let i=0;i<n;i++)update(dt)},step(n,dt=1/60){for(let i=0;i<n;i++)update(dt);draw(dt)},missile:fireMis,decoy,sfx,get dec(){return dec},fls,foeMis(d=300){const e=foes.find(f=>f.on);e.pos.copy(me.pos).addScaledVector(me.f,-d);e.f.copy(me.f);e.h=me.h;missile(e,me,false)},me,wing,next:nextT,foes,mss,bits,core3,guns,targets,get P(){return P},look(v){holdLook=v},order:toggleOrder,info:()=>ren.info.render,get s(){return{st,hp:me.hp,gun,mis,kills,wk,harm,si,played,locked,lockK,sp:me.sp,pos:me.pos.toArray().map(Math.round),n:targets().length,tg:tgtE&&tgtE.pos,pr}},get tgt(){return tgtE}};
+const G=window.G={points:tokuten,recs,get log(){return LOG},get carry(){return carry},set hp(v){me.hp=v},get ph(){return ph},set chk(v){chk=v},get inT(){return inT},base,baseHit,heart,gens,btur,get pull(){return pull},get why(){return why},wreck,bitHit,god:false,manual:false,fire:false,auto:null,fly,brief,hangar,bnext,scenery,pose(a){if(!a)return;for(const p of[me,...wing])if(p.o.visible)moveJet(p,p.J);me.o.updateMatrixWorld();cam.clearViewOffset();cam.position.copy(me.o.localToWorld(V(...a)));cam.fov=50;cam.updateProjectionMatrix();cam.up.set(0,1,0);cam.lookAt(me.o.localToWorld(V(0,.1,a[2]<-4?-2:0)));cam.updateMatrixWorld();sky.position.copy(cam.position);ren.render(scene,cam)},go(i,l){Object.assign(load,DEF,l||{});scenery(i);fly()},sim(n,dt=1/60){for(let i=0;i<n;i++)update(dt)},step(n,dt=1/60){for(let i=0;i<n;i++)update(dt);draw(dt)},missile:fireMis,decoy,sfx,get dec(){return dec},fls,foeMis(d=300){const e=foes.find(f=>f.on);e.pos.copy(me.pos).addScaledVector(me.f,-d);e.f.copy(me.f);e.h=me.h;missile(e,me,false)},me,wing,next:nextT,foes,mss,bits,core3,guns,targets,get P(){return P},look(v){holdLook=v},order:toggleOrder,info:()=>ren.info.render,get s(){return{st,hp:me.hp,gun,mis,kills,wk,harm,si,played,locked,lockK,sp:me.sp,pos:me.pos.toArray().map(Math.round),n:targets().length,tg:tgtE&&tgtE.pos,pr}},get tgt(){return tgtE}};
 scenery(open>=4?open-1:0);stand();sel();
 requestAnimationFrame(t=>{last=t;update(.016);draw(.016);$('go').disabled=false;sel();requestAnimationFrame(loop)});
 }

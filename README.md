@@ -6,13 +6,14 @@
 
 | ゲーム | 中身 |
 | --- | --- |
-| [星が落ちる前に](https://kotaroyatabe0235.github.io/games/hoshi/) | 全5話の空戦。国境のスクランブルから、落ちてくる宇宙ステーション、雲の上の母艦まで。出撃前に武装と機体の調整を選ぶ |
+| [星が落ちる前に](https://kotaroyatabe0235.github.io/games/hoshi/) | 全5話の空戦。国境のスクランブルから、落ちてくる宇宙ステーション、雲の上の母艦まで。出撃前に武装と機体の調整を選ぶ。話ごとに得点と記録が残る |
 | [湾岸スプリント](https://kotaroyatabe0235.github.io/games/wangan/) | 首都高のカーレース。汐留からレインボーブリッジを渡り、湾岸線へ抜ける約9キロのほか、いろは坂と東海北陸道をもとにしたコースを6台で競う。昼・夕暮れ・夜がある。タイムアタックつき |
 | [うちに隕石](https://kotaroyatabe0235.github.io/games/inseki/) | カメラに映った自分の部屋に隕石が降ってくる運動ゲーム。手とひざで割る、しゃがむ、横によける、ジャンプする、その場で走って道を進む、ボスを直接なぐる。1ステージ3分くらいで全5ステージ、あいだは好きなだけ休める |
 | [脳トレ](https://kotaroyatabe0235.github.io/games/noutore/) | 1日5分の練習。一瞬だけ出る絵を見分ける、短い話を読んで話す |
 | [ばいきん ばいばい](https://kotaroyatabe0235.github.io/games/hamigaki/) | 子どものはみがき用。ひかる場所を順番にみがくと、ばいきんが消える。じぶんみがきと、しあげみがきの時間を選べて、みがいた日に星がつく |
 | [五つの灯](https://kotaroyatabe0235.github.io/games/akari/) | 横スクロールの剣のアクション。銀の髪の剣士が、森・海の底・雲の上の社・氷原・影の城をめぐって五つの灯をともし、姫を迎えにゆく。全5面 |
-| [鉄と重油](https://kotaroyatabe0235.github.io/games/robo/) | 重いロボットの3Dアクション。回転砲と肩の大砲で、夜の街に入りこんだ無人兵器を片づける。ビルはこわれ、弾代・修理代・街の弁償が報酬から引かれる。1面 |
+| [鉄と重油](https://kotaroyatabe0235.github.io/games/robo/) | 重いロボットの3Dアクション。報酬で部品を買って機体を組み、全5ステージの依頼をこなす。弾代・修理代・街の弁償が報酬から引かれる。1対1のアリーナもある |
+| [壊走](https://kotaroyatabe0235.github.io/games/kaisou/) | 体当たりのレース。封鎖された工業地帯を3周しながら、無人の暴走車を壁や運搬車へ押しこんで止める。どの車にも人は乗っていない。得点と記録が残る |
 | [見てればわかるSAA](https://kotaroyatabe0235.github.io/games/saa/) | AWS認定 SAA-C03 の範囲を、小さなお店の町のアニメで見る。1本1分くらいで全146本、問題2問つき。パズル、問題演習、忘れたころに戻る単語帳もある |
 
 ## 作り
@@ -21,6 +22,7 @@
 - 「星が落ちる前に」の描画は [three.js](https://threejs.org/) r128（MIT License、CDN から読み込む）
 - 「星が落ちる前に」の機体・街・海・音はすべてコードで作っている
 - 「湾岸スプリント」は three.js r170（MIT License、`wangan/three.min.js`）で描く。コースの線、海岸線、沿道の道の並びは © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)（ODbL）、建物の形と高さは OpenStreetMap と国土交通省 [PLATEAU](https://www.mlit.go.jp/plateau/) のデータを、海岸線の一部は国土地理院の[標高タイル](https://maps.gsi.go.jp/development/ichiran.html)を加工した。走りやすさのために形を変えてあり、データの薄い所には架空の建物を足している。車は架空のもので、曲と車の音はコードで作った。`wangan/index.html` は部品から組み立てたもの
+- 「壊走」も three.js r170（`kaisou/three.min.js`）で描く。コース・景色・曲・効果音はコードで作った架空のもの。車の形とエンジン音は「湾岸スプリント」と同じ
 - 空の絵、大佐の絵、見張り台と村人の絵、「湾岸スプリント」の空・路面・看板・アイコン、トップページの絵とアイコンは、画像生成モデル [Z-Image-Turbo](https://huggingface.co/Tongyi-MAI/Z-Image-Turbo)（Apache License 2.0）で描いた。登場人物と出来事は架空のもの
 - 「星が落ちる前に」は、以前「四機編隊」という題名だった。`yonki/` は新しい場所へ送るだけのページ
 - 「見てればわかるSAA」は個人が作った勉強用のもので、AWS の公式のものではない。動く絵はコードで描き、挿絵・背景・依頼人の絵は画像生成モデル [FLUX.2 klein 4B](https://huggingface.co/black-forest-labs/FLUX.2-klein-4B)（Apache License 2.0）で描いた。声はブラウザの読み上げを使う。中身は2026年12月に公式の資料で確かめた。問題はすべて自作
