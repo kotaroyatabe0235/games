@@ -126,7 +126,7 @@ function voice(t){if(stream||busy){if(ac){tone(784,784,.12,.3);tone(1175,1175,.2
 const rn=new T.WebGLRenderer({canvas:$('cv'),alpha:true,antialias:true,powerPreference:'high-performance'});rn.setClearColor(0,0);
 const scene=new T.Scene(),F=1000,camera=new T.PerspectiveCamera(50,1,20,9000);camera.position.z=F;scene.add(new T.HemisphereLight(0xcfc4ff,0x2a1830,1.5));const sun=new T.DirectionalLight(0xffd9b0,2.6);sun.position.set(-.5,1,.9);scene.add(sun);
 const FAR=5000,LD=(k,t)=>k==='rock'?mix(2.6,1.9,t):mix(3.1,2.3,t);   // 出てから当たるまでの秒（t は全体の進みぐあい 0〜1）。体ごと動くものは長め
-function size(){W=innerWidth;H=innerHeight;const r=Math.min(devicePixelRatio||1,1.6);rn.setPixelRatio(r);rn.setSize(W,H,false);camera.fov=2*Math.atan(H/2/F)*180/Math.PI;camera.aspect=W/H;camera.updateProjectionMatrix();place()}
+function size(){W=innerWidth;H=innerHeight;const r=Math.min(devicePixelRatio||1,1.2);rn.setPixelRatio(r);rn.setSize(W,H,false);camera.fov=2*Math.atan(H/2/F)*180/Math.PI;camera.aspect=W/H;camera.updateProjectionMatrix();place()}
 function place(){const w=cam.videoWidth||3,h=cam.videoHeight||4;V.s=Math.min(W/w,H/h);V.w=w*V.s;V.h=h*V.s;V.x=(W-V.w)/2;V.y=(H-V.h)*.5;document.body.classList.toggle('wide',V.x>4);for(const e of[cam,$('fade')]){e.style.left=V.x+'px';e.style.top=V.y+'px';e.style.width=V.w+'px';e.style.height=V.h+'px'}const f=$('fade').style;f.left=V.x-1+'px';f.width=V.w+2+'px';
   // 裂け目の置き場所：顔より上に入るならまん中に1つ。入らなければ、顔をよけて左右に2つ（石と壁は、来る側の裂け目から出る）
   const k=(F+FAR)/F,sw=eye.sw*V.s,live=/play|count/.test(G.mode)&&eye.sw>0,top=live?SY(0)-sw*1.12:1e9,mid0=V.y>70?V.y*.72+14:H*.12;let rw=Math.min(W*.46,V.y>70?V.y*1.5:H*.42,340);
@@ -342,7 +342,7 @@ function lesEnd(){if(G.mode!=='lesson')return;$('les').hidden=true;snd.full();be
 /* 休み：時間は決めない。ボタンか、両手を上げて1秒で、つぎへ。戻ってきた場所で立つ所を合わせ直してから始める（ひざの確かめは1回目のまま） */
 let upFor=0,restAt=0;
 function rest(S){const c=rk();if(S.bi>store.get(c))store.set(c,S.bi);act(null);cue('');G.mode='rest';upFor=0;restAt=performance.now();G.hp=Math.min(100,G.hp+30);$('hud').hidden=true;$('rt').textContent='ステージ'+S.bi+' クリア！';$('rb').textContent='ステージ'+(S.bi+1)+'へ すすむ';man($('rm'),'up');$('rest').hidden=false;$('stop').hidden=true;snd.win()}
-function restLook(now,dt){const h=B.hand,ok=now-restAt>3000&&now-eye.seen<400&&h[0]&&h[1]&&h[0].y>.4&&h[1].y>.4;upFor=ok?upFor+dt:0;$('ru').style.width=clamp(upFor,0,1)*100+'%';if(upFor>=1)leave()}
+function restLook(now,dt){const h=B.hand,ok=now-restAt>3000&&now-eye.seen<700&&h[0]&&h[1]&&h[0].y>.4&&h[1].y>.4;upFor=ok?upFor+dt:0;$('ru').style.width=clamp(upFor,0,1)*100+'%';if(upFor>=1)leave()}
 let again=false;function leave(rep){if(G.mode!=='rest')return;again=rep===true;audio();snd.full();$('rest').hidden=true;$('stop').hidden=false;resume='rest';stall=tried=0;Object.assign(eye,{hold:0,raw:null,ok:false,n:0});setT=kt=0;G.mode='setup';bone.hidden=false;const t=stream?.getVideoTracks()[0];if(t&&t.readyState!=='live')reopen();else cam.play().catch(()=>{});try{navigator.wakeLock?.request('screen').catch(()=>{})}catch(e){}}
 /* とめる：その場で時間を止める。つづけるときは、立つ所を合わせ直し、3つ数えてから動き出す。
    pz は止めた瞬間の控え。r は再開のしかた（休みのあとなら 'rest'、向きを変えた直後なら true、ふつうは 'pose'）。止めている間の足ぶみや、ひざ上げは、数に入れない */
@@ -350,7 +350,9 @@ let pz=null,cT=0;
 const live=()=>!!G.seg&&(/play|count/.test(G.mode)||G.mode==='setup'&&!!resume);
 function awake(){const t=stream?.getVideoTracks()[0];stall=tried=0;if(!opening){if(!t||t.readyState!=='live')reopen();else cam.play().catch(()=>{})}try{navigator.wakeLock?.request('screen').catch(()=>{})}catch(e){}}
 function hold(msg){if(!live())return;if(!pz)pz={r:G.mode==='setup'?resume:'pose',feet:B.feet,lifts:B.lifts};resume=false;kt=0;mending=false;guide('');bone.hidden=true;$('cnt').hidden=true;G.mode='pose';upFor=0;$('pu').style.width=0;restAt=performance.now();$('pm').textContent=msg||'好きなだけ休んでいいよ。';$('hud').hidden=$('stop').hidden=$('hold').hidden=true;man($('pi'),'up');$('pose').hidden=false}
-function poseLook(now,dt){if(G.fake)return;if(look(now)&&eye.raw)body(eye.raw,now);const h=B.hand,ok=now-restAt>3000&&now-eye.seen<400&&h[0]&&h[1]&&h[0].y>.4&&h[1].y>.4;upFor=ok?upFor+dt:0;$('pu').style.width=clamp(upFor,0,1)*100+'%';if(upFor>=1)unhold()}
+/* 休みと、とめている間は、体の読み取りを1秒に6回までにする（iPhone の熱をおさえる。両手を上げたのが分かればいい） */
+let idleT=0;const lookIdle=now=>{if(now-idleT<160)return false;const ok=look(now);if(ok)idleT=now;return ok};
+function poseLook(now,dt){if(G.fake)return;if(lookIdle(now)&&eye.raw)body(eye.raw,now);const h=B.hand,ok=now-restAt>3000&&now-eye.seen<700&&h[0]&&h[1]&&h[0].y>.4&&h[1].y>.4;upFor=ok?upFor+dt:0;$('pu').style.width=clamp(upFor,0,1)*100+'%';if(upFor>=1)unhold()}
 function unhold(){if(G.mode!=='pose')return;audio();tone(520,780,.14,.25);$('pose').hidden=true;$('stop').hidden=false;$('hud').hidden=false;resume=pz.r;Object.assign(eye,{hold:0,raw:null,ok:false,n:0});setT=kt=0;G.mode='setup';bone.hidden=false;awake()}
 function count3(){G.mode='count';cT=3;eye.seen=performance.now();G.lost=false;place();$('cnt').textContent='';$('cnt').hidden=false}
 function counting(now,dt){if(G.fake)G.fake(now);else if(look(now)&&eye.raw)body(eye.raw,now);if(!G.fake&&now-eye.seen>1200){cT=3;$('cnt').textContent='';guide('顔と両肩を画面に入れて');return}
@@ -423,7 +425,7 @@ function frame(now){requestAnimationFrame(frame);const dt=clamp((now-last)/1000,
     RU.o.value=mix(RU.o.value,1,1-Math.exp(-dt*3));if(!lost){step(dt,now);if(G.mode==='play')music()}}
   if(G.mode==='lesson'){if(G.fake)G.fake(now);else if(look(now)&&eye.raw)body(eye.raw,now);lesLook(dt)}
   if(G.mode==='pose')poseLook(now,dt);if(G.mode==='count')counting(now,dt);
-  if(G.mode==='rest'&&!G.fake){if(look(now)&&eye.raw)body(eye.raw,now);restLook(now,dt)}
+  if(G.mode==='rest'&&!G.fake){if(lookIdle(now)&&eye.raw)body(eye.raw,now);restLook(now,dt)}
   if(G.mode==='play'&&now-placeT>1000){placeT=now;if(Math.abs(eye.sw/placeW-1)>.12)place(),placeW=eye.sw}   // 大きさが変わったら、裂け目も置き直す
   if(split&&/play|count/.test(G.mode)){const k=(F+FAR)/F,c=SX(0)-W/2;rift.position.x=(c-riftX)*k;rift2.position.x=(c+riftX)*k}
   zone();menMove(now/1000);scenery(pz?0:dt);drawHands(now);drawKnee();fx(dt);rn.render(scene,camera)}
