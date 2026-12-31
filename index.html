@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8"><title>games</title>
-<script data-ban>(()=>{const V='c49d21c7',K='ban:'+location.pathname.replace(/[^/]*$/,'');let used=false;for(const e of['pointerdown','keydown'])addEventListener(e,()=>{used=true},{capture:true,passive:true});
+<script data-ban>(()=>{const V='0fd69d1f',K='ban:'+location.pathname.replace(/[^/]*$/,'');let used=false;for(const e of['pointerdown','keydown'])addEventListener(e,()=>{used=true},{capture:true,passive:true});
 const get=(s,k)=>{try{return s.getItem(k)}catch{return null}},put=(s,k,v)=>{try{s.setItem(k,v)}catch{}};
 const check=async()=>{try{const r=await fetch('ban.json?'+Date.now(),{cache:'no-store'});if(!r.ok)return;const b=await r.json(),now=JSON.stringify(b.f),old=get(localStorage,K);if(b.v===V&&(!old||old===now)){put(localStorage,K,now);return}
 const o=JSON.parse(old||'{}'),L=Object.keys(b.f).filter(f=>/html$/.test(f)?b.v!==V:old&&o[f]&&o[f]!==b.f[f]).map(f=>f==='index.html'?'./':f);
@@ -31,9 +31,18 @@ main{display:grid;gap:26px;max-width:1500px;margin:auto}
 .g:focus-visible{outline:4px solid #fff;outline-offset:4px}.g:active{transform:translateY(7px);box-shadow:0 2px 0 var(--d,#8f3a16),0 8px 14px #0009}
 .s{--e:#8fd18a;--d:#2f6b3a}.r{--e:#ff6a5a;--d:#7d2018}.b{--e:#59dff0;--d:#17687e}.v{--e:#b98aff;--d:#4a2a8a}.y{--e:#f2c14e;--d:#7a5514}.m{--e:#5fd6b4;--d:#1c6b58}
 @media(max-width:520px){.f{aspect-ratio:4/3.4}.c{padding:14px}}
+/* 記録の引っ越し */
+#kiroku-b{margin-left:auto;flex:none;font:400 15px/1.2 "Dela Gothic One",sans-serif;color:#fff7ee;background:#2c2757;border:2px solid #5b52a0;border-radius:12px;padding:13px 15px;cursor:pointer;touch-action:manipulation}#kiroku-b[hidden]{display:none}
+#kiroku{width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain;padding:20px;border:2px solid #5b52a0;border-radius:18px;background:#1d1940;color:#fff7ee}#kiroku::backdrop{background:#080614cc}
+.kb{display:flex;align-items:center;justify-content:space-between;gap:12px}#kiroku h2{font:400 24px/1.2 "Dela Gothic One",sans-serif;margin:0}#kiroku h3{font:400 18px/1.2 "Dela Gothic One",sans-serif;margin:0 0 4px}#kiroku section{margin-top:18px;padding-top:16px;border-top:1px solid #443c80}#kiroku p{margin:0 0 10px;color:#d6d1ee}#kiroku .km{margin:10px 0 0;color:#ffd98a}#kiroku .km:empty{display:none}
+#kiroku button{font:700 16px/1.2 "Zen Kaku Gothic New","Hiragino Sans",sans-serif;border-radius:12px;padding:13px 16px;cursor:pointer;touch-action:manipulation}.kx,.ku{color:#fff7ee;background:none;border:2px solid #5b52a0}.ku{margin-top:10px}.kg{width:100%;background:#ff9a3d;color:#1c0f16;border:0}.kg:disabled{opacity:.45;cursor:default}
+.kl{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:2px 12px;margin-bottom:14px}.kl label{display:flex;align-items:center;gap:10px;min-height:44px;line-height:1.35}.kl input{flex:none;width:22px;height:22px;accent-color:#ff9a3d}
+#kiroku textarea{display:block;width:100%;height:92px;margin-bottom:12px;padding:10px;font:16px/1.4 ui-monospace,monospace;color:#fff7ee;background:#120f2a;border:2px solid #443c80;border-radius:10px;resize:none;word-break:break-all}#kiroku textarea[hidden],#kiroku button[hidden]{display:none}#ks{margin-top:10px}
+#kiroku-b:focus-visible,#kiroku :focus-visible{outline:3px solid #fff;outline-offset:2px}
+@media(max-width:520px){header{gap:12px}header img{width:52px;height:52px}h1{font-size:28px}header p{font-size:14px;line-height:1.4}#kiroku-b{font-size:13px;padding:12px 11px}}
 @media(prefers-reduced-motion:reduce){.g,.f img{transition:none}}
 </style></head><body>
-<header><img src="icon-192.png" alt=""><div><h1>games</h1><p>開いたらすぐ遊べる、ゲームの置き場。</p></div></header>
+<header><img src="icon-192.png" alt=""><div><h1>games</h1><p>開いたらすぐ遊べる、ゲームの置き場。</p></div><button id="kiroku-b" hidden>記録の<br>引っ越し</button></header>
 <main>
 <a class="g y" href="kaitai/"><span class="f"><img src="btn-kaitai.jpg" alt=""><span class="c"><span><b>解体屋</b><small>タスクを書くとビルが建つ。時間を決めて集中して、終わらせたらぶっ壊す。期限をすぎると……。</small></span><span class="go">壊す</span></span></span></a>
 <a class="g" href="kaisou/"><span class="f"><img src="btn-kaisou.jpg" alt=""><span class="c"><span><b>壊走</b><small>ぶつけて潰すカーレース。破壊神の称号か、1位の優勝か、8人の宿敵を潰すツアーか。4つの面、車16台。</small></span><span class="go">走る</span></span></span></a>
@@ -45,4 +54,4 @@ main{display:grid;gap:26px;max-width:1500px;margin:auto}
 <a class="g y" href="noutore/"><span class="f"><img src="btn-noutore.jpg" alt=""><span class="c"><span><b>脳トレ</b><small>見る、読む。1日5分の練習。</small></span><span class="go">始める</span></span></span></a>
 <a class="g s" href="saa/"><span class="f"><img src="btn-saa.jpg" alt=""><span class="c"><span><b>SAA対策</b><small>1日ぶんずつの問題演習と、単語帳と、AWSを組み立てるパズルと、1本1分のアニメ146本。</small></span><span class="go">見る</span></span></span></a>
 <a class="g m" href="hamigaki/"><span class="f"><img src="btn-hamigaki.jpg" alt=""><span class="c"><span><b>ばいきん ばいばい</b><small>はみがきの間、ひかる場所をみがいてばいきんをたおす。しあげみがきつき。</small></span><span class="go">みがく</span></span></span></a>
-</main></body></html>
+</main><script src="kiroku.js" defer></script></body></html>
