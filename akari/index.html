@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8"><title>五つの灯</title>
-<script data-ban>(()=>{const V='5cb0768d',K='ban:'+location.pathname.replace(/[^/]*$/,'');let used=false;for(const e of['pointerdown','keydown'])addEventListener(e,()=>{used=true},{capture:true,passive:true});
+<script data-ban>(()=>{const V='4607ef14',K='ban:'+location.pathname.replace(/[^/]*$/,'');let used=false;for(const e of['pointerdown','keydown'])addEventListener(e,()=>{used=true},{capture:true,passive:true});
 const get=(s,k)=>{try{return s.getItem(k)}catch{return null}},put=(s,k,v)=>{try{s.setItem(k,v)}catch{}};
 const check=async()=>{try{const r=await fetch('ban.json?'+Date.now(),{cache:'no-store'});if(!r.ok)return;const b=await r.json(),now=JSON.stringify(b.f),old=get(localStorage,K);if(b.v===V&&(!old||old===now)){put(localStorage,K,now);return}
 const o=JSON.parse(old||'{}'),L=Object.keys(b.f).filter(f=>/html$/.test(f)?b.v!==V:old&&o[f]&&o[f]!==b.f[f]).map(f=>f==='index.html'?'./':f);
@@ -35,7 +35,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#07070d;color:#fdf6e6;
 #over,#pausep{background:#05050fbb}#over h2,#pausep h2,#end h2{margin:0;font-size:38px;letter-spacing:.2em;font-weight:600}#over p,#end p{margin:0;font-size:18px;line-height:1.9}#end{background:linear-gradient(#0000 20%,#1a0d18cc);justify-content:flex-end;padding-bottom:calc(var(--sb) + 5vh);text-shadow:0 1px 8px #000}
 @media(orientation:portrait){#cv{height:calc(100% - var(--sb) - calc(236px*var(--z)))}#ui:not(.play) #cv{height:100%}#left{height:calc(var(--sb) + calc(236px*var(--z)));width:48%}#stick{left:50%;top:calc(50% - var(--sb)/2)}#boss{bottom:calc(var(--sb) + calc(246px*var(--z)));width:80vw}
 #pad::before{content:"";position:absolute;left:0;right:0;bottom:0;height:calc(var(--sb) + calc(236px*var(--z)));background:linear-gradient(#171427,#0a0912);border-top:1px solid #ffdf9a44}#ba{right:calc(var(--sr) + calc(18px*var(--z)));bottom:calc(var(--sb) + calc(132px*var(--z)))}#bj{right:calc(var(--sr) + calc(14px*var(--z)));bottom:calc(var(--sb) + calc(38px*var(--z)))}#bd{right:calc(var(--sr) + calc(108px*var(--z)));bottom:calc(var(--sb) + calc(50px*var(--z)))}
-#title{justify-content:flex-start;padding-top:calc(var(--sa) + 11vh);align-items:center;padding-left:24px;background:linear-gradient(#05050faa,#0000 55%)}#title button{margin-top:auto}#title a.k{margin-bottom:6vh}h1{font-size:58px}}
+#title{justify-content:flex-start;padding-top:calc(var(--sa) + 11vh);align-items:center;padding-left:24px;background:linear-gradient(#05050faa,#0000 55%)}#title button:not([hidden]){margin-top:auto}#title button:not([hidden])~button{margin-top:0}#title a.k{margin-bottom:6vh}h1{font-size:58px}}
 @media(max-height:430px) and (orientation:landscape){h1{font-size:56px}.sc{gap:10px}#over p,#end p{line-height:1.6}}
 #title .ky{display:none;font-size:15px;letter-spacing:.06em;line-height:1.9}@media(hover:hover) and (pointer:fine){#title .ky{display:block}}
 @media(min-width:760px) and (min-height:700px){.sc button{font-size:24px;min-height:64px;min-width:240px}.sc a.k{font-size:20px;min-height:56px;min-width:240px}h1{font-size:112px}#title p{font-size:23px}#over p,#end p,#cl{font-size:23px}}
@@ -44,7 +44,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#07070d;color:#fdf6e6;
 <div id="hud"><div><div id="life" role="img"></div><div id="gem"></div></div><button id="pb" aria-label="ひと休み">休</button></div>
 <div id="pad"><div id="left"><div id="stick"><div id="nub"></div></div></div><button id="ba" aria-label="斬る">斬</button><button id="bj" aria-label="跳ぶ">跳</button><button id="bd" aria-label="駆ける">駆</button></div>
 <div id="boss" hidden><span id="bname"></span><div><i id="bbar"></i></div></div>
-<section id="title" class="sc"><p>姫をさがして</p><h1>五つの灯</h1><button id="go">旅に出る</button><a class="k" href="../">ゲームの一覧へ</a><p class="ky">移動 ← →　跳ぶ スペース　斬る J か X　駆ける L か C<br>跳んで下を押しながら斬ると、真下へ突く</p></section>
+<section id="title" class="sc"><p>姫をさがして</p><h1>五つの灯</h1><button id="tz" hidden></button><button id="go">旅に出る</button><a class="k" href="../">ゲームの一覧へ</a><p class="ky">移動 ← →　跳ぶ スペース　斬る J か X　駆ける L か C<br>跳んで下を押しながら斬ると、真下へ突く</p></section>
 <section id="card" class="sc" hidden><div id="cs"></div><div id="cn"></div><div id="cl"></div></section>
 <section id="over" class="sc" hidden><h2>灯が尽きた</h2><p id="ot"></p><button id="again">はじめから</button><a class="k" href="../">ゲームの一覧へ</a></section>
 <section id="pausep" class="sc" hidden><h2>ひと休み</h2><button id="cont">続ける</button><button id="snd" class="k">音を消す</button><button id="quit" class="k">タイトルへ</button><a class="k" href="../">ゲームの一覧へ</a></section>
