@@ -1,5 +1,5 @@
 <!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="description" content="油とサビにまみれた重い機体で、だれも受けたがらない依頼を片づける。全5ステージと、1対1のアリーナ"><title>鉄と重油</title>
-<script data-ban>(()=>{const V='98ed3b84',K='ban:'+location.pathname.replace(/[^/]*$/,'');let used=false;for(const e of['pointerdown','keydown'])addEventListener(e,()=>{used=true},{capture:true,passive:true});
+<script data-ban>(()=>{const V='0a98c38e',K='ban:'+location.pathname.replace(/[^/]*$/,'');let used=false;for(const e of['pointerdown','keydown'])addEventListener(e,()=>{used=true},{capture:true,passive:true});
 const get=(s,k)=>{try{return s.getItem(k)}catch{return null}},put=(s,k,v)=>{try{s.setItem(k,v)}catch{}};
 const check=async()=>{try{const r=await fetch('ban.json?'+Date.now(),{cache:'no-store'});if(!r.ok)return;const b=await r.json(),now=JSON.stringify(b.f),old=get(localStorage,K);if(b.v===V&&(!old||old===now)){put(localStorage,K,now);return}
 const o=JSON.parse(old||'{}'),L=Object.keys(b.f).filter(f=>/html$/.test(f)?b.v!==V:old&&o[f]&&o[f]!==b.f[f]).map(f=>f==='index.html'?'./':f);
@@ -44,7 +44,7 @@ check();addEventListener('pageshow',e=>{if(e.persisted){used=false;check()}})})(
 <section class="pn" data-m="brief"><h2 id="bt"></h2><p id="bw"></p><p id="bx"></p><p id="bk"></p><div class="rw"><button data-a="go">出撃する</button><button class="s" data-a="gear">機体を組む</button><button class="s" data-a="list">もどる</button></div></section>
 <section class="pn" data-m="gear"><h2>機体を組む</h2><div id="gh">なぞると回る</div><div id="gtb"></div><div id="gl_" class="sc"></div><div class="gf"><div id="gs"></div><button data-a="gback">これでいく</button></div></section>
 <section class="pn" data-m="rec"><h2>記録</h2><div id="rt" class="rw"></div><div id="rl" class="sc"></div><button class="s" data-a="ti">もどる</button></section>
-<section class="pn" data-m="arena"><h2>アリーナ</h2><p>1対1の勝ち抜き。相手の武器と装甲は、毎回ちがう。勝つと、機体を少しだけ直して、つぎへ進む。</p><p id="ae"></p><div class="rw"><button data-a="astart">入場する</button><button class="s" data-a="gear">機体を組む</button><button class="s" data-a="ti">もどる</button></div></section>
+<section class="pn" data-m="arena"><h2>アリーナ</h2><p>1対1の勝ち抜き。相手の武器と装甲は、毎回ちがう。遠くから撃ち合うか、飛びこむかは、君しだい。会場も、勝つたびに変わる。勝つと、機体を少しだけ直して、つぎへ進む。</p><p id="ae"></p><div class="rw"><button data-a="astart">入場する</button><button class="s" data-a="gear">機体を組む</button><button class="s" data-a="ti">もどる</button></div></section>
 <section class="pn" data-m="next"><h2 id="nw"></h2><p id="nn"></p><p id="nf"></p><div class="rw"><button data-a="anext">つづける</button><button class="s" data-a="aquit">ここで降りる</button></div></section>
 <section class="pn" data-m="aend"><h2 id="aw"></h2><p id="ar"></p><div class="rw"><button data-a="astart">もう一度</button><button class="s" data-a="gear">機体を組む</button><button class="s" data-a="ti">もどる</button></div></section>
 <section class="pn" data-m="pause"><h2>ひと休み</h2><div class="rw"><button data-a="ct">続ける</button><button class="s" data-a="ti">やめて、もどる</button></div></section>
