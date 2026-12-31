@@ -92,6 +92,78 @@ class Car{constructor(k,paint){const d=CD[k],q=carInfo[k];this.k=k;this.d=d;this
   const u=this.m.uniforms;u.uS.value=s%440;for(const h of this.hl){const o=Math.max(ENV.uNi.value,ENV.uTun.value);h.material.opacity=o;h.visible=o>.02}u.uBr.value+=((brake?1:0)-u.uBr.value)*Math.min(1,dt*14);if(this.be){this.bt+=dt;const on=this.lamp?1:0;this.be.forEach((e,i)=>{const w=on*Math.pow(Math.max(0,Math.cos(this.bt*11+i*Math.PI)),3);this.beM.uniforms.a.value.setComponent(i,w);e.material.opacity=w*(.45+.5*Math.max(ENV.uNi.value,ENV.uTun.value));e.scale.setScalar(.5+w*1.9);e.visible=w>.03})}if(this.pop)for(const m of this.pop)m.visible=ENV.uNi.value>.5;const e=.75+u.uBr.value*1.0;for(const t of this.tl){t.scale.setScalar(e);t.material.opacity=(.42+.5*u.uBr.value)*Math.max(ENV.uNi.value,ENV.uTun.value,.25+u.uBr.value*.6)}}}
 
 for(const[i,q]of carInfo.entries())carGeo[i]=mkGeo(cb,q);
+/* ---------- バイク：形はここで計算して作る。人も車体も1つの形にまとめ、色は小さな見本帳から取る ---------- */
+CD.push({id:'bike',name:'青緑のバイク',ex:'とにかく軽い。加速はいちばんだけど、ぶつかると弾かれる',paint:'#0a9c94',top:75.9,acc:1.24,grip:1.01,drift:.9,m:.62,rwd:.5,soft:.8,w:[5,5,4,2]});
+const BK=CD.length-1;carInfo[BK]={id:'bike',L:2.05,W:.9,H:1.3,R:.315,tr:.02,wz:[-.70,.72],bike:1};
+const bikeP=(()=>{const C=[[255,255,255],[20,21,24],[30,31,36],[238,238,234],[66,68,74],[10,12,18],[255,250,236],[225,22,14],[255,255,255],[226,229,224],[170,173,180],[182,142,62]],
+ M=[[255,205,0],[0,150,0],[0,36,0],[0,205,0],[0,120,0],[0,255,0],[0,200,255],[0,160,255],[255,50,0],[0,50,18],[0,215,0],[0,200,0]];
+ const t=A=>{const d=new Uint8Array(64);A.forEach((c,i)=>d.set([...c,255],i*4));const x=new T.DataTexture(d,16,1);x.magFilter=x.minFilter=T.NearestFilter;x.needsUpdate=true;return x};return[t(C),t(M)]})();
+const bikeG=(()=>{let P,N,U;const beg=()=>{P=[];N=[];U=[]},end=()=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(N,3));g.setAttribute('uv',new T.Float32BufferAttribute(U,2));return g};
+ // 色の境目では、三角を線にそって切り分ける（ギザギザにしない）
+ const mid=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t),out=(A,B,C,c)=>{for(const v of[A,B,C]){P.push(v[0],v[1],v[2]);N.push(v[3],v[4],v[5]);U.push((c+.5)/16,.5)}};
+ const cut=(A,B,C,f,d)=>{const c=[A,B,C].map(v=>f(v[0],v[1],v[2])),V=[A,B,C];if(c[0]===c[1]&&c[1]===c[2])return out(A,B,C,c[0]);const o=c[1]===c[2]?0:c[0]===c[2]?1:c[0]===c[1]?2:-1;
+  if(o<0||d>0){const x=mid(A,B,.5),y=mid(B,C,.5),z=mid(C,A,.5);if(d<-3)return out(A,B,C,c[0]);for(const t of[[A,x,z],[x,B,y],[z,y,C],[x,y,z]])cut(...t,f,d-1);return}
+  const p=V[o],q=V[(o+1)%3],r=V[(o+2)%3],bi=e=>{let a=0,b=1;for(let i=0;i<12;i++){const m=(a+b)/2,w=mid(p,e,m);f(w[0],w[1],w[2])===c[o]?a=m:b=m}return mid(p,e,a)},x=bi(q),y=bi(r),k=c[(o+1)%3];out(p,x,y,c[o]);out(x,q,r,k);out(x,r,y,k)};
+ const add=(g,cell)=>{g=g.index?g.toNonIndexed():g;const p=g.attributes.position.array,n=g.attributes.normal.array;for(let i=0;i<p.length;i+=9){const v=j=>[p[i+j],p[i+j+1],p[i+j+2],n[i+j],n[i+j+1],n[i+j+2]];typeof cell==='function'?cut(v(0),v(3),v(6),cell,1):out(v(0),v(3),v(6),cell)}};
+ // 断面をつないで面を張る。1点＝[x,y,z,横の半径,縦の半径,角ばり]
+ const cr=(a,b,c,d,t)=>.5*(2*b+(c-a)*t+(2*a-5*b+4*c-d)*t*t+(3*b-a-3*c+d)*t*t*t);
+ const skin=(S,cell,sub=6,n=28)=>{const Q=[];for(let i=0;i<S.length-1;i++)for(let k=0;k<sub;k++){const g=j=>S[clamp(j,0,S.length-1)];Q.push([0,1,2,3,4,5].map(m=>cr(g(i-1)[m]??2,g(i)[m]??2,g(i+1)[m]??2,g(i+2)[m]??2,k/sub)))}Q.push(S.at(-1).concat(2).slice(0,6));
+  const V=[],I=[],t=new T.Vector3(),a=new T.Vector3(),b=new T.Vector3();Q.forEach((q,i)=>{const u=Q[Math.max(0,i-1)],w=Q[Math.min(Q.length-1,i+1)];t.set(w[0]-u[0],w[1]-u[1],w[2]-u[2]).normalize();a.set(1,0,0);if(Math.abs(t.x)>.93)a.set(0,0,1);a.addScaledVector(t,-a.dot(t)).normalize();b.crossVectors(t,a);
+   for(let j=0;j<n;j++){const h=j/n*6.28319,c=Math.cos(h),s=Math.sin(h),e=2/q[5],x=Math.sign(c)*Math.abs(c)**e*Math.max(q[3],.002),y=Math.sign(s)*Math.abs(s)**e*Math.max(q[4],.002);V.push(q[0]+a.x*x+b.x*y,q[1]+a.y*x+b.y*y,q[2]+a.z*x+b.z*y)}});
+  const m=Q.length;for(let i=0;i<m-1;i++)for(let j=0;j<n;j++){const k=(j+1)%n,A=i*n+j,B=i*n+k,C=A+n,D=B+n;I.push(A,B,C,B,D,C)}
+  for(const[r,f]of[[0,1],[m-1,0]]){const c=V.length/3;V.push(Q[r][0],Q[r][1],Q[r][2]);for(let j=0;j<n;j++){const A=r*n+j,B=r*n+(j+1)%n;f?I.push(c,B,A):I.push(c,A,B)}}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(V,3));g.setIndex(I);g.computeVertexNormals();add(g,cell)};
+ const both=f=>{f(1);f(-1)},ball=(x,y,z,a,b,c,cell,rx=0,ry=0)=>{const g=new T.SphereGeometry(1,24,16);g.scale(a,b,c);g.rotateX(rx);g.rotateY(ry);g.translate(x,y,z);add(g,cell)};
+ const box=(x,y,z,a,b,c,cell,rx=0)=>{const g=new T.BoxGeometry(a,b,c);g.rotateX(rx);g.translate(x,y,z);add(g,cell)};
+ // ---- 車体
+ beg();
+ skin([[0,.785,.95,.035,.03],[0,.80,.89,.115,.085],[0,.835,.76,.185,.135],[0,.85,.60,.225,.185,2.3],[0,.775,.43,.236,.285,2.6],[0,.645,.28,.236,.375,2.9],[0,.575,.08,.222,.375,3],[0,.525,-.12,.19,.315,2.9],[0,.47,-.30,.135,.21,2.5],[0,.44,-.40,.07,.12,2.4]],
+  (x,y,z)=>{const l=.355+z*.42,a=Math.abs(x);if(y<l-.05)return 1;if(y<l)return 3;if(z<.27&&z>-.06&&a>.15&&y>.60+z*.30&&y<.67+z*.30)return 1;if(z>.5&&y<.80-(.93-z)*.32)return 1;return 0},10,40);
+ skin([[0,.885,.83,.05,.02],[0,.955,.70,.135,.065],[0,1.03,.54,.165,.085],[0,1.06,.42,.155,.085],[0,1.05,.36,.12,.06]],5);
+ both(s=>{ball(s*.098,.812,.868,.062,.021,.045,6,.25,s*.55);ball(s*.10,.772,.862,.05,.012,.04,1,.2,s*.55);
+  skin([[s*.19,.97,.60,.012,.010],[s*.28,1.03,.56,.011,.009],[s*.33,1.055,.53,.010,.009]],1,3,10);ball(s*.365,1.062,.525,.062,.036,.026,1,0,s*-.15);
+  skin([[s*.095,.86,.50,.029,.029],[s*.10,.60,.605,.029,.029]],11,2,14);skin([[s*.10,.61,.60,.024,.024],[s*.105,.315,.72,.024,.024]],10,2,14);ball(s*.108,.315,.72,.03,.045,.045,4);
+  skin([[s*.10,.885,.50,.016,.016],[s*.20,.90,.46,.017,.017],[s*.31,.885,.40,.019,.019]],1,3,12);
+  skin([[s*.115,.44,-.16,.028,.055],[s*.128,.40,-.42,.026,.045],[s*.128,.33,-.66,.022,.036],[s*.128,.315,-.74,.018,.03]],10,5,14)});
+ skin([[0,.94,.31,.12,.07],[0,.975,.18,.158,.105],[0,.965,.02,.163,.11],[0,.89,-.14,.115,.08],[0,.835,-.24,.07,.045]],(x,y,z)=>Math.abs(x)<.035?3:0,7,32);
+ skin([[0,.62,.0,.12,.20,3],[0,.62,-.22,.13,.19,3],[0,.66,-.42,.10,.13,3],[0,.74,-.56,.07,.07]],1);
+ skin([[0,.81,-.13,.09,.035],[0,.812,-.30,.137,.042],[0,.845,-.47,.118,.04]],2);
+ skin([[0,.79,-.30,.09,.05],[0,.845,-.48,.128,.075],[0,.915,-.68,.108,.066],[0,.965,-.86,.075,.044],[0,.985,-.99,.036,.017]],(x,y,z)=>y<.79-(z+.3)*.25?1:Math.abs(x)<.032?3:0,8,32);
+ ball(0,.935,-.945,.062,.017,.03,7,-.3);skin([[0,.90,-.78,.03,.012],[0,.76,-.93,.028,.01]],1,3,10);box(0,.715,-.955,.17,.115,.008,9,.28);
+ skin([[-.10,.24,.10,.035,.035],[-.13,.27,-.18,.036,.036],[-.175,.40,-.36,.04,.04],[-.19,.47,-.46,.056,.064],[-.20,.60,-.80,.056,.066],[-.20,.605,-.815,.042,.05]],(x,y,z)=>z<-.805?1:10,6,20);
+ const arc=(z,R,a,b,w,h,c)=>skin([...Array(9)].map((_,i)=>{const t=a+(b-a)*i/8,k=i===0||i===8?.35:1;return[0,.315+Math.sin(t)*R,z+Math.cos(t)*R,w*k,h,2.6]}),c,3,20);
+ arc(.72,.342,.62,2.45,.072,.013,0);arc(-.70,.345,.55,1.75,.085,.012,1);   // 泥よけ
+ const body=end();
+ // ---- 人：前へ伏せて乗る
+ beg();
+ skin([[0,.88,-.36,.13,.09],[0,.95,-.27,.165,.125],[0,1.05,-.12,.155,.12],[0,1.135,.03,.18,.125],[0,1.165,.14,.185,.105],[0,1.165,.22,.10,.07]],(x,y,z)=>Math.abs(x)<.05&&y>.98?8:Math.abs(x)>.12&&y<1.07&&z<.05?3:2,7,30);
+ skin([[0,1.215,.02,.07,.03],[0,1.262,.07,.075,.05],[0,1.235,.14,.05,.04]],8,5,18);
+ {const g=new T.SphereGeometry(1,36,26);g.scale(.125,.138,.158);g.rotateX(.12);g.translate(0,1.285,.27);add(g,(x,y,z)=>z>.315&&y>1.225&&y<1.325?5:Math.abs(x)<.03&&y>1.3?3:y<1.215?1:0)}
+ both(s=>{skin([[s*.15,1.15,.13,.062,.062],[s*.235,1.10,.15,.066,.066],[s*.315,.985,.17,.052,.054],[s*.33,.93,.22,.046,.046],[s*.305,.90,.37,.036,.036]],(x,y,z)=>y>1.07&&Math.abs(x)>.19?8:2,6,18);ball(s*.295,.892,.405,.05,.042,.055,1);
+  skin([[s*.10,.90,-.30,.09,.095],[s*.18,.86,-.13,.092,.092],[s*.245,.79,.08,.070,.070],[s*.25,.745,.12,.062,.062]],(x,y,z)=>z>.0&&Math.abs(x)>.24?8:2,6,20);
+  skin([[s*.25,.77,.10,.062,.064],[s*.235,.65,-.02,.063,.062],[s*.205,.50,-.20,.048,.050],[s*.195,.43,-.27,.045,.045]],(x,y,z)=>z>.03?3:y<.60?1:2,6,18);
+  skin([[s*.195,.42,-.32,.034,.04],[s*.20,.395,-.22,.042,.036],[s*.205,.375,-.10,.036,.026]],1,5,14)});
+ const man=end();return{body,man}})();
+const bikeW=(()=>{const mk=w=>{const R=.315,pr=[];for(let i=0;i<=14;i++){const a=-1.35+i/14*2.7;pr.push(new T.Vector2(R-.085+.085*Math.cos(a)/1,w/2*Math.sin(a)/Math.sin(1.35)))}const ty=new T.LatheGeometry(pr,40);ty.rotateZ(Math.PI/2);
+  const P=[],N=[],put=g=>{g=g.index?g.toNonIndexed():g;P.push(...g.attributes.position.array);N.push(...g.attributes.normal.array)};for(const s of[-1,1]){const t=new T.TorusGeometry(R*.725,R*.045,8,40);t.rotateY(Math.PI/2);t.translate(s*w*.30,0,0);put(t)}
+  const h=new T.CylinderGeometry(.038,.038,w*.95,16);h.rotateZ(Math.PI/2);put(h);for(let i=0;i<5;i++)for(const q of[-.16,.16]){const b=new T.BoxGeometry(w*.34,R*.70,.022);b.translate(0,R*.37,0);b.rotateX(i*1.25664+q);put(b)}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(N,3));return{ty,g,w}};return[mk(.19),mk(.125)]})();
+class Bike{constructor(k,paint){this.k=k;this.d=CD[k];const q=this.q=carInfo[k],g=this.g=new T.Group(),b=this.b=new T.Group();g.add(b);
+  this.m=this.pm=new T.ShaderMaterial({uniforms:{...ENV,tC:{value:bikeP[0]},tM:{value:bikeP[1]},uP:{value:new T.Color(paint||this.d.paint)},uF:{value:new T.Vector3(0,0,1)},uR:{value:new T.Vector3(1,0,0)},uS:{value:0},uBr:{value:0},uFlash:{value:0},uWz0:{value:0},uWz1:{value:0},uWR:{value:0}},vertexShader:bodyV,fragmentShader:bodyF,side:T.DoubleSide});
+  b.add(new T.Mesh(bikeG.body,this.m));this.man=new T.Group();this.man.position.y=.78;const mm=new T.Mesh(bikeG.man,this.m);mm.position.y=-.78;this.man.add(mm);b.add(this.man);
+  this.wh=q.wz.map((z,i)=>{const o=new T.Group(),sp=new T.Group(),W_=bikeW[i];o.position.set(0,q.R,z);o.add(new T.Mesh(W_.ty,tyreM));sp.add(new T.Mesh(W_.g,rimM));o.add(sp);const bl=[-1,1].map(s=>{const m=new T.Mesh(new T.CircleGeometry(1,32),blurM);m.rotation.y=s*Math.PI/2;m.position.x=s*W_.w*.36;m.scale.setScalar(q.R*.74);o.add(m);return m});
+   if(i)for(const s of[-1,1]){const d=new T.Mesh(new T.RingGeometry(.09,.155,32),rimM);d.rotation.y=s*Math.PI/2;d.position.x=s*.078;o.add(d)}b.add(o);return{o,sp,bl,f:i}});
+  const sh=this.sh=new T.Mesh(new T.PlaneGeometry(.85,2.45),new T.MeshBasicMaterial({map:shT,transparent:true,depthWrite:false,color:0}));sh.rotation.x=-Math.PI/2;sh.position.y=.025;sh.renderOrder=1;g.add(sh);
+  const sp=(c,s,x,y,z)=>{const e=spr(c,s);e.position.set(x,y,z);b.add(e);return e};this.tl=[-1,1].map(s=>sp(0xff1a10,.6,s*.045,.935,-1.0));this.hl=[-1,1].map(s=>sp(0xfff0d0,.75,s*.098,.812,.93));this.fl=[sp(0x66bbff,.01,-.20,.61,-.95)];this.rot=this.ln=this.up=0}
+ // 曲がる側へ寝かせる。壁や隣の車に体が入る所では、起こす
+ pose(r,dt){let a=clamp((r.ay||0)/(CO.A*1.05),-1,1)*.90;const s=Math.sign(a);let room=HW+.1-r.d*s;for(const o of G.cars)if(o!==r&&Math.abs(o.s-r.s)<(o.c.q.L+this.q.L)/2+.6&&(o.d-r.d)*s>0)room=Math.min(room,Math.abs(o.d-r.d)-half(o));
+  const cap=Math.asin(clamp((room-.42-Math.abs(Math.sin(r.yw||0))*.3)/1.52,0,.8)),t=s*Math.min(Math.abs(a),cap);this.ln+=(t-this.ln)*(1-Math.exp(-dt*(Math.abs(t)<Math.abs(this.ln)?11:6.5)));
+  if(this.ln*s>cap)this.ln+=(s*cap-this.ln)*(1-Math.exp(-dt*45));
+  this.up+=((r.boost>0&&!r.brk?.17:0)-this.up)*(1-Math.exp(-dt*(r.boost>0?6:4)));const u=this.up+(r.pt||0)*-.5;this.b.rotation.set(-u,0,this.ln+(r.rl||0)*.4);this.b.position.y=.008+Math.max(0,Math.sin(u))*.70+Math.abs(Math.sin(this.ln))*.03+clamp((r.by||0)*.5,-.01,.02);
+  this.man.rotation.z=this.ln*.17;this.man.position.x=-Math.sin(this.ln)*.045;this.sh.position.x=-Math.sin(this.ln)*.42;this.sh.scale.x=1+Math.abs(Math.sin(this.ln))*.7}
+ upd(dt,v,steer,brake,s){this.rot+=v*dt/this.q.R;const f=clamp((v-9)/10,0,1);for(const w of this.wh){w.sp.rotation.x=this.rot%6.28319;w.sp.visible=f<.98;for(const e of w.bl)e.visible=f>.02;if(w.f)w.o.rotation.y=-steer*.16}
+  const u=this.m.uniforms,ni=Math.max(ENV.uNi.value,ENV.uTun.value);u.uS.value=s%440;u.uBr.value+=((brake?1:0)-u.uBr.value)*Math.min(1,dt*14);for(const h of this.hl){h.material.opacity=ni;h.visible=ni>.02}for(const t of this.tl){t.scale.setScalar(.5+u.uBr.value*.7);t.material.opacity=(.42+.5*u.uBr.value)*Math.max(ni,.25+u.uBr.value*.6)}}}
+
 /* ---------- コースの線 ---------- */
 const DS=D.ds,N=D.n,TOTAL=(N-1)*DS,START=300,GOAL=D.goal,HW=D.hw;
 /* 走りの決まり：A 踏んばり、acc 加速、coast 離したときの減り、ff 道なりに曲がる手伝い、yaw・cen・dmax 向きの限り、see 先を見る距離、stopA ゴールの後に走る距離 */
@@ -259,16 +331,16 @@ ENV.uLampC.value.setRGB(1.0,.52,.16);
 
 SKY.hiru=skA[0];SKY.sora=skA[1];SKY.yoru=skA[1];
 /* ---------- 車の置き場 ---------- */
-const PAINT=[['#7ea33c','#d8d6cf','#39424f'],['#1c4fa8','#c9ccd2','#8d1420'],['#e0a80f','#b8161c','#20242c'],['#e9e9e4','#c0392b','#e6c23a'],['#ecece8'],['#142a78','#c9c7bd','#a3261c'],['#b80c14','#e3b912','#ece9e2'],['#b4bac1','#1f5a3c','#a8141c'],['#d8560e','#1d3f7a','#d9b21a']];
+const PAINT=[['#7ea33c','#d8d6cf','#39424f'],['#1c4fa8','#c9ccd2','#8d1420'],['#e0a80f','#b8161c','#20242c'],['#e9e9e4','#c0392b','#e6c23a'],['#ecece8'],['#142a78','#c9c7bd','#a3261c'],['#b80c14','#e3b912','#ece9e2'],['#b4bac1','#1f5a3c','#a8141c'],['#d8560e','#1d3f7a','#d9b21a'],['#0a9c94']];
 const BK_=()=>CO.id+(G.lv?'':'e.'),WK_=()=>CO.id+['e.','','h.'][G.lv];   // 記録は、コースと難易度ごと
 const NAMES=['タカセ','ミナト','クロイ','シラセ','ハヤミ'];
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('shuto.'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('shuto.'+k,JSON.stringify(v))}catch{}}};
 Object.assign(G,{st:'menu',pick:Math.min(CD.length-1,store.get('pick',0)),time:store.get('time','yuu'),mode:'race',t:0,cars:[],siren:store.get('siren',true),lv:store.get('lv',1),sound:store.get('sound',true),music:store.get('music',true)});
-const mkRacer=(k,paint,name,ai)=>{const c=new Car(k,paint);scene.add(c.g);return{c,k,d0:CD[k],name,ai,s:0,d:0,v:0,w:0,yw:0,yr:0,aim:0,dl:0,ay:0,pw:0,sl:0,va:0,st:0,dr:0,boost:0,hist:[],lane:0,think:0,skill:1,push:0,tr:[]}};
+const mkRacer=(k,paint,name,ai)=>{const c=new(k===BK?Bike:Car)(k,paint);scene.add(c.g);return{c,k,d0:CD[k],name,ai,s:0,d:0,v:0,w:0,yw:0,yr:0,aim:0,dl:0,ay:0,pw:0,sl:0,va:0,st:0,dr:0,boost:0,hist:[],lane:0,think:0,skill:1,push:0,tr:[]}};
 let me=null,ghost=null,rec=null;
 const clearCars=()=>{for(const r of G.cars)scene.remove(r.c.g);G.cars=[];if(ghost){scene.remove(ghost.c.g);ghost=null}};
 function setup(mode){clearCars();G.mode=mode;G.t=G.rt=0;G.cd=0;G.fin=false;G.res=null;G.sp=[];me=mkRacer(G.pick,null,'君',false);G.cars=[me];
- if(mode==='race'){const o=[];for(let i=0;i<5;i++){const k=(G.pick+1+i)%CD.length,p=PAINT[k].filter(x=>!(k===G.pick&&x===CD[k].paint));const r=mkRacer(k,p[(i/CD.length|0)%p.length===0&&k!==G.pick?0:(1+i)%p.length],NAMES[i],true);r.skill=[1.015,1.0,.985,.965,.945][i]*CO.sk*[CO.ez,1,CO.hd][G.lv];o.push(r)}
+ if(mode==='race'){const o=[];for(let i=0;i<5;i++){const k=i===4&&G.pick!==BK?BK:(G.pick+1+i)%BK,p=PAINT[k].filter(x=>!(k===G.pick&&x===CD[k].paint));const r=mkRacer(k,p[(i/CD.length|0)%p.length===0&&k!==G.pick?0:(1+i)%p.length],NAMES[i],true);r.skill=[1.015,1.0,.985,.965,.945][i]*CO.sk*[CO.ez,1,CO.hd][G.lv];o.push(r)}
   o.forEach((r,i)=>{r.s=START-8-i*8;r.d=(i%2?1:-1)*HW*.42;r.lane=r.d});G.cars.push(...o);me.s=START-8-5*8;me.d=HW*.42}
  else{me.s=START-10;me.d=0;const b=store.get(BK_()+'ghost',null);if(b&&CD[b.k]&&b.p?.length>9){ghost=mkRacer(b.k,'#9fd8ff','前の自分',true);ghost.p=b.p;ghost.c.g.visible=true;ghost.c.m.transparent=true;ghost.c.m.fragmentShader=bodyF.replace('void main(){','void main(){if(mod(floor(gl_FragCoord.x)+floor(gl_FragCoord.y),2.)<.5)discard;')}}
  rec=[];for(const r of G.cars){r.v=0;place(r,0)}snapCam();G.rank=G.cars.length;wrong=0}
@@ -339,7 +411,7 @@ function place(r,dt){fr(r.s,FR);const p=[FR.x-FR.fz*r.d,FR.y,FR.z+FR.fx*r.d],a=r
  // ばねと油：横の力で外へ傾き、加速で尻が沈み、ぶつかると揺れる
  const S=r.d0.soft||1,g=CO.A/20;const tr=clamp((r.ay||0)/g*.0034*S,-.085,.085),tp=clamp(-(r.pw||0)*.0030*S,-.045,.05);r.rl??=0;r.pt??=0;r.rv??=0;r.pv??=0;r.by??=0;r.bv??=0;
  r.rv+=(r.hx||0)*1.1;r.pv+=(r.hz||0)*.5;r.hx=r.hz=0;const h=Math.min(dt,.03);r.rv+=((tr-r.rl)*150-r.rv*9)*h;r.rl=clamp(r.rl+r.rv*h,-.14,.14);r.pv+=((tp-r.pt)*170-r.pv*10)*h;r.pt=clamp(r.pt+r.pv*h,-.09,.09);
- const nz=r.v>3?(Math.sin(r.s*.9+r.k)+Math.sin(r.s*2.3)*.6+(r.wall?Math.sin(r.s*7)*2:0))*.05*Math.min(1,r.v/30):0;r.bv+=((-r.by)*260-r.bv*12+nz*20)*h;r.by+=r.bv*h;r.c.b.rotation.set(r.pt,0,r.rl);r.c.b.position.y=.012+clamp(r.by,-.03,.03);
+ const nz=r.v>3?(Math.sin(r.s*.9+r.k)+Math.sin(r.s*2.3)*.6+(r.wall?Math.sin(r.s*7)*2:0))*.05*Math.min(1,r.v/30):0;r.bv+=((-r.by)*260-r.bv*12+nz*20)*h;r.by+=r.bv*h;if(r.c.pose)r.c.pose(r,dt);else{r.c.b.rotation.set(r.pt,0,r.rl);r.c.b.position.y=.012+clamp(r.by,-.03,.03)}
  r.c.upd(dt,r.v,clamp((r.dl||0)*1.5,-.6,.6)/.42,r.brk||r.ab>.25||(!r.gas&&r.v>3),r.s,0);const f=r.c.fl[0];f.scale.setScalar(r.boost>0?1.0+Math.random()*.7:.01)}
 /* タイヤの跡 */
 const SKN=420,skP=new Float32Array(SKN*18),skC=new Float32Array(SKN*24),skG=new T.BufferGeometry();skG.setAttribute('position',new T.BufferAttribute(skP,3));skG.setAttribute('color',new T.BufferAttribute(skC,4));const skM=new T.Mesh(skG,new T.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,side:T.DoubleSide}));skM.frustumCulled=false;skM.renderOrder=1;scene.add(skM);let skI=0;
@@ -364,7 +436,7 @@ function wind(dt){const v=me.v;wM.material.opacity=clamp((v-52*CO.top)/60,0,.32)
 /* ---------- カメラ ---------- */
 const cs={yaw:0,sh:0,fov:60,x:0,xv:0,ax:0};const port=()=>innerHeight>innerWidth;
 function camAt(dt,snap){const v=me.v,big=me.c.q.H>1.6;const F=fr(me.s+CO.cy,{});const ya=Math.atan2(F.fx,F.fz)-(me.va*.62+me.yw*.22);let dy=ya-cs.yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));cs.yaw+=dy*(snap?1:1-Math.exp(-dt*CO.cl));const sx=Math.sin(cs.yaw),cz=Math.cos(cs.yaw);const P=me.c.g.position;cs.ax=lerp(cs.ax,me.pw,snap?1:1-Math.exp(-dt*3.2));
- const back=(port()?7.4:6.4)+(big?1.4:.2)+clamp(v/76,0,1.2)*.6+clamp(cs.ax*.055,-.75,.6)+(me.boost>0?.5:0);cs.bk=lerp(cs.bk||back,back,snap?1:1-Math.exp(-dt*5));const h=(big?3.0:2.2)+(port()?.45:0);
+ const back=(port()?7.4:6.4)+(big?1.4:me.c.q.bike?-1.15:.2)+clamp(v/76,0,1.2)*.6+clamp(cs.ax*.055,-.75,.6)+(me.boost>0?.5:0);cs.bk=lerp(cs.bk||back,back,snap?1:1-Math.exp(-dt*5));const h=(big?3.0:me.c.q.bike?1.95:2.2)+(port()?.45:0);
  cs.xv+=(-cs.x*160-cs.xv*13)*dt;cs.x+=cs.xv*dt;
  cam.position.set(P.x-sx*cs.bk-cz*cs.x,P.y+h,P.z-cz*cs.bk+sx*cs.x);const lim=HW-.6;const f=fr(me.s-cs.bk*.94,{});const dd=(cam.position.x-f.x)*-f.fz+(cam.position.z-f.z)*f.fx;if(Math.abs(dd)>lim){const e=dd-Math.sign(dd)*lim;cam.position.x+=f.fz*e;cam.position.z-=f.fx*e}const g=f.y+1.2;if(cam.position.y<g)cam.position.y=g;
  cs.sh=Math.max(0,cs.sh-dt*2.6);const j=cs.sh*cs.sh*.10+(v>60?(v-60)*.0006:0)+me.sl*.006;cam.position.x+=(Math.random()-.5)*j;cam.position.y+=(Math.random()-.5)*j;
@@ -406,7 +478,7 @@ function finish(){const t=me.ft;const R={t,rank:G.rank,mode:G.mode};if(G.mode===
 /* ---------- 音 ---------- */
 const LOOP=4770253/44100;
 const snd=(()=>{let ac,ma,fxb,nb,eng=null,riv,wd,sq,mg,ms=null,ech,ek=-1,buf={},gear=1,cut=0,pg=true,want=false,raw=null,wt=0,sc=null,hb,md,si=null;const B=['l','h'];
- const NM=CD.map(c=>c.id),BASE=[[100,210],[150,330],[130,300],[110,245],[155,350],[135,310],[250,640],[145,380],[110,290]],CYL=[30,20,30,30,20,20,10,20,15],RED=[7000,8200,9200,7800,8400,7600,8600,8800,6300];
+ const NM=CD.map(c=>c.id),BASE=[[100,210],[150,330],[130,300],[110,245],[155,350],[135,310],[250,640],[145,380],[110,290],[190,430]],CYL=[30,20,30,30,20,20,10,20,15,30],RED=[7000,8200,9200,7800,8400,7600,8600,8800,6300,13200];
  const get=async(n,f)=>{if(buf[n])return buf[n];const a=await again(()=>fetch(f).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}));return buf[n]=await new Promise((r,j)=>{const p=ac.decodeAudioData(a,r,j);p?.catch?.(j)})};
  const loop=(b,dst,g=0)=>{const s=ac.createBufferSource(),v=ac.createGain();s.buffer=b;s.loop=true;v.gain.value=g;s.connect(v);v.connect(dst);s.start(0,Math.random()*b.duration*.8);return{s,v}};
  const init=()=>{if(ac)return;ac=window.AC_||new(window.AudioContext||window.webkitAudioContext)();ma=ac.createGain();ma.gain.value=G.sound?1:0;const cp=ac.createDynamicsCompressor();cp.threshold.value=-10;cp.ratio.value=6;ma.connect(cp);{const a=ac.createGain(),w=ac.createWaveShaper(),c=new Float32Array(2049);a.gain.value=.4;for(let i=0;i<2049;i++)c[i]=Math.tanh((i/1024-1)*2.5)*.98;w.curve=c;cp.connect(a);a.connect(w);w.connect(ac.destination)}hb=ac.createGain();hb.gain.value=1.5;hb.connect(ma);md=ac.createGain();md.connect(ma);fxb=ac.createGain();fxb.connect(ma);ech=ac.createGain();ech.gain.value=0;const d1=ac.createDelay(.3),d2=ac.createGain();d1.delayTime.value=.071;d2.gain.value=.52;fxb.connect(ech);ech.connect(d1);d1.connect(d2);d2.connect(d1);d1.connect(ma);

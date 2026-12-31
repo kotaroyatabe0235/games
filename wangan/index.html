@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8"><title>湾岸スプリント</title>
-<script data-ban>(()=>{const V='4930a3be',K='ban:'+location.pathname.replace(/[^/]*$/,'');let used=false;for(const e of['pointerdown','keydown'])addEventListener(e,()=>{used=true},{capture:true,passive:true});
+<script data-ban>(()=>{const V='f8a17ae8',K='ban:'+location.pathname.replace(/[^/]*$/,'');let used=false;for(const e of['pointerdown','keydown'])addEventListener(e,()=>{used=true},{capture:true,passive:true});
 const get=(s,k)=>{try{return s.getItem(k)}catch{return null}},put=(s,k,v)=>{try{s.setItem(k,v)}catch{}};
 const check=async()=>{try{const r=await fetch('ban.json?'+Date.now(),{cache:'no-store'});if(!r.ok)return;const b=await r.json(),now=JSON.stringify(b.f),old=get(localStorage,K);if(b.v===V&&(!old||old===now)){put(localStorage,K,now);return}
 const o=JSON.parse(old||'{}'),L=Object.keys(b.f).filter(f=>/html$/.test(f)?b.v!==V:old&&o[f]&&o[f]!==b.f[f]).map(f=>f==='index.html'?'./':f);
@@ -102,6 +102,7 @@ const CD=[
  {id:'sup',name:'赤いスーパーカー',ex:'イタリア風で平たい。エンジンは座席の後ろ。高い声で一気に伸びる',paint:'#b80c14',top:75.9,acc:1.11,grip:1.05,drift:.88,m:1.45,rwd:.8,soft:.7,w:[5,5,4,2]},
  {id:'rr',name:'ドイツの丸目スポーツ',ex:'エンジンがいちばん後ろ。曲がりがいちばん得意',paint:'#b4bac1',top:75.2,acc:1.06,grip:1.07,drift:.95,m:1.42,rwd:.9,soft:.8,w:[4,4,5,3]},
  {id:'mus',name:'アメリカンマッスル',ex:'太い音で、まっすぐが速い。カーブは大味で、よく流れる',paint:'#d8560e',top:75.8,acc:1.13,grip:.96,drift:1.18,m:1.7,rwd:1,soft:1.15,w:[5,5,2,5]}];
+CD.push({id:'bike',name:'青緑のバイク',ex:'とにかく軽い。加速はいちばんだけど、ぶつかると弾かれる',paint:'#0a9c94',top:75.9,acc:1.24,grip:1.01,drift:.9,m:.62,rwd:.5,soft:.8,w:[5,5,4,2]});
 const KS=[
  {f:'wangan',id:'',n:'首都高 台場線・湾岸線',e:'東京。汐留から大きな吊り橋を渡って、海ぞいの湾岸線へ',c:'地図 <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a> <br>建物 国土交通省 PLATEAU <br>海岸線 国土地理院 標高タイル を加工'},
  {f:'touge',id:'y.',n:'第一いろは坂',e:'栃木・日光。紅葉の下り坂、ヘアピンが12個',c:'地図 <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a> <br>地形 国土地理院 標高タイル を加工'},
