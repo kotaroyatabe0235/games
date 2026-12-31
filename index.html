@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8"><title>games</title>
-<script data-ban>(()=>{const V='5cf67cd0',K='ban:'+location.pathname.replace(/[^/]*$/,'');let used=false;for(const e of['pointerdown','keydown'])addEventListener(e,()=>{used=true},{capture:true,passive:true});
+<script data-ban>(()=>{const V='368c726c',K='ban:'+location.pathname.replace(/[^/]*$/,'');let used=false;for(const e of['pointerdown','keydown'])addEventListener(e,()=>{used=true},{capture:true,passive:true});
 const get=(s,k)=>{try{return s.getItem(k)}catch{return null}},put=(s,k,v)=>{try{s.setItem(k,v)}catch{}};
 const check=async()=>{try{const r=await fetch('ban.json?'+Date.now(),{cache:'no-store'});if(!r.ok)return;const b=await r.json(),now=JSON.stringify(b.f),old=get(localStorage,K);if(b.v===V&&(!old||old===now)){put(localStorage,K,now);return}
 const o=JSON.parse(old||'{}'),L=Object.keys(b.f).filter(f=>/html$/.test(f)?b.v!==V:old&&o[f]&&o[f]!==b.f[f]).map(f=>f==='index.html'?'./':f);
@@ -40,7 +40,7 @@ main{display:grid;gap:26px;max-width:1500px;margin:auto}
 <a class="g y" href="robo/"><span class="f"><img src="btn-robo.jpg" alt=""><span class="c"><span><b>鉄と重油</b><small>油とサビにまみれた機体を組んで、全10ステージの依頼をこなす。1対1のアリーナもある。</small></span><span class="go">出撃</span></span></span></a>
 <a class="g b" href="akari/"><span class="f"><img src="btn-akari.jpg" alt=""><span class="c"><span><b>五つの灯</b><small>銀の髪の剣士が、五つの灯をさがして、姫を迎えにゆく。全5面。</small></span><span class="go">旅立つ</span></span></span></a>
 <a class="g r" href="wangan/"><span class="f"><img src="btn-wangan.jpg" alt=""><span class="c"><span><b>湾岸スプリント</b><small>首都高、いろは坂、東海北陸道を6台で競う。海外の車もパトカーもいる。</small></span><span class="go">走る</span></span></span></a>
-<a class="g" href="hoshi/"><span class="f"><img src="btn-hoshi.jpg" alt=""><span class="c"><span><b>星が落ちる前に</b><small>全8話の空戦。武装を選んで、僚機と出撃する。</small></span><span class="go">出撃</span></span></span></a>
+<a class="g" href="hoshi/"><span class="f"><img src="btn-hoshi.jpg" alt=""><span class="c"><span><b>星が落ちる前に</b><small>全10話の空戦。武装を選んで、僚機と出撃する。</small></span><span class="go">出撃</span></span></span></a>
 <a class="g v" href="inseki/"><span class="f"><img src="btn-inseki.jpg" alt=""><span class="c"><span><b>うちに隕石</b><small>カメラの前で1ステージ3分。たたいて、けって、よけて、走って、ボスをなぐる。全5ステージ。座っても遊べる。</small></span><span class="go">守る</span></span></span></a>
 <a class="g y" href="noutore/"><span class="f"><img src="btn-noutore.jpg" alt=""><span class="c"><span><b>脳トレ</b><small>見る、読む。1日5分の練習。</small></span><span class="go">始める</span></span></span></a>
 <a class="g s" href="saa/"><span class="f"><img src="btn-saa.jpg" alt=""><span class="c"><span><b>SAA対策</b><small>1日ぶんずつの問題演習と、単語帳と、AWSを組み立てるパズルと、1本1分のアニメ146本。</small></span><span class="go">見る</span></span></span></a>
