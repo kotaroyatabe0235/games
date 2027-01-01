@@ -2,7 +2,7 @@
    知っている鍵だけを読み書きする。脳トレの家とのつなぎ（noutore-k）、休憩の残り、版の控えには触らない。
    合わせても、今ある記録は消さない。「やってない」と「やった」がぶつかったら、いつも「やった」を残す（2027/1/1 本人）。ゲームの記録の形を変えたら、下の RULES も直す */
 (()=>{
-const APPS=[['kaitai','解体屋','タスク名も入る'],['densha','各駅停車'],['kaisou','壊走'],['robo','鉄と重油'],['akari','五つの灯'],['shuto','湾岸スプリント'],['hoshi','星が落ちる前に'],['inseki','うちに隕石'],['noutore','脳トレ'],['saa','SAA対策'],['hamigaki','ばいきん ばいばい']];
+const APPS=[['kaitai','解体屋','タスク名も入る'],['yuenchi','丘の上遊園地'],['densha','各駅停車'],['kaisou','壊走'],['robo','鉄と重油'],['akari','五つの灯'],['shuto','湾岸スプリント'],['hoshi','星が落ちる前に'],['inseki','うちに隕石'],['noutore','脳トレ'],['saa','SAA対策'],['hamigaki','ばいきん ばいばい']];
 const num=Number.isFinite,obj=x=>x&&typeof x==='object'&&!Array.isArray(x)?x:{},arr=x=>Array.isArray(x)?x:[],J=s=>{try{return JSON.parse(s)}catch(e){return null}},big=(a,b)=>num(a)?num(b)?Math.max(a,b):a:b;
 /* ことばの記録に、画面を書きかえる字を持ちこませない（解体屋は自分で防いでいるので、そのまま） */
 const wash=x=>typeof x==='string'?x.replace(/[<>&"'`]/g,''):Array.isArray(x)?x.map(wash):x&&typeof x==='object'?Object.fromEntries(Object.entries(x).filter(([k])=>k!=='__proto__').map(([k,v])=>[wash(k),wash(v)])):x;
@@ -46,6 +46,7 @@ const oldCar=d=>{if((J(d['shuto.kuruma'])||1)>=2)return;for(const k in d){if(/^s
 /* [鍵, アプリ, 合わせ方, そのままの文字か]。上から見て、はじめに合ったものを使う */
 const RULES=[
 [/^kaitai$/,'kaitai',kaitai],
+[/^yuen\.save$/,'yuenchi',(a,b)=>{const v=s=>{const w=obj(obj(s).w);return[w.goal|0,w.mo|0,w.tot|0]},x=v(a),y=v(b);if(!a||!b)return a||b;for(let i=0;i<3;i++)if(x[i]!==y[i])return y[i]>x[i]?b:a;return a}],[/^yuen\.oto$/,'yuenchi',keepA],[/^yuen\.skip$/,'yuenchi',keepA,1],
 [/^densha\.rec$/,'densha',(a,b)=>both(a,b,big)],[/^densha\.cfg$/,'densha',keepA],[/^densha\.(oto|koe)$/,'densha',keepA,1],
 [/^kaisou\.rec3$/,'kaisou',kaisouRec],[/^kaisou\.dex$/,'kaisou',(a,b)=>both(a,b,big)],[/^kaisou\.tour$/,'kaisou',tour],[/^kaisou\.(st|car|lv|md|tp|kyoku)$/,'kaisou',keepA,1],
 [/^robo\.rec$/,'robo',robo],[/^robo\.kumi$/,'robo',keepA],
