@@ -278,7 +278,7 @@ function eki(){const wh=[1,1,1],cB=lin([30,150,214]),FL=[[.98,1.0,1.02],[.9,.9,.
    if(s+6<a1){for(const u of kd?[-.8,-.4,0,.4,.8]:[-.92,-.46,-.23,0,.23,.46,.92])rod(col,at(s,m+u*w,RH(u)-.06),at(s+6,mid(fr(s+6))+u*half(fr(s+6)),RH(u)-.06),u%.46?.07:.10,cF,.5);
     for(const u of kd?[-.55,.55]:[-.66,.66]){const h=RH(u)-.42;col.box(...at(s+3,m+u*w,h+.06),hx,hz,.22,.06,4.7,cW,.8);col.box(...at(s+3,m+u*w,h),hx,hz,.07,.06,4.5,[.97,.98,1],2.5)}rod(col,at(s,m+w*.30,RH(.3)-.32),at(s+6,m+w*.30,RH(.3)-.32),.20,lin([120,122,120]),.5,.08)}
    if(ci%5===2){const q=at(s+3,m,.42);col.box(...q,hx,hz,.9,.08,2.4,lin([70,92,120]),.8);col.box(q[0],q[1]-.24,q[2],hx,hz,.6,.4,2.2,cD,.4)}
-   if(ci%9===4){const q=at(s+3,m,.94);col.box(...q,hx,hz,.8,1.88,1.15,si===1?lin([70,150,60]):lin([225,232,236]),.7);col.box(...at(s+3,m,1.24),hx,hz,.84,.85,1.0,[.75,.85,.95],1.5);col.box(...at(s+3,m,.55),hx,hz,.84,.2,.9,[.05,.05,.06],.5)}
+   if(ci%9===4){const q=at(s+3,m,.94);col.box(...q,hx,hz,.8,1.88,1.15,lin([225,232,236]),.7);col.box(...at(s+3,m,1.24),hx,hz,.84,.85,1.0,[.75,.85,.95],1.5);col.box(...at(s+3,m,.55),hx,hz,.84,.2,.9,[.05,.05,.06],.5)}
    if(ci%4===1){const tt=tate||(tate=mSign(tateT(st))),o=kd?m:m-w*.46,o2=kd?m:m+w*.46;for(const[q,e]of[[o,-1],[o2,1]]){const x=new T.Mesh(new T.PlaneGeometry(.2,1.06),tt);x.position.set(...at(s,q+e*.125,1.65));x.rotation.y=Math.atan2(f.rx*e,f.rz*e);S.add(x)}}}
   // 吊りの電光の板。2つの線の分を左右にならべる
   {const NO=[['3','4','2','1'],['2','1','3','4'],['5','6','4','3']][si],V=pi?[[NO[2],'山手線','#8cc63f','上野・池袋方面',si===0?'上野・田端方面　次発':'秋葉原・上野方面　次発'],[NO[3],'京浜東北線','#22a7e0','上野・大宮方面','普通　大宮']]:[[NO[0],'山手線','#8cc63f','東京・品川方面',si===2?'品川・渋谷方面　次発':'東京・品川方面　次発'],[NO[1],'京浜東北線','#22a7e0','品川・横浜方面','普通　大船']],mt=V.map(v=>mSign(annT(...v))),de=mSign(deT([['電気街口'],['北口'],['丸の内口']][si][0]));
@@ -437,13 +437,15 @@ class Train{constructor(t,band,o={}){this.t=t;this.rev=o.rev;this.n=o.n||CN;this
 
 /* ---------- 運転：1本のハンドル。P5〜切〜B8〜非常 ---------- */
 const NT=['非常','B8','B7','B6','B5','B4','B3','B2','B1','切','P1','P2','P3','P4','P5'],NZ=9;   // 番号 9 が「切」
-const LVS=[{n:'やさしい',ok:40,p:1,t:8,pos:6,g:1},{n:'ふつう',ok:60,p:1,t:4,pos:3,g:1},{n:'むずかしい',ok:75,p:1,t:2,pos:2,g:0}];
+const LVS=[{n:'やさしい',ok:40,p:1,t:8,pos:8,pit:.5,kd:.5,od:1,g_:'採点があまい',g:1},{n:'ふつう',ok:60,p:1,t:4,pos:5,pit:.35,kd:1,od:2,g_:'ふつうの採点',g:1},{n:'むずかしい',ok:75,p:1,t:2,pos:3,pit:.2,kd:1.5,od:3,g_:'採点がきびしい',g:0}];
 /* 制限速度（km/h）。カーブと駅の前後 */
-const LIM=[[0,65],[ST[0].go+15,65],[ST[0].go+290,75],[ST[1].go+15,75],[ST[1].go+150,90],[ST[2].go-420,75],[ST[2].go-160,60]],limAt=s=>{let v=65;for(const[a,b]of LIM)if(s>=a)v=b;return v};
+const LIM=[[0,65],[ST[0].go+15,65],[ST[0].go+290,75],[ST[1].go-262,65],[ST[1].go+15,75],[ST[1].go+150,90],[ST[2].go-420,75],[ST[2].go-262,65]],limAt=s=>{let v=65;for(const[a,b]of LIM)if(s>=a)v=b;return v};
 /* 時刻表：発車と到着（秒）。DEP[i]＝駅iの発車、ARR[i]＝駅iの到着 */
 const DEP=[20,125,0],ARR=[0,95,225];
 const G={st:'menu',s:ST[0].go,v:0,a:0,n:NZ-4,f:0,door:1,dk:1,at:0,nx:1,clk:0,back:0,lv:1,sc:[],pen:0,over:0,hardB:0,jk:0,slip:0,atc:0,pre:0,msg:'',mt:0,wipe:0,auto:0,run:0,eb:0};
-const reset=(i=0)=>{Object.assign(G,{s:ST[i].go,v:0,a:0,n:NZ-4,f:0,door:1,dk:1,at:i,nx:i+1,clk:i?DEP[i]-22:0,back:0,pen:0,over:0,hardB:0,jk:0,slip:0,atc:0,pre:0,eb:0,run:0,wait:0});if(!i)G.sc=[];else G.sc.length=i-1};
+/* 運転の乱暴さ：急な加速、急にかけたブレーキ、強いブレーキ、非常、停まるときの衝撃 */
+const ARA=()=>({ka:0,bu:0,br:0,eb:0,st:0}),clr=()=>Object.assign(G,{ar:ARA(),over:0,pen:0,early:0,bk:0,ja:0,jb:0,tb:0,te:0});
+const reset=(i=0)=>{Object.assign(G,{ar:ARA(),early:0,bk:0,ja:0,jb:0,tb:0,te:0,s:ST[i].go,v:0,a:0,n:NZ-4,f:0,door:1,dk:1,at:i,nx:i+1,clk:i?DEP[i]-22:0,back:0,pen:0,over:0,hardB:0,jk:0,slip:0,atc:0,pre:0,eb:0,run:0,wait:0});if(!i)G.sc=[];else G.sc.length=i-1};
 const adh=()=>WEAS[WEA].snow?.76:WEAS[WEA].rain?.86:1;
 /* 1コマ分（dt秒）進める。加速度は m/s2 */
 const drive=dt=>{const n=G.n,k=G.v*3.6,ad=adh();let want=0;const lim=limAt(G.s);
@@ -455,13 +457,28 @@ const drive=dt=>{const n=G.n,k=G.v*3.6,ad=adh();let want=0;const lim=limAt(G.s);
  const pw=want>0?1.5:want<0?2.2:2.6,f0=G.f;G.f+=(want-G.f)*(1-Math.exp(-dt*pw));
  const q=ME.at(G.s),res=G.v>.02?.012+.0000062*k*k:0;let a=G.f-(G.v>.02?res:0);const dir=G.back?-1:1;
  if(G.v<=0&&a<=0)a=0;const v0=G.v;G.v=Math.max(0,G.v+a*dt);G.a=(G.v-v0)/dt;G.s+=(v0+G.v)/2*dt*dir;
- const jk=Math.abs(G.f-f0)/dt;if(G.v>.3&&jk>.62)G.jk+=dt*(jk-.62);if(v0>0&&G.v===0){G.shock=Math.max(0,-a-.52);if(G.shock)G.jk+=G.shock*1.5;}
- if(eb&&G.v>1)G.hardB+=dt;if(G.v>0&&k>lim+.8)G.over+=dt;if(G.v===0&&G.eb)G.eb=0};
-/* 停車の採点：停止位置40・時刻30・乗り心地20・安全10 */
-const judge=()=>{const i=G.nx,L=LVS[G.lv],e=G.s-ST[i].go,ae=Math.abs(e),dt=G.clk-ARR[i],late=Math.abs(dt);const p=Math.round(40*cl(1-Math.max(0,ae-.25)/L.pos)),t=Math.round(30*cl(1-Math.max(0,late-L.t)/(L.t*5+5))),c=Math.round(20*cl(1-G.jk*.55-G.hardB*.6)),a=Math.max(0,Math.round(10-G.over*2-G.pen)),s=p+t+c+a;return{i,e,dt,p,t,c,a,s,ok:s>=L.ok,need:L.ok}};
+ const jr=(G.f-f0)/dt,A=G.ar;if(!G.back){if(want>0&&G.f>0&&jr>1.15){if(!G.ja)A.ka++;G.ja=1}else if(jr<.4)G.ja=0;if(!eb&&!G.atc){if(want<0&&G.f<0&&jr<-1.45&&G.v>1){if(!G.jb)A.bu++;G.jb=1}else if(jr>-.5)G.jb=0;if(G.f<-.93&&G.v>2){if((G.tb+=dt)>.4&&G.tb-dt<=.4)A.br++}else G.tb=0}if(eb&&G.v>1){if(!G.te)A.eb++;G.te=1}else if(!eb)G.te=0}if(v0>0&&G.v===0&&!eb&&!G.back)A.st=Math.max(A.st,Math.min(8,Math.round(Math.max(0,-a-.52)*14)));
+ if(G.v>0&&k>lim+.8)G.over+=dt;if(G.v===0&&G.eb)G.eb=0};
+/* 停車の採点：停止位置40・時刻30・ていねいさ20・安全10 */
+/* pit まではぴったりで満点。範囲の中なら、離れるほど 32点から16点まで。kd＝乱暴な運転の引き方、od＝速度超過1秒の引き方 */
+const judge=()=>{const i=G.nx,L=LVS[G.lv],e=G.s-ST[i].go,ae=Math.abs(e),dt=G.clk-ARR[i],late=Math.abs(dt);const p=ae<=L.pit?40:Math.round(mix(32,16,cl((ae-L.pit)/(L.pos-L.pit)))),t=Math.round(30*cl(1-Math.max(0,late-L.t)/(L.t*5+5))),A=G.ar,w=[['急な加速',A.ka,2],['急にかけたブレーキ',A.bu,2],['強すぎるブレーキ',A.br,4],['非常ブレーキ',A.eb,8]].filter(x=>x[1]).map(([n,k,d])=>[`${n} ${k}回`,Math.ceil(k*d*L.kd)]),c=(A.st&&w.push([`停まるときの衝撃${A.st>5?'が大きい':A.st>2?'':'が少し'}`,Math.ceil(A.st*L.kd)]),Math.max(0,20-w.reduce((a,x)=>a+x[1],0))),a=Math.max(0,Math.round(10-G.over*L.od-G.pen)),s=p+t+c+a;const z=[];if(G.over>=.5)z.push(`速度の出しすぎ ${Math.round(G.over)||1}秒`);if(G.early)z.push('発車が早い');if(G.bk)z.push('下がって直した');return{i,e,dt,p,t,c,a,s,w,z,ok:s>=L.ok,need:L.ok}};
 /* お手本の運転（試験とメニューの背景） */
-const pilot=()=>{if(G.door||G.dk>.02)return;const d=ST[G.nx].go-G.s,k=G.v*3.6,bk=.60,lim=limAt(G.s);let lo=lim;for(const[a,b]of LIM)if(a>G.s&&b<lim){const w=Math.sqrt((b/3.6)**2+2*.5*Math.max(0,a-G.s-12))*3.6;lo=Math.min(lo,w)}
+const pilot=dt=>{const n0=G.n;pilot_();if(G.n>NZ&&G.n>n0){G.n=Math.max(NZ,n0);if((G.pw=(G.pw||0)+(dt||1/60))>.22){G.pw=0;G.n++}}};const pilot_=()=>{if(G.door||G.dk>.02)return;const d=ST[G.nx].go-G.s,k=G.v*3.6,bk=.60,lim=limAt(G.s);let lo=lim;for(const[a,b]of LIM)if(a>G.s&&b<lim){const w=Math.sqrt((b/3.6)**2+2*.5*Math.max(0,a-G.s-12))*3.6;lo=Math.min(lo,w)}
  if(d<.10){G.n=NZ-4;G.brk=0;return}if(d>40&&G.v<3)G.brk=0;const vb=Math.sqrt(2*bk*Math.max(0,d-.05))*3.6,go=Math.min(lo-3,vb);if(vb<=lo-3&&k>vb*.96-.4||G.brk){G.brk=1;const need=G.v*G.v/2/Math.max(.05,d-.02);let n=cl(Math.round(need/.137+(k<6?-.45:0)),0,7);if(k<2.4)n=cl(Math.round(need/.137),1,2);if(d>1.2&&k<4)n=k<3?0:1;if(d>1.2&&k<2.2){G.n=NZ+1;return}G.n=NZ-n;if(G.v===0&&d>.6){G.brk=0;G.n=NZ+1}}else G.n=k<go-4?NZ+5:k>go+1?NZ-2:NZ;if(G.v===0&&d<1)G.brk=0};
+
+
+/* ---------- 信号と制限の標識。出発信号は発車の時刻まで赤。次の信号が赤なら、手前は黄 ---------- */
+const SGS=[[0,35,'出発'],[0,325,'閉そく'],[1,-262,'場内'],[1,35,'出発'],[1,320,'閉そく'],[1,660,'閉そく'],[2,-262,'場内'],[2,35,'出発']].map(([i,d,n])=>({i,n,s:ST[i].go+d,c:'',m:null}));
+const SGC={g:['進行','#2ee68a'],y:['注意','#ffc928'],r:['停止','#ff4a36']};
+const sgAs=q=>{if(G.s>q.s)return'r';const dep=i=>i<ST.length-1&&G.clk>=DEP[i]-1.5&&G.at!==null&&G.at===i||G.at===null&&G.nx>i||i<ST.length-1&&G.at===null&&G.nx===i&&G.clk>=DEP[i]-1.5?'g':'r';return q.n==='出発'?dep(q.i):q.n==='場内'?(dep(q.i)==='r'?'y':'g'):'g'};
+const sgNext=()=>SGS.find(q=>q.s>G.s);
+let SGM=null;const sgStep=()=>{for(const q of SGS){const c=sgAs(q);if(c!==q.c){q.c=c;q.m.material=SGM[c]}}};
+function shingo(){const B=new Bld,cP=lin([128,136,138]),cK=[.018,.02,.022],O=1.95;
+ SGM=Object.fromEntries(['g','y','r'].map(k=>[k,mSign(can(128,320,g=>{g.fillStyle='#090b0c';g.fillRect(0,0,128,320);[['y',62],['r',160],['g',258]].forEach(([c,y])=>{const on=c===k;if(on){const r=g.createRadialGradient(64,y,20,64,y,62);r.addColorStop(0,SGC[c][1]);r.addColorStop(1,'#090b0c');g.fillStyle=r;g.fillRect(0,y-62,128,124)}g.fillStyle=on?SGC[c][1]:'#1b2022';g.beginPath();g.arc(64,y,38,0,7);g.fill();if(on){g.fillStyle='#ffffffb0';g.beginPath();g.arc(64,y,20,0,7);g.fill()}})},{cl:1}))]));
+ const put=(s,h,W,H,m)=>{const q=ME.at(s),x=q.x+q.hz*O,z=q.z-q.hx*O,me=new T.Mesh(new T.PlaneGeometry(W,H),m);B.box(x+q.hx*.07,q.y+h,z+q.hz*.07,q.hx,q.hz,W+.08,H+.08,.1,cK,.3);B.box(x+q.hx*.1,q.y+h/2,z+q.hz*.1,q.hx,q.hz,.1,h,.1,cP,.4);me.position.set(x,q.y+h,z);me.rotation.y=Math.atan2(-q.hx,-q.hz);S.add(me);return me};
+ for(const q of SGS)q.m=put(q.s,4.75,.62,1.55,SGM.r);
+ LIM.forEach(([a,b],i)=>{if(i&&b!==LIM[i-1][1])put(a,2.5,.62,.72,mSign(can(128,148,g=>{g.fillStyle='#ffd21a';g.fillRect(0,0,128,148);g.lineWidth=7;g.strokeStyle='#14120a';g.strokeRect(7,7,114,134);g.fillStyle='#14120a';g.textAlign='center';g.textBaseline='middle';g.font='900 82px "Helvetica Neue",Arial';g.fillText(b,64,79)},{cl:1})))});
+ const m=new T.Mesh(B.geo(),mCol);m.castShadow=true;S.add(m)}
 
 /* ---------- 音：ぜんぶ計算で作る ---------- */
 const SND=(()=>{let A,mas,L={},on=1,vo=1,ns;try{on=localStorage['densha.oto']==='0'?0:1;vo=localStorage['densha.koe']==='0'?0:1}catch(e){}
@@ -531,7 +548,8 @@ const LS={g:(k,d)=>{try{return JSON.parse(localStorage['densha.'+k])??d}catch(e)
 let CFG=Object.assign({lv:1,tod:'hiru',wea:'hare'},LS.g('cfg',{})),wpA=0,wpT=0,WI=0,mst=0;if(!TODS[CFG.tod])CFG.tod='hiru';if(!WEAS[CFG.wea])CFG.wea='hare';if(!LVS[CFG.lv])CFG.lv=1;TOD=CFG.tod;WEA=CFG.wea;
 const mode=m=>{G.st=m;document.body.dataset.m=m},say=(t,s=2.6)=>{$('#ms').textContent=t;$('#ms').classList.add('on');mst=s};
 const segs=()=>document.querySelectorAll('.sg').forEach(e=>{const k=e.dataset.k,o=k==='lv'?LVS.map((l,i)=>[i,l.n]):k==='tod'?Object.entries(TODS).map(([a,b])=>[a,b.n]):k==='wea'?Object.entries(WEAS).map(([a,b])=>[a,b.n]):[['o','すべての音'],['k','車内の放送']];e.innerHTML='';for(const[v,t]of o){const b=document.createElement('button'),on=k==='oto'?(v==='o'?SND.on:SND.vo):CFG[k]===v;b.textContent=k==='oto'?t+(on?' オン':' オフ'):t;b.className=on?'on':'';b.setAttribute('aria-pressed',!!on);b.dataset.v=v;b.onclick=()=>{if(k==='oto')v==='o'?SND.tog():SND.togV();else{CFG[k]=v;LS.s('cfg',CFG);if(k==='tod')TOD=v;if(k==='wea'){WEA=v;WI=v==='ame'||v==='yuki'?1:0}}segs();rec()};e.append(b)}});
-const rec=()=>{const r=LS.g('rec',{})[CFG.lv];$('#rc').textContent=r?`${LVS[CFG.lv].n}の最高 ${r}点`:''};
+const lvT=()=>{const l=LVS[CFG.lv];$('#lx').textContent=`${l.g_}。停車は前後${l.pos}mまで、合格は${l.ok}点から`};
+const rec=()=>{lvT();const r=LS.g('rec',{})[CFG.lv];$('#rc').textContent=r?`${LVS[CFG.lv].n}の最高 ${GR(r)}　${r}点`:''};
 /* ハンドル：上が非常ブレーキ、下が力行 */
 const hd=$('#hd'),hc=hd.firstChild;let hk='';const hdDraw=()=>{const w=hd.clientWidth,h=hd.clientHeight;if(!w)return;const k=[w,h,G.n,G.auto].join();if(k===hk)return;hk=k;const D=2;if(hc.width!==w*D||hc.height!==h*D){hc.width=w*D;hc.height=h*D}const g=hc.getContext('2d');g.setTransform(D,0,0,D,0,0);g.clearRect(0,0,w,h);const y=i=>14+(h-28)*i/14;g.textBaseline='middle';g.font=`700 ${h<240?10.5:13}px "Helvetica Neue",Arial,"Hiragino Sans"`;g.fillStyle='#20292e';g.fillRect(w-42,8,16,h-16);for(let i=0;i<15;i++){const on=i===G.n;g.fillStyle=i===0?'#ff6a50':i<NZ?'#8fcdf5':i>NZ?'#ffd24a':'#fff';g.globalAlpha=on?1:.72;g.textAlign='right';g.fillText(NT[i],w-54,y(i));g.fillRect(w-49,y(i)-1,6,2)}g.globalAlpha=1;const Y=y(G.n);g.fillStyle='#0008';g.beginPath();g.roundRect(w-62,Y-9,60,24,8);g.fill();g.fillStyle=G.n===0?'#e8452c':G.n<NZ?'#2f86c4':G.n>NZ?'#e0a51e':'#d9dfe2';g.beginPath();g.roundRect(w-62,Y-13,60,24,8);g.fill();g.fillStyle='#0b1013';g.textAlign='center';g.font='800 14px "Helvetica Neue",Arial,"Hiragino Sans"';g.fillText(NT[G.n],w-32,Y)};
 const setN=n=>{n=cl(Math.round(n),0,14);if(n!==G.n){if(G.auto)return;G.n=n;SND.p('notch');if(n===0)SND.p('air',1.4);hd.setAttribute('aria-valuetext',NT[n])}};let hid=null,hy=0,hn=0;
@@ -543,27 +561,41 @@ $('#bv').onclick=view;$('#bh').onclick=()=>{SND.init();SND.p('horn')};$('#bi').o
 const KY=['asa','hiru','yuu','yoru'],KW=['hare','kumori','ame','yuki'];$('#bw').onclick=()=>{pause()};
 const pause=()=>{if(G.st!=='play')return;segs();mode('pause');SND.quiet();SND.hush()},resume=()=>{SND.init();mode('play');lt=0};$('#ps').onclick=pause;$('#re').onclick=resume;
 $('#rt').onclick=()=>begin(G.from);$('#qt').onclick=()=>menu();
-$('#dr').onclick=()=>{SND.init();if(G.act==='open')openD();else if(G.act==='shut')shutD();else if(G.act==='back'){G.back=1;G.pen+=2;say('うしろへ下がる。ゆっくり')}else if(G.act==='fwd'){G.back=0}};
-const openD=()=>{G.back=0;SND.p('open');G.door=1;if(G.at===null){const r=judge();G.sc[G.nx-1]=r;G.at=G.nx;G.nx++;show(r);G.wait=0;if(!r.ok||G.nx>=ST.length)G.end=4.2}},shutD=()=>{G.door=.5;SND.p('shut');G.sh=1.55};
-const show=r=>{mst=0;$('#ms').classList.remove('on');SND.p(r.ok?'ok':'ng');$('#sc').innerHTML=`<h3>${ST[r.i].n}</h3><div class="big ${r.ok?'ok':'ng'}">${r.s}<small> 点</small></div>${tbl([r])}`;$('#sc').classList.add('on');G.sct=5.5};
-const pos=e=>Math.abs(e)<.05?'ぴったり':`${(Math.abs(e)<10?Math.abs(e).toFixed(2):Math.round(Math.abs(e)))}m ${e>0?'行きすぎ':'手前'}`,tim=d=>Math.abs(d)<.5?'定刻':`${Math.round(Math.abs(d))}秒 ${d>0?'遅れ':'早い'}`;
-const tbl=a=>{const r=a[0];return`<table class="tb"><tr><td>停止位置</td><td>${pos(r.e)}</td><td>${r.p}</td></tr><tr><td>時刻</td><td>${tim(r.dt)}</td><td>${r.t}</td></tr><tr><td>乗り心地</td><td></td><td>${r.c}</td></tr><tr><td>安全</td><td></td><td>${r.a}</td></tr></table>`};
+$('#dr').onclick=()=>{SND.init();if(G.act==='open')openD();else if(G.act==='shut')shutD();else if(G.act==='back'){G.back=1;G.pen+=2;G.bk=1;say('うしろへ下がる。ゆっくり')}else if(G.act==='fwd'){G.back=0}};
+const openD=()=>{G.back=0;SND.p('open');G.door=1;if(G.at===null){const r=judge();G.sc[G.nx-1]=r;G.at=G.nx;G.nx++;clr();mst=0;$('#ms').classList.remove('on');SND.p(r.ok?'ok':'ng');G.wait=0;G.end=1.9}},shutD=()=>{G.door=.5;SND.p('shut');G.sh=1.55};
+const pos=e=>Math.abs(e)<=LVS[G.lv].pit?'ぴったり':`${(Math.abs(e)<10?Math.abs(e).toFixed(2):Math.round(Math.abs(e)))}m ${e>0?'行きすぎ':'手前'}`,tim=d=>Math.abs(d)<.5?'定刻':`${Math.round(Math.abs(d))}秒 ${d>0?'遅れ':'早い'}`;
+const tei=c=>c>=20?'とてもていねい':c>=15?'ていねい':c>=8?'少し乱暴':'乱暴';
+const tbl=r=>`<table class="tb"><tr><td>停止位置</td><td>${pos(r.e)}</td><td>${r.p}<u>/40</u></td></tr><tr><td>時刻</td><td>${tim(r.dt)}</td><td>${r.t}<u>/30</u></td></tr><tr><td>ていねいさ</td><td>${tei(r.c)}</td><td>${r.c}<u>/20</u></td></tr><tr><td>安全</td><td>${r.z.length?r.z.join('、'):'問題なし'}</td><td>${r.a}<u>/10</u></td></tr></table>${r.w.length?`<p class="wr">${r.w.map(([t,d])=>`<span>${t}　引く${d}</span>`).join('')}</p>`:''}`;
+/* 全区間の評価。平均点で S〜E */
+const GR=v=>v>=95?'S':v>=88?'A':v>=80?'B':v>=70?'C':v>=60?'D':'E',GRW={S:'非の打ちどころがない',A:'見事な運転',B:'よい運転',C:'まずまずの運転',D:'まだ伸びる',E:'終点には着いた'};
 const btn=(t,f,c='su')=>{const b=document.createElement(c==='a'?'a':'button');b.textContent=t;b.className=c==='go'?'go':'su';if(c==='a')b.href='../';else b.onclick=f;return b};
-const result=why=>{SND.quiet();SND.hush();const last=G.sc[G.sc.length-1],all=G.sc.length===ST.length-1&&G.sc.every(r=>r&&r.ok)&&!why,g=$('#rg');g.innerHTML='';const n=G.sc.filter(Boolean),avg=n.length?Math.round(n.reduce((a,r)=>a+r.s,0)/n.length):0;
- if(all){const R_=LS.g('rec',{}),old=R_[CFG.lv]||0,nw=avg>old;if(nw){R_[CFG.lv]=avg;LS.s('rec',R_)}$('#rh').textContent=avg>=95?'見事な運転':avg>=85?'よい運転':'終点まで運転できた';$('#ra').innerHTML=`<div class="big ok">${avg}<small> 点</small></div><small>${nw?old?`新記録（前は ${old}点）`:'はじめての記録':`最高 ${old}点`}</small>`;$('#rb').innerHTML=G.sc.map(r=>`<h3>${ST[r.i].n}　${r.s}点</h3>`+tbl([r])).join('');g.append(btn('もう一度',()=>begin(0),'go'),btn('最初の画面へ',menu),btn('トップへ戻る',0,'a'))}
- else{$('#rh').textContent='ここで交代';$('#ra').innerHTML=last&&!why?`<div class="big ng">${last.s}<small> 点</small></div><small>続けるには ${last.need}点</small>`:'<div class="big ng">0<small> 点</small></div>';$('#rb').innerHTML=why?`<p style="margin:0">${why}</p>`:`<h3>${ST[last.i].n}</h3>`+tbl([last]);g.append(btn(`${ST[G.from].n}からやり直す`,()=>begin(G.from),'go'),btn('最初の画面へ',menu),btn('トップへ戻る',0,'a'))}mode('res')};
+const scr=(m,h,a,b,bs)=>{SND.quiet();SND.hush();mst=0;$('#ms').classList.remove('on');$('#rh').innerHTML=h;$('#ra').innerHTML=a;$('#rb').innerHTML=b;$('#rg').replaceChildren(...bs);mode(m);$('#rs').scrollTop=0;bs[0].focus({preventScroll:true})};
+const again=()=>btn(`${ST[G.from].n}からやり直す`,()=>begin(G.from),'go'),tail=()=>[btn('最初の画面へ',menu),btn('トップへ戻る',0,'a')];
+/* 停車のあと：合格なら続ける、失格ならやり直す */
+const hyoka=r=>{const last=r.i===ST.length-1;if(G.auto&&r.ok){if(last)owari();return}
+ scr(r.ok?'ev':'res',`${ST[r.i].n}　<b class="st ${r.ok?'':'ng'}">${r.ok?'合格':'失格'}</b>`,`<div class="big ${r.ok?'ok':'ng'}">${r.s}<small> 点</small></div><small>合格は ${r.need}点から</small>${Math.abs(r.e)<=LVS[G.lv].pit?'<p class="pt">ぴったり停車！</p>':''}`,tbl(r),r.ok?[last?btn('全区間の評価を見る',owari,'go'):btn('運転を続ける',resume,'go')]:[again(),...tail()])};
+/* 途中で終わり */
+const result=why=>scr('res','<b class="st ng">失格</b>','<div class="big ng">0<small> 点</small></div>',`<p style="margin:0">${why}</p>`,[again(),...tail()]);
+/* 終点：全区間の評価 */
+const owari=()=>{const n=G.sc.filter(Boolean),av=f=>n.reduce((a,r)=>a+f(r),0)/n.length,avg=Math.round(av(r=>r.s)),R_=LS.g('rec',{}),old=R_[CFG.lv]||0,nw=avg>old,g=GR(avg),full=G.from===0;if(nw&&full){R_[CFG.lv]=avg;LS.s('rec',R_)}
+ const row=(t,f,m)=>`<tr><td>${t}</td>${n.map(r=>`<td>${f(r)}</td>`).join('')}<td class="gr ${GR(av(f)/m*100)}">${GR(av(f)/m*100)}</td></tr>`;
+ scr('res',`全区間の評価<small class="sb">${LVS[CFG.lv].n}　${ST[G.from].n}から${ST[ST.length-1].n}まで</small>`,`<div class="rk ${g}">${g}</div><div class="big2">${avg}<small> 点</small></div><small>${GRW[g]}</small><small class="bl">${!full?'記録は秋葉原から通したときだけ':nw?old?`新記録（前は ${old}点）`:'はじめての記録':`最高 ${GR(old)}　${old}点`}</small>`,`<table class="tb zz"><tr><td></td>${n.map(r=>`<td>${ST[r.i].n}</td>`).join('')}<td>評価</td></tr>${row('停止位置',r=>r.p,40)}${row('時刻',r=>r.t,30)}${row('ていねいさ',r=>r.c,20)}${row('安全',r=>r.a,10)}<tr class="go_"><td>合計</td>${n.map(r=>`<td>${r.s}</td>`).join('')}<td class="gr ${g}">${g}</td></tr></table>`,[btn('もう一度',()=>begin(0),'go'),...tail()])};
+/* 制限・信号・停まる範囲の表示 */
+const hudT=(q,v)=>{const e=$(q);if(e.textContent!==v)e.textContent=v},hud=(nx,dS,L)=>{const lim=limAt(G.s),n=LIM.find(([a,b])=>a>G.s&&b!==lim),k=G.v*3.6,far=n?Math.ceil((n[0]-G.s)/10)*10:0;hudT('#l1',String(lim));$('#l0').className=k>lim+.8?'ov':'';const sh=n&&far<=500;$('#l2').hidden=!sh;if(sh){hudT('#l3',String(n[1]));hudT('#l4',`あと${far}m`);$('#l2').className=n[1]<lim?k>n[1]?'dn ov':'dn':''}
+ sgStep();const q=sgNext(),c=q?q.c:'r';$('#l5').className=c;hudT('#l6',SGC[c][0]);hudT('#l7',q?`${q.n}信号 ${Math.ceil((q.s-G.s)/10)*10}m`:'');
+ const g=G.at===null&&nx&&dS<32&&dS>-30;document.body.classList.toggle('gz',!!g);if(g){const X=d=>cl((32-d)/46)*100,z=$('#g1').style,ok=Math.abs(dS)<=L.pos;z.left=X(L.pos)+'%';z.width=X(-L.pos)-X(L.pos)+'%';$('#g2').style.left=X(0)+'%';$('#g3').style.left=X(dS)+'%';$('#gz').classList.toggle('in',ok);hudT('#g4',Math.abs(dS)<=LVS[G.lv].pit?'ぴったり':ok?(dS>0?`停まってよい範囲　あと${dS.toFixed(1)}m`:`停まってよい範囲　${(-dS).toFixed(1)}m 行きすぎ`):dS>0?`停止位置まで ${dS.toFixed(1)}m`:`${(-dS).toFixed(1)}m 行きすぎ`)}};
 /* ---------- 進行 ---------- */
-let lt=0;const begin=i=>{G.auto=0;G.lv=CFG.lv;G.t0=CFG.tod;reset(i);G.from=i;G.end=0;G.act='';G.said=0;G.sh=0;G.mel=0;G.dep=0;G.warn=0;G.brk=0;$('#sc').classList.remove('on');PPL.forEach((p,k)=>{if(p.o0===undefined){p.o0=p.o;p.s0=p.s;p.t0=p.t}p.o=p.o0;p.s=p.s0;p.t=p.t0;p.w=0;p.gone=0;pplPut(k)});pplM.forEach(m=>m.instanceMatrix.needsUpdate=true);ST.forEach((_,k)=>gate(k,k===i?1:0));me_.doors(1);oy=op=0;camP.set(0,0,0);WI=WEAS[WEA].rain||WEAS[WEA].snow?1:0;$('#bi').classList.toggle('on',!!WI);if(!i)otSet();SND.init();mode('play');lt=0;SND.say(`この電車は、各駅にとまります。次は、${ST[G.nx].n}です。`)},menu=()=>{SND.quiet();SND.hush();mode('menu');segs();rec();reset(0);G.auto=0;G.dk=0;G.door=0;me_.doors(0)};
+let lt=0;const begin=i=>{G.auto=0;G.lv=CFG.lv;G.t0=CFG.tod;reset(i);G.from=i;G.end=0;G.act='';G.said=0;G.sh=0;G.mel=0;G.dep=0;G.warn=0;G.brk=0;PPL.forEach((p,k)=>{if(p.o0===undefined){p.o0=p.o;p.s0=p.s;p.t0=p.t}p.o=p.o0;p.s=p.s0;p.t=p.t0;p.w=0;p.gone=0;pplPut(k)});pplM.forEach(m=>m.instanceMatrix.needsUpdate=true);ST.forEach((_,k)=>gate(k,k===i?1:0));me_.doors(1);oy=op=0;camP.set(0,0,0);WI=WEAS[WEA].rain||WEAS[WEA].snow?1:0;$('#bi').classList.toggle('on',!!WI);if(!i)otSet();SND.init();mode('play');lt=0;SND.say(`この電車は、各駅にとまります。次は、${ST[G.nx].n}です。`)},menu=()=>{SND.quiet();SND.hush();mode('menu');segs();rec();reset(0);G.auto=0;G.dk=0;G.door=0;me_.doors(0)};
 $('#st').onclick=()=>{VW=0;begin(0)};
 addEventListener('keydown',e=>{if(e.target.closest?.('a')||e.metaKey||e.ctrlKey)return;const k=e.key.toLowerCase();if(G.st==='pause'&&k==='escape'){resume();return}if(G.st!=='play')return;const m={arrowup:()=>setN(G.n-1),arrowdown:()=>setN(G.n+1),q:()=>setN(G.n-1),a:()=>setN(G.n+1),s:()=>setN(NZ),' ':()=>setN(0),enter:()=>{if(!e.repeat&&!$('#dr').hidden)$('#dr').click()},h:()=>!e.repeat&&$('#bh').click(),v:()=>!e.repeat&&view(),w:()=>!e.repeat&&$('#bi').click(),escape:pause,p:pause}[k];if(m){e.preventDefault();SND.init();m()}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();SND.susp()}else SND.res()});
-const play=dt=>{G.clk+=dt;if(G.auto)pilot();const vb=G.v;drive(dt);if(vb>0&&G.v===0){SND.p('air',.8);if(G.back)G.back=0}
+const play=dt=>{G.clk+=dt;if(G.auto)pilot(dt);const vb=G.v;drive(dt);if(vb>0&&G.v===0){SND.p('air',.8);if(G.back)G.back=0}
  // ドア
  const tg=G.door===1?1:G.door===0?0:1;if(G.sh>0){G.sh-=dt;if(G.sh<=0)G.door=0}const o=G.dk;G.dk=cl(G.dk+cl(tg-G.dk,-dt*.62,dt*.62));if(o!==G.dk){const si=G.at??G.nx-1;me_.doors(sm(0,1,G.dk));gate(si,sm(0,1,G.dk))}if(G.at!==null&&G.door===1){if(G.dk>.8)G.wait+=dt;pplStep(G.at,G.dk,dt)}
  const nx=ST[G.nx],dS=nx?nx.go-G.s:0,L=LVS[G.lv];G.act='';
- if(G.end>0){G.end-=dt;if(G.end<=0){result();return}}
+ if(G.end>0){G.end-=dt;if(G.end<=0){hyoka(G.sc[G.at-1]);return}}
  else if(G.at!==null){const dp=DEP[G.at];if(G.door===1){if(!G.mel&&G.clk>dp-10&&G.wait>1.5){G.mel=1;SND.p('mel',G.at)}if(G.wait>4&&G.clk>dp-6)G.act='shut'}
-  if(G.door===0&&G.dk<.02){if(!G.dep){G.dep=1;say(G.clk>=dp-1.5?'出発進行':'発車の時刻まで、あと少し',2.2)}if(G.v>.3){if(G.clk<dp-1.5){G.pen+=4;say('発車が早い')}G.at=null;G.mel=0;G.dep=0;G.jk=0;G.hardB=0;G.over=0;G.said=0;$('#sc').classList.remove('on')}}}
+  if(G.door===0&&G.dk<.02){if(!G.dep){G.dep=1;say(G.clk>=dp-1.5?'出発進行':'発車の時刻まで、あと少し',2.2)}if(G.v>.3){if(G.clk<dp-1.5){G.pen+=4;G.early=1;say('発車が早い')}G.at=null;G.mel=0;G.dep=0;G.said=0}}}
  else{if(!G.said&&G.s>ST[G.nx-1].go+150){G.said=1;const w=ST[G.nx+1];SND.say(`次は、${nx.n}、${nx.n}。お出口は、左側です。${w?'':'この電車の運転は、'+nx.n+'までです。'}`)}
   if(G.said===1&&dS<230){G.said=2;SND.say(`まもなく、${nx.n}です。`)}
   if(G.v===0){if(Math.abs(dS)<=L.pos)G.act='open';else if(dS<0&&dS>-30)G.act='back';else if(dS>0&&dS<60&&G.n<NZ)say(`あと${dS.toFixed(1)}m 前へ`,.5)}
@@ -574,13 +606,14 @@ const play=dt=>{G.clk+=dt;if(G.auto)pilot();const vb=G.v;drive(dt);if(vb>0&&G.v=
  const la=LIM.find(([a,b])=>a>G.s&&a<G.s+170&&b<limAt(G.s));if(la&&G.v*3.6>la[1]&&G.pre!==la[0]&&L.g){G.pre=la[0];SND.p('pi');say(`この先、制限${la[1]}`)}
  // 表示
  const t=(q,v)=>{const e=$(q);if(e.textContent!==v)e.textContent=v};t('#tn',nx?nx.n:'終点');t('#ta',nx?clock(ARR[G.nx]):'');t('#tc',clock(G.clk));$('#tcw').className=nx&&G.at===null&&G.clk>ARR[G.nx]+2?'late':'';t('#td',nx?(Math.abs(dS)<20?dS.toFixed(1):Math.round(dS))+'m':'');t('#sv',String(Math.round(G.v*3.6)));t('#sl',String(limAt(G.s)));document.body.classList.toggle('cab',VW===0&&CAB.gw>1.5);$('#spd').className='h'+(G.v*3.6>limAt(G.s)+.8?' ov':'');
- if(G.at!==null&&nx&&G.door===1&&G.end<=0&&G.act!=='shut'&&mst<=0&&!(G.sct>0))say(`発車は ${clock(DEP[G.at])}`,.4);
+ hud(nx,dS,L);
+ if(G.at!==null&&nx&&G.door===1&&G.end<=0&&G.act!=='shut'&&mst<=0)say(`発車は ${clock(DEP[G.at])}`,.4);
  const b=$('#dr'),tx={open:'ドアを開ける',shut:'ドアを閉める',back:'うしろへ下がる'}[G.act]||'';if(b.dataset.t!==tx){b.dataset.t=tx;b.hidden=!tx;b.textContent=tx;b.className='h'+(G.act==='back'?' k':'')}
  if(G.auto){if(G.act==='shut'&&G.clk>DEP[G.at]-4)shutD();else if(G.act==='open')openD()}
- if(G.sct>0&&(G.sct-=dt)<=0)$('#sc').classList.remove('on');hdDraw()};
+ hdDraw()};
 let sf=0,FT=16,slow=0;let FRZ=0;const ekiVis=()=>ST.forEach((q,i)=>{const p=ME.at(q.c,_o),d=Math.hypot(cam.position.x-p.x,cam.position.z-p.z);for(const m of EKG[i])m.visible=d<620});const frame=(dt,t)=>{if(FRZ)return;U.ti.value=(U.ti.value+dt)%1000;if(mst>0&&(mst-=dt)<=0)$('#ms').classList.remove('on');
  if(G.st==='play'){for(let k=dt;k>1e-5;k-=1/60)if(G.st==='play')play(Math.min(k,1/60))}else if(G.st==='menu'){G.auto=1;const m=(U.ti.value*13+900)%1500+900;G.s=m;G.v=13}
- if(G.st!=='pause'){me_.put(G.s);otStep(dt);carStep(dt)}
+ if(G.st!=='pause'&&G.st!=='ev'){me_.put(G.s);otStep(dt);carStep(dt)}
  if(WI||wpA>.01&&wpA<.99){wpT+=dt;const c=wpT%3/1.5;wpA=c<1?sm(0,1,c):1-sm(0,1,c-1);mFx.uniforms.wd.value=c<1?1:-1;if(!WI&&wpA<.03)wpA=0}mFx.uniforms.wp.value=wpA;mFx.uniforms.rn.value=VW===0&&G.st!=='menu'?U.wet.value:0;
  if(G.st==='menu'){const v=VW,a=oy;VW=2;oy=Math.sin(U.ti.value*.05)*.12-.05;camUp(dt);VW=v;oy=a;CAB.visible=false;me_.head(1)}else camUp(dt);
  skyStep(dt);ekiVis();PCP(dt);U.stn.value=ST.some(s=>G.s>s.a-20&&G.s<s.b+60)?1:0;
@@ -588,5 +621,5 @@ let sf=0,FT=16,slow=0;let FRZ=0;const ekiVis=()=>ST.forEach((q,i)=>{const p=ME.a
 if(PH)R.shadowMap.autoUpdate=false;let fN=0;const loop=t=>{requestAnimationFrame(loop);if(PH)R.shadowMap.needsUpdate=!(fN++&1);if(!lt){lt=t;return}const r=t-lt;if(PH&&r<30)return;const dt=Math.min(.1,r/1000);lt=t;if(G.st==='play'&&!Qs.has('t')){FT+=(r-FT)*.04;if(FT>42&&Q>.6){if((slow+=dt)>2.5){Q*=.86;size();slow=0;FT=30}}else slow=0}frame(dt,t)};
 /* ---------- 起動 ---------- */
 const bar=v=>{$('#lb').style.width=v*100+'%'},tick=()=>new Promise(r=>setTimeout(r,0));
-bar(.25);await tick();jimen();chimen();machi();bar(.4);await tick();senro();bar(.55);await tick();kasen();eki();bar(.65);await tick();hito();trains();size();reset(0);otSet();skyStep(0,1);bar(.7);bar(.92);await tick();me_.put(G.s);me_.doors(1);camUp(0);R.compile(S,cam);present();bar(1);menu();$('#ld').remove();requestAnimationFrame(loop);
-if(Qs.has('t'))Object.assign(window,{DBG,PPL,G,ST,T,R,S,cam,U,ME,TR,OT,me_,LVS,DEP,ARR,LIM,frame,begin,menu,pause,resume,result,judge,drive,pilot,play,reset,setN,view,CFG,BG,skyStep,camUp,present,size,openD,shutD,SND,setV:v=>{FRZ=0;cR=1;cH=0;VW=v;oy=op=0},setSky:(a,b)=>{TOD=a||TOD;WEA=b||WEA;skyStep(0,1)},look:(a,b,z=1)=>{oy=a;op=b;oz=z},jump:s=>{FRZ=0;G.s=s;G.v=0;G.at=null;G.nx=ST.findIndex(q=>q.go>s-5);if(G.nx<0)G.nx=2;G.said=2;G.n=NZ-4;G.f=0;G.dk=0;G.door=0;G.clk=ARR[G.nx]-40;$('#ms').classList.remove('on');me_.doors(0);me_.put(s)},stop:()=>{G.hold=1},free:(x,y,z,a,b,c)=>{FRZ=1;cam.position.set(x,y,z);ekiVis();cam.lookAt(a,b,c);CAB.visible=false;me_.head(1);sky.position.copy(cam.position);sunAt(x,7,z);slUp(x,z);present()}});
+bar(.25);await tick();jimen();chimen();machi();bar(.4);await tick();senro();bar(.55);await tick();kasen();eki();bar(.65);await tick();hito();trains();shingo();size();reset(0);otSet();skyStep(0,1);bar(.7);bar(.92);await tick();me_.put(G.s);me_.doors(1);camUp(0);R.compile(S,cam);present();bar(1);menu();$('#ld').remove();requestAnimationFrame(loop);
+if(Qs.has('t'))Object.assign(window,{DBG,PPL,G,ST,T,R,S,cam,U,ME,TR,OT,me_,LVS,DEP,ARR,LIM,frame,begin,menu,pause,resume,result,judge,drive,pilot,clr,hyoka,sgStep,SGS,limAt,NZ,GR,play,reset,setN,view,CFG,BG,skyStep,camUp,present,size,openD,shutD,SND,setV:v=>{FRZ=0;cR=1;cH=0;VW=v;oy=op=0},setSky:(a,b)=>{TOD=a||TOD;WEA=b||WEA;skyStep(0,1)},look:(a,b,z=1)=>{oy=a;op=b;oz=z},jump:s=>{FRZ=0;G.s=s;G.v=0;G.at=null;G.nx=ST.findIndex(q=>q.go>s-5);if(G.nx<0)G.nx=2;G.said=2;G.n=NZ-4;G.f=0;G.dk=0;G.door=0;G.clk=ARR[G.nx]-40;$('#ms').classList.remove('on');me_.doors(0);me_.put(s)},stop:()=>{G.hold=1},free:(x,y,z,a,b,c)=>{FRZ=1;cam.position.set(x,y,z);ekiVis();cam.lookAt(a,b,c);CAB.visible=false;me_.head(1);sky.position.copy(cam.position);sunAt(x,7,z);slUp(x,z);present()}});
