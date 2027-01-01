@@ -2,9 +2,9 @@
    知っている鍵だけを読み書きする。脳トレの家とのつなぎ（noutore-k）、休憩の残り、版の控えには触らない。
    合わせても、今ある記録は消さない。「やってない」と「やった」がぶつかったら、いつも「やった」を残す（2027/1/1 本人）。ゲームの記録の形を変えたら、下の RULES も直す */
 (()=>{
-const APPS=[['kaitai','解体屋','タスク名も入る'],['yuenchi','丘の上遊園地'],['densha','各駅停車'],['kaisou','壊走'],['robo','鉄と重油'],['akari','五つの灯'],['shuto','湾岸スプリント'],['hoshi','星が落ちる前に'],['inseki','うちに隕石'],['noutore','脳トレ'],['saa','SAA対策'],['hamigaki','ばいきん ばいばい']];
+const APPS=[['matenro','摩天楼','タスク名も入る'],['kaitai','解体屋','タスク名も入る'],['yuenchi','丘の上遊園地'],['densha','各駅停車'],['kaisou','壊走'],['robo','鉄と重油'],['akari','五つの灯'],['shuto','湾岸スプリント'],['hoshi','星が落ちる前に'],['inseki','うちに隕石'],['noutore','脳トレ'],['saa','SAA対策'],['hamigaki','ばいきん ばいばい']];
 const num=Number.isFinite,obj=x=>x&&typeof x==='object'&&!Array.isArray(x)?x:{},arr=x=>Array.isArray(x)?x:[],J=s=>{try{return JSON.parse(s)}catch(e){return null}},big=(a,b)=>num(a)?num(b)?Math.max(a,b):a:b;
-/* ことばの記録に、画面を書きかえる字を持ちこませない（解体屋は自分で防いでいるので、そのまま） */
+/* ことばの記録に、画面を書きかえる字を持ちこませない（解体屋と摩天楼は自分で防いでいるので、そのまま） */
 const wash=x=>typeof x==='string'?x.replace(/[<>&"'`]/g,''):Array.isArray(x)?x.map(wash):x&&typeof x==='object'?Object.fromEntries(Object.entries(x).filter(([k])=>k!=='__proto__').map(([k,v])=>[wash(k),wash(v)])):x;
 /* 並び順のちがいは、ちがいに数えない */
 const canon=x=>JSON.stringify(x,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.entries(v).sort((a,b)=>a[0]<b[0]?-1:1)):v);
@@ -40,11 +40,18 @@ const kaitai=(a,b)=>{const fresh=!a;b=obj(b);a=fresh?{...b,t:[],log:[],jb:[],sg:
  const sg=uni(a.sg,arr(b.sg).map(g=>({...g,i:id.get(g?.i)||0})),g=>g.k+g.s+' '+g.e).sort((x,y)=>x.s-y.s).slice(-3000);
  const f=a.f&&(a.f.k==='b'||r.some(x=>x.id===a.f.id&&!x.ok))?a.f:null;
  return{...b,...a,t:r,log,jb,sg,seq,f,pt:Math.max(a.pt||0,base+sum(jb)),ren:a.ren===0||b.ren===0?0:1,n:a.day===b.day?big(a.n,b.n)||0:a.n||0}};
+/* 摩天楼：番号で見分ける。終わったほうが勝ち、ほかは新しく直したほう。消したものは、もう片方からも消える。こなした日と時間は両方から */
+const matenro=(a,b)=>{const fresh=!a;b=obj(b);a=fresh?{...b,t:[],b:[],i:[],g:[],off:[],x:[],y:[],f:null}:a;const x=[...new Set([...arr(a.x),...arr(b.x)])],X=new Set(x),ok=l=>arr(l).filter(q=>q&&Number.isInteger(q.id)&&!X.has(q.id)),two=(p,q,f=(m,n,w)=>w)=>{const m=new Map(ok(p).map(v=>[v.id,v]));for(const v of ok(q)){const o=m.get(v.id);m.set(v.id,o?f(o,v,{...((v.u||0)>(o.u||0)?v:o)}):v)}return[...m.values()]};
+ const bs=two(a.b,b.b),B=new Set(bs.map(v=>v.id)),ts=two(a.t,b.t,(o,v,w)=>{w.ok=o.ok&&v.ok?Math.min(o.ok,v.ok):o.ok||v.ok||0;return w}).filter(t=>B.has(t.b)),is=two(a.i,b.i,(o,v,w)=>{w.hs=[...new Set([...arr(o.hs),...arr(v.hs)])].sort((m,n)=>m-n);w.at=Math.min(o.at||0,v.at||0);return w});
+ const off=new Map;for(const r of[...arr(a.off),...arr(b.off)])if(Array.isArray(r)&&(!off.has(r[0])||!off.get(r[0])))off.set(r[0],r[1]);
+ const g=uni(a.g,b.g,q=>q[0]+' '+q[1]+' '+q[2]+' '+(q[4]?q[3]:'')).sort((m,n)=>m[2]-n[2]),f=a.f&&(a.f.k==='b'||ts.some(t=>t.id===a.f.id&&!t.ok))?a.f:null;
+ return{...b,...a,b:bs,t:ts,i:is,g,off:[...off].sort((m,n)=>m[0]-n[0]),x,y:[...new Set([...arr(a.y),...arr(b.y)])].sort((m,n)=>m-n),f,km:a.km||b.km?1:0,n:a.day===b.day?big(a.n,b.n)||0:a.n||0}};
 /* 車を入れ替える前（kuruma が 2 より前）の7台目の記録は、今の7台目とは別の車なので渡さない */
 const oldCar=d=>{if((J(d['shuto.kuruma'])||1)>=2)return;for(const k in d){if(/^shuto\..*best\.6$/.test(k))delete d[k];else if(/^shuto\..*win$/.test(k)){const w=J(d[k]);if(w){delete w[6];d[k]=JSON.stringify(w)}}}};
 
 /* [鍵, アプリ, 合わせ方, そのままの文字か]。上から見て、はじめに合ったものを使う */
 const RULES=[
+[/^matenro$/,'matenro',matenro],
 [/^kaitai$/,'kaitai',kaitai],
 [/^yuen\.save(\.10)?$/,'yuenchi',(a,b)=>{const v=s=>{const w=obj(obj(s).w);return[w.goal|0,w.mo|0,w.tot|0]},x=v(a),y=v(b);if(!a||!b)return a||b;for(let i=0;i<3;i++)if(x[i]!==y[i])return y[i]>x[i]?b:a;return a}],[/^yuen\.rec\.(3|10|15|50)$/,'yuenchi',big],[/^yuen\.oto$/,'yuenchi',keepA],[/^yuen\.skip$/,'yuenchi',keepA,1],
 [/^densha\.rec(\.ts|\.as|\.p\d{1,2}-\d{1,2})?$/,'densha',(a,b)=>both(a,b,big)],[/^densha\.(cfg|cyu)$/,'densha',keepA],[/^densha\.(oto|koe)$/,'densha',keepA,1],
@@ -76,7 +83,7 @@ async function open_(text){const s=String(text).replace(/\s/g,''),m=/ゲーム�
 function plan(inc){const mine=read(),w={};inc={...inc};for(const k in inc)if(!rule(k)||typeof inc[k]!=='string')delete inc[k];if(Object.keys(inc).some(k=>/^shuto/.test(k)))inc['shuto.kuruma']??='1';oldCar(inc);const m2={...mine};if(Object.keys(mine).some(k=>/^shuto/.test(k)))oldCar(m2);
  for(const k in inc){const[,app,f,raw]=rule(k);let o;try{
   if(raw){const v=wash(inc[k]).slice(0,40);o=mine[k]??v}
-  else{let b=J(inc[k]);if(b===null)continue;if(app!=='kaitai')b=wash(b);const a=k in m2?J(m2[k]):null;const r=f===keepA?a??b:f(a,b);if(r===null||r===undefined)continue;o=JSON.stringify(r);if(a!==null&&canon(r)===canon(a))o=m2[k];else if(k==='noutore-1'&&a){r.up=Date.now();o=JSON.stringify(r)}}
+  else{let b=J(inc[k]);if(b===null)continue;if(app!=='kaitai'&&app!=='matenro')b=wash(b);const a=k in m2?J(m2[k]):null;const r=f===keepA?a??b:f(a,b);if(r===null||r===undefined)continue;o=JSON.stringify(r);if(a!==null&&canon(r)===canon(a))o=m2[k];else if(k==='noutore-1'&&a){r.up=Date.now();o=JSON.stringify(r)}}
  }catch(e){continue}if(o!==mine[k])w[k]=o}
  if(Object.keys(inc).some(k=>/^shuto/.test(k)))for(const k in mine)if(/^shuto/.test(k)&&m2[k]!==mine[k]&&!(k in w))w[k]=m2[k]??null;
  return w}
