@@ -261,7 +261,7 @@ const mmss=t=>{t=Math.max(0,Math.ceil(t));return Math.floor(t/60)+':'+String(t%6
 function step(dt,now){
   whit=Math.max(0,whit-dt*1.4);$('whit').style.opacity=whit*.85;if(slow>0){slow-=dt;dt*=.3}
   if(stop>0){stop-=dt;return}
-  G.t+=dt;const U=px(),S=G.seg;if(B.lifts!==G.ls){G.ls=B.lifts;G.kt=G.t}if(cueT&&G.t>cueT){cueT=0;$('cue').classList.remove('on','sm')}
+  if(G.t<120&&G.t+dt>=120)yatta(true);G.t+=dt;const U=px(),S=G.seg;if(B.lifts!==G.ls){G.ls=B.lifts;G.kt=G.t}if(cueT&&G.t>cueT){cueT=0;$('cue').classList.remove('on','sm')}
   if(S?.k&&S.ph!=='run'){const c=B.feet-G.sl,h=B.lifts-G.hl;if(c>0){for(;G.ft.length>7;)G.ft.shift();for(let i=0;i<c;i++)G.ft.push(G.t);G.n.foot=(G.n.foot||0)+c;for(const q of[-1,1])burst(SX(B.x)-W/2+q*px()*.25,-H/2+H*.05,0,px()*.06,cur().gnd,1,px()*.5)}if(h>0)G.hi=G.t;
     const last=G.ft.at(-1)??-9,rate=G.ft.filter(t=>G.t-t<2).length/2,go=G.t-last<1.3?clamp(.35+rate*.33+(G.t-G.hi<1.3?.12:0),.5,1.15):0;G.mv=mix(G.mv,go,1-Math.exp(-dt*(go?7:9)));if(!go&&G.mv<.03)G.mv=0;
     if(S.k==='mix'){S.d+=G.mv*dt;const w=dt*(1-Math.min(1,G.mv));if(!S.wait)S.q+=w;for(const o of S.L){o.t+=w;o.at+=w}G.idle=go?0:G.idle+dt}}G.sl=B.feet;G.hl=B.lifts;
@@ -341,11 +341,17 @@ function lesLook(dt){lesT+=dt;const L=LES(),i=lesT/LT|0;const fast=B.hand.filter
 function lesEnd(){if(G.mode!=='lesson')return;$('les').hidden=true;snd.full();begin(G.from||0)}
 /* 休み：時間は決めない。ボタンか、両手を上げて1秒で、つぎへ。戻ってきた場所で立つ所を合わせ直してから始める（ひざの確かめは1回目のまま） */
 let upFor=0,restAt=0;
-/* 今日やった（12/31）：ステージを1つ終えるか、2分動いたら自動で付く。押しても付け外しできる。日付だけを inseki-yatta に残す */
+/* 今日やった（12/31）：ステージを1つ終えるか、2分動いたらその場で付く。日付だけを inseki-yatta に残す。
+   押しても消えない（1/2 付いたあとにもう一度押して消えるのを、やめた）。まちがいは「これまで」を開いて、その日を2回押すと消える。抜けた日は1回押すと足せる */
 const ymd=(k=0)=>{const t=new Date();t.setDate(t.getDate()+k);return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')};
-function yatta(set){let l=[];try{l=JSON.parse(localStorage.getItem('inseki-yatta')||'[]');if(!Array.isArray(l))l=[]}catch(e){}const n=ymd(),has=l.includes(n);
-  if(set&&!has||set==='tap'){l=has?l.filter(x=>x!==n):[...l,n].slice(-800);try{localStorage.setItem('inseki-yatta',JSON.stringify(l))}catch(e){}}
-  const on=l.includes(n),w=(new Date().getDay()+6)%7,e=$('yt');e.innerHTML=`<button aria-pressed="${on}" class="${on?'on':''}">${on?'今日 やった！':'今日 やった？'}</button><div role="img" aria-label="今週やった日">${[...'月火水木金土日'].map((c,k)=>`<i class="${l.includes(ymd(k-w))?'f':''}${k===w?' t':''}">${c}</i>`).join('')}</div>`;e.firstChild.onclick=()=>yatta('tap')}
+let ytOpen=false,ytAsk='';const ytGet=()=>{try{const l=JSON.parse(localStorage.getItem('inseki-yatta')||'[]');return Array.isArray(l)?l:[]}catch(e){return[]}},ytPut=l=>{try{localStorage.setItem('inseki-yatta',JSON.stringify([...new Set(l)].sort().slice(-800)))}catch(e){}};
+function yatta(set){try{let l=ytGet();const n=ymd();if(set&&!l.includes(n)){l=[...l,n];ytPut(l);l=ytGet();navigator.storage?.persist?.().catch(()=>{})}
+  const on=l.includes(n),w=(new Date().getDay()+6)%7,e=$('yt'),wk=[...'月火水木金土日'],nm=d=>{const[,m,q]=d.split('-');return+m+'/'+ +q};
+  e.innerHTML=`<button id="yn" aria-pressed="${on}" class="${on?'on':''}">${on?'今日 やった！':'今日 やった？'}</button><button id="yo" aria-expanded="${ytOpen}">${l.length?'これまで '+l.length+'日':'前の日を足す'}</button>`+(ytOpen?
+   `<p>抜けている日は、押すと足せる。</p><div id="yc">${wk.map(c=>`<b>${c}</b>`).join('')}${[...Array(35)].map((_,k)=>{const o=k-28-w,d=ymd(o),f=l.includes(d);return`<button data-d="${d}" class="${f?'f':''}${o?'':' now'}" ${o>0?'disabled':''} aria-pressed="${f}" aria-label="${nm(d)}">${ytAsk===d?'消す？':nm(d)}</button>`}).join('')}</div>`:
+   `<div role="img" aria-label="今週やった日">${wk.map((c,k)=>`<i class="${l.includes(ymd(k-w))?'f':''}${k===w?' t':''}">${c}</i>`).join('')}</div>`);
+  $('yn').onclick=()=>yatta('tap');$('yo').onclick=()=>{ytOpen=!ytOpen;ytAsk='';yatta()};
+  for(const b of e.querySelectorAll('[data-d]'))b.onclick=()=>{const d=b.dataset.d,c=ytGet();if(!c.includes(d)){ytAsk='';ytPut([...c,d])}else if(ytAsk===d){ytAsk='';ytPut(c.filter(x=>x!==d))}else ytAsk=d;yatta()}}catch(e){console.error(e)}}
 function rest(S){yatta(true);const c=rk();if(S.bi>store.get(c))store.set(c,S.bi);act(null);cue('');G.mode='rest';upFor=0;restAt=performance.now();G.hp=Math.min(100,G.hp+30);$('hud').hidden=true;$('rt').textContent='ステージ'+S.bi+' クリア！';$('rb').textContent='ステージ'+(S.bi+1)+'へ すすむ';man($('rm'),'up');$('rest').hidden=false;$('stop').hidden=true;snd.win()}
 function restLook(now,dt){const h=B.hand,ok=now-restAt>3000&&now-eye.seen<700&&h[0]&&h[1]&&h[0].y>.4&&h[1].y>.4;upFor=ok?upFor+dt:0;$('ru').style.width=clamp(upFor,0,1)*100+'%';if(upFor>=1)leave()}
 let again=false;function leave(rep){if(G.mode!=='rest')return;again=rep===true;audio();snd.full();$('rest').hidden=true;$('stop').hidden=false;resume='rest';stall=tried=0;Object.assign(eye,{hold:0,raw:null,ok:false,n:0});setT=kt=0;G.mode='setup';bone.hidden=false;const t=stream?.getVideoTracks()[0];if(t&&t.readyState!=='live')reopen();else cam.play().catch(()=>{});try{navigator.wakeLock?.request('screen').catch(()=>{})}catch(e){}}
@@ -401,7 +407,7 @@ function tryKnee(q,now){if(!q||!eye.ok){guide('顔と両肩を画面に入れて
   if(n>=3&&e>22000){G.legs=true;return go()}if(e>24000){G.legs=false;return go()}
   if(n!==tryKnee.n){tryKnee.n=n;if(n)snd.step(n/3)}guide(!kn.ok?'腰まで映るように、もう1歩さがって':e>9000&&n<1?'もっと高く。太ももが前に出るくらい':'その場で、ひざを高く上げて\nあと '+Math.max(0,3-n)+'回')}
 function closeCam(){stream?.getTracks().forEach(t=>t.stop());stream=null;cam.srcObject=null;cam.hidden=bone.hidden=$('fade').hidden=true;lastV=-1}
-function home(){yatta(G.t>=120&&G.mode!=='title');pz=null;$('pose').hidden=$('cnt').hidden=$('hold').hidden=true;resume=false;kt=0;clear();closeCam();guide('');G.mode='title';split=false;RU.o.value=1;$('hud').hidden=$('end').hidden=$('stop').hidden=$('rest').hidden=$('les').hidden=true;$('top').hidden=false;seat(pref);theme(stage);place();try{speechSynthesis.cancel()}catch(e){}}
+function home(){yatta(G.t>=120&&G.mode!=='title');pz=null;upFor=0;$('pose').hidden=$('cnt').hidden=$('hold').hidden=true;resume=false;kt=0;clear();closeCam();guide('');G.mode='title';split=false;RU.o.value=1;$('hud').hidden=$('end').hidden=$('stop').hidden=$('rest').hidden=$('les').hidden=true;$('top').hidden=false;seat(pref);theme(stage);place();try{speechSynthesis.cancel()}catch(e){}}
 function fail(t){if(pz&&G.seg)return hold(t);home();$('msg').textContent=t;$('msg').hidden=false}
 let busy=false,warm=false;   // warm：重い初回の読み取りを、映像を見せる前に済ませる（見せてからだと、映像が固まって見える）
 async function start(keep){if(busy)return;if(keep!==true)G.from=stage;G.skip=keep===true;busy=true;audio();voice(pref?'スマホを立てて、正面に座ってね':'スマホを立てて、2歩さがってね');$('msg').hidden=true;
@@ -410,7 +416,17 @@ async function start(keep){if(busy)return;if(keep!==true)G.from=stage;G.skip=kee
     G.mode='wait';$('top').hidden=$('end').hidden=true;$('stop').hidden=false;guide('準備しているよ');cam.srcObject=stream;cam.hidden=bone.hidden=$('fade').hidden=false;await cam.play();place();await prepare();if(!stream)return;if(!warm){guide('体を読む準備。少し待ってね');await new Promise(r=>setTimeout(r,60));const k=document.createElement('canvas');k.width=640;k.height=480;k.getContext('2d').fillRect(0,0,640,480);for(let i=0;i<3;i++){tsL=Math.max(tsL+1,Math.ceil(performance.now()));try{lm.detectForVideo(k,tsL)}catch(e){}await new Promise(r=>setTimeout(r,20))}warm=true;if(!stream)return}
     try{await navigator.wakeLock?.request('screen')}catch(e){}Object.assign(eye,{hold:0,raw:null,n:0,t0:0});setT=kt=0;cam.style.opacity=1;G.mode='setup'}
   catch(e){const n=e?.name;fail(n==='NotAllowedError'?'カメラがまだ使えない。いま許可したなら、もう一度ボタンを押して。だめなら、SafariかChromeで開いてね。':n==='NotFoundError'?'カメラが見つからなかった。':'準備に失敗した。電波のいいところで、もう一度押してみて。（'+String(e?.message||n).slice(0,80)+'）')}finally{busy=false}}
-document.querySelectorAll('[data-r]').forEach(b=>b.onclick=start);$('again').onclick=()=>start(true);$('back').onclick=home;$('stop').onclick=home;$('hold').onclick=()=>hold();$('pb').onclick=unhold;$('pq').onclick=home;$('rb').onclick=()=>leave();$('lk').onclick=lesEnd;$('ra').onclick=()=>leave(true);$('rq').onclick=()=>finish(false);
+document.querySelectorAll('[data-r]').forEach(b=>b.onclick=start);$('again').onclick=()=>start(true);$('back').onclick=home;
+/* 指のときは click を待たない。動いたあとの指は少しすべるので、iPhone が「押した」と見なさず click を出さないことがある（1/2 本人「やめるボタンが反応しない」）。
+   とめる・やめるは触れた瞬間に、つづける・すすむは離した瞬間に効く（音を出す許しは、離したときに出るため）。あとから来る click は、下に出た別のボタンを押さないように捨てる */
+const quit=()=>{if(G.mode==='rest')finish(false)};let eat=0;
+for(const[i,f,up]of[['stop',home],['hold',()=>hold()],['pq',home],['rq',quit],['pb',unhold,1],['rb',()=>leave(),1],['ra',()=>leave(true),1],['lk',lesEnd,1]]){const b=$(i);let id=null,x=0,y=0;b.onclick=f;b.style.touchAction='none';
+  b.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;if(up){id=e.pointerId;x=e.clientX;y=e.clientY;return}eat=Infinity;f()});
+  if(up)b.addEventListener('pointerup',e=>{if(e.pointerId!==id)return;id=null;if(Math.hypot(e.clientX-x,e.clientY-y)>60)return;eat=performance.now()+450;f()})}
+for(const k of['pointerup','pointercancel'])addEventListener(k,()=>{if(eat===Infinity)eat=performance.now()+450},true);
+addEventListener('click',e=>{if(performance.now()<eat){eat=0;e.preventDefault();e.stopPropagation()}},true);addEventListener('pointerdown',()=>{eat=0},true);
+addEventListener('pageshow',()=>yatta());document.addEventListener('visibilitychange',()=>{if(!document.hidden)yatta()});   // 開いたまま日をまたいでも、今日と今週を出し直す
+
 $('mute').onclick=()=>{G.mute=!G.mute;$('mute').textContent=G.mute?'音を出す':'音を消す';if(out)out.gain.value=G.mute?0:.8};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(G.mode==='pose')awake();return}if(live())hold();else if(!/title|end|rest|pose/.test(G.mode))home()});   // ほかの画面へ移ったら、消さずに、とめて待つ
 addEventListener('resize',size);let vk='';cam.addEventListener('resize',()=>{place();const k=cam.videoWidth>cam.videoHeight?'w':'h';if(G.mode==='lesson'&&vk&&k!==vk){$('les').hidden=true;Object.assign(eye,{hold:0,raw:null,ok:false,n:0});setT=kt=0;G.mode='setup';bone.hidden=false}if(G.mode==='play'&&vk&&k!==vk){ // 遊んでいる途中で向きを変えた：立つ場所を合わせ直して、続きから

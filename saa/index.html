@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>SAA対策</title>
-<script data-ban>(()=>{const V='484b1f77',K='ban:'+location.pathname.replace(/[^/]*$/,'');let used=false;for(const e of['pointerdown','keydown'])addEventListener(e,()=>{used=true},{capture:true,passive:true});
+<script data-ban>(()=>{const V='e5e4a4fe',K='ban:'+location.pathname.replace(/[^/]*$/,'');let used=false;for(const e of['pointerdown','keydown'])addEventListener(e,()=>{used=true},{capture:true,passive:true});
 const get=(s,k)=>{try{return s.getItem(k)}catch{return null}},put=(s,k,v)=>{try{s.setItem(k,v)}catch{}};
 const check=async()=>{try{const r=await fetch('ban.json?'+Date.now(),{cache:'no-store'});if(!r.ok)return;const b=await r.json(),now=JSON.stringify(b.f),old=get(localStorage,K);if(b.v===V&&(!old||old===now)){put(localStorage,K,now);return}
 const o=JSON.parse(old||'{}'),L=Object.keys(b.f).filter(f=>/html$/.test(f)?b.v!==V:old&&o[f]&&o[f]!==b.f[f]).map(f=>f==='index.html'?'./':f);
@@ -2321,10 +2321,10 @@ const head=()=>{$('ren').classList.toggle('sub',view!=='home')};
 const bt=(a,t,c='c',x='')=>`<button data-m="${a}" class="${c}"${x}>${t}</button>`;
 function counts(){let o=0,x=0,k=0,f=0,fo=0;IDS.forEach(i=>{const s=state(i);o+=s==='o';x+=s==='x';k+=s==='k';if(m.h[i]){f++;fo+=m.h[i][0][1]!=='x'}});return{o,x,k,f,fo}}
 const fresh=()=>IDS.flatMap(i=>(m.h[i]||[]).filter(r=>r[0]>=0&&!(m.s[i]||[]).includes?.(r[0])).map((r)=>[r[0],i,r[1],m.h[i][0]===r]));
-/* 今日やった（12/31）：問題演習の今日の分が終われば自動で付く。Claude と解いた日などは、押して付ける。押した日だけ saa-yatta に残す（もう一度押すと消える）。印は今週の月〜日で、1問でも解いた日は付く */
+/* 今日やった（12/31）：問題演習の今日の分が終われば自動で付く。Claude と解いた日などは、押して付ける。押した日だけ saa-yatta に残す（もう一度押しても消えない。1/2）。印は今週の月〜日で、1問でも解いた日は付く */
 function yatta(tap){let l=[];try{l=JSON.parse(localStorage.getItem('saa-yatta')||'[]');if(!Array.isArray(l))l=[]}catch(e){}
  const n=now(),d=nextDay(),ans=x=>IDS.some(i=>m.h[i]?.some(r=>r[0]===x)),auto=ans(n)&&!shadow().now.length&&!(d&&(!doneToday()||open(d)===n));
- if(tap&&!auto){l=l.includes(iso(n))?l.filter(x=>x!==iso(n)):[...l,iso(n)].slice(-800);try{localStorage.setItem('saa-yatta',JSON.stringify(l))}catch(e){}}
+ if(tap&&!auto&&!l.includes(iso(n))){l=[...l,iso(n)].slice(-800);try{localStorage.setItem('saa-yatta',JSON.stringify(l))}catch(e){}}
  const on=auto||l.includes(iso(n)),e=$('yt');if(!e)return on;
  e.innerHTML=`<button aria-pressed="${on}" class="${on?'on':''}">${on?'今日 やった！':ans(n)?'今日は とちゅう':'今日 やった？'}</button><div role="img" aria-label="今週やった日">${[...'月火水木金土日'].map((c,k)=>{const x=n-dow(n)+k,y=x===n?on:ans(x)||l.includes(iso(x));return`<i class="${y?'f':x===n&&ans(n)?'h':''}${x===n?' t':''}">${c}</i>`}).join('')}</div>`;
  e.firstChild.onclick=()=>yatta(1);return on}
