@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8"><title>games</title>
-<script data-ban>(()=>{const V='8f705643',K='ban:'+location.pathname.replace(/[^/]*$/,'');let used=false;for(const e of['pointerdown','keydown'])addEventListener(e,()=>{used=true},{capture:true,passive:true});
+<script data-ban>(()=>{const V='986a2853',K='ban:'+location.pathname.replace(/[^/]*$/,'');let used=false;for(const e of['pointerdown','keydown'])addEventListener(e,()=>{used=true},{capture:true,passive:true});
 const get=(s,k)=>{try{return s.getItem(k)}catch{return null}},put=(s,k,v)=>{try{s.setItem(k,v)}catch{}};
 const check=async()=>{try{const r=await fetch('ban.json?'+Date.now(),{cache:'no-store'});if(!r.ok)return;const b=await r.json(),now=JSON.stringify(b.f),old=get(localStorage,K);if(b.v===V&&(!old||old===now)){put(localStorage,K,now);return}
 const o=JSON.parse(old||'{}'),L=Object.keys(b.f).filter(f=>/html$/.test(f)?b.v!==V:old&&o[f]&&o[f]!==b.f[f]).map(f=>f==='index.html'?'./':f);
@@ -46,7 +46,7 @@ main{display:grid;gap:26px;max-width:1500px;margin:auto}
 <main>
 <a class="g y" href="kaitai/"><span class="f"><img src="btn-kaitai.jpg" alt=""><span class="c"><span><b>解体屋</b><small>タスクを書くとビルが建つ。時間を決めて集中して、終わらせたらぶっ壊す。期限をすぎると……。</small></span><span class="go">壊す</span></span></span></a>
 <a class="g" href="yuenchi/"><span class="f"><img src="btn-yuenchi.jpg" alt=""><span class="c"><span><b>丘の上遊園地</b><small>道を敷いて、乗り物と店を建てて、遊園地を育てる。コースターのレールも自分で敷ける。15年で S から E の最終評価、そのあと50年まで続けられる。途中でやめても再開できる。</small></span><span class="go">開園</span></span></span></a>
-<a class="g" href="densha/"><span class="f"><img src="btn-densha.jpg" alt=""><span class="c"><span><b>各駅停車</b><small>山手線を秋葉原から品川まで運転する。停止位置と時刻を守って、駅ごとに点がつく。時間と天気を選べる。</small></span><span class="go">発車</span></span></span></a>
+<a class="g" href="densha/"><span class="f"><img src="btn-densha.jpg" alt=""><span class="c"><span><b>各駅停車</b><small>山手線を秋葉原から渋谷まで運転する。全区間か、好きな区間かを選べる。停止位置と時刻を守って、駅ごとに点がつく。</small></span><span class="go">発車</span></span></span></a>
 <a class="g" href="kaisou/"><span class="f"><img src="btn-kaisou.jpg" alt=""><span class="c"><span><b>壊走</b><small>ぶつけて潰すカーレース。破壊神の称号か、1位の優勝か、8人の宿敵を潰すツアーか。4つの面、車16台。</small></span><span class="go">走る</span></span></span></a>
 <a class="g y" href="robo/"><span class="f"><img src="btn-robo.jpg" alt=""><span class="c"><span><b>鉄と重油</b><small>油とサビにまみれた機体を組んで、全10ステージの依頼をこなす。1対1のアリーナもある。</small></span><span class="go">出撃</span></span></span></a>
 <a class="g b" href="akari/"><span class="f"><img src="btn-akari.jpg" alt=""><span class="c"><span><b>五つの灯</b><small>銀の髪の剣士が、五つの灯をさがして、姫を迎えにゆく。全5面。</small></span><span class="go">旅立つ</span></span></span></a>

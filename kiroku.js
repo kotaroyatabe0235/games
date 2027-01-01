@@ -47,7 +47,7 @@ const oldCar=d=>{if((J(d['shuto.kuruma'])||1)>=2)return;for(const k in d){if(/^s
 const RULES=[
 [/^kaitai$/,'kaitai',kaitai],
 [/^yuen\.save(\.10)?$/,'yuenchi',(a,b)=>{const v=s=>{const w=obj(obj(s).w);return[w.goal|0,w.mo|0,w.tot|0]},x=v(a),y=v(b);if(!a||!b)return a||b;for(let i=0;i<3;i++)if(x[i]!==y[i])return y[i]>x[i]?b:a;return a}],[/^yuen\.rec\.(3|10|15|50)$/,'yuenchi',big],[/^yuen\.oto$/,'yuenchi',keepA],[/^yuen\.skip$/,'yuenchi',keepA,1],
-[/^densha\.rec(\.ts|\.as)?$/,'densha',(a,b)=>both(a,b,big)],[/^densha\.(cfg|cyu)$/,'densha',keepA],[/^densha\.(oto|koe)$/,'densha',keepA,1],
+[/^densha\.rec(\.ts|\.as|\.p\d{1,2}-\d{1,2})?$/,'densha',(a,b)=>both(a,b,big)],[/^densha\.(cfg|cyu)$/,'densha',keepA],[/^densha\.(oto|koe)$/,'densha',keepA,1],
 [/^kaisou\.rec3$/,'kaisou',kaisouRec],[/^kaisou\.dex$/,'kaisou',(a,b)=>both(a,b,big)],[/^kaisou\.tour$/,'kaisou',tour],[/^kaisou\.(st|car|lv|md|tp|kyoku)$/,'kaisou',keepA,1],
 [/^robo\.rec$/,'robo',robo],[/^robo\.kumi$/,'robo',keepA],
 [/^akari\.tsuzuki$/,'akari',(a,b)=>!a?b:b&&(b.s>a.s||b.s===a.s&&b.tot>a.tot)?b:a],
