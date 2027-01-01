@@ -692,7 +692,7 @@ const play=dt=>{G.clk+=dt;if(G.auto)pilot(dt);const vb=G.v;drive(dt);if(vb>0&&G.
  // 制限が下がる前に知らせる
  const la=LIM.find(([a,b])=>a>G.s&&a<G.s+170&&b<limAt(G.s));if(la&&G.v*3.6>la[1]&&G.pre!==la[0]&&L.g){G.pre=la[0];SND.p('pi');say(`この先、制限${la[1]}`)}
  // 表示
- const t=(q,v)=>{const e=$(q);if(e.textContent!==v)e.textContent=v};t('#tn',nx?nx.n:'終点');$('#tn').className=nx&&nx.n.length>5?'nn':'';t('#ta',nx?clock(ARR[G.nx]):'');t('#tc',clock(G.clk));$('#tcw').className=nx&&G.at===null&&G.clk>ARR[G.nx]+2?'late':'';t('#td',nx?(Math.abs(dS)<20?dS.toFixed(1):Math.round(dS))+'m':'');t('#sv',String(Math.round(G.v*3.6)));t('#sl',String(limAt(G.s)));document.body.classList.toggle('cab',VW===0&&CAB.gw>1.5);$('#spd').className='h'+(G.v*3.6>limAt(G.s)+.8?' ov':'');
+ const t=(q,v)=>{const e=$(q);if(e.textContent!==v)e.textContent=v};t('#tn',nx?nx.n:'終点');{const l=!!nx&&nx.n.length>5,e=$('#tn');if(l!==e.classList.contains('nn')){e.className=l?'nn':'';$('#top').classList.toggle('ln',l);if(l)e.innerHTML=nx.n.slice(0,2)+'<br>'+nx.n.slice(2)}}t('#ta',nx?clock(ARR[G.nx]):'');t('#tc',clock(G.clk));$('#tcw').className=nx&&G.at===null&&G.clk>ARR[G.nx]+2?'late':'';t('#td',nx?(Math.abs(dS)<20?dS.toFixed(1):Math.round(dS))+'m':'');t('#sv',String(Math.round(G.v*3.6)));t('#sl',String(limAt(G.s)));document.body.classList.toggle('cab',VW===0&&CAB.gw>1.5);$('#spd').className='h'+(G.v*3.6>limAt(G.s)+.8?' ov':'');
  hud(nx,dS,L);
  if(G.at!==null&&nx&&G.door===1&&G.end<=0&&G.act!=='shut'&&mst<=0)say(`発車は ${clock(DEP[G.at])}`,.4);
  const b=$('#dr'),tx={open:'ドアを開ける',shut:'ドアを閉める',back:'うしろへ下がる'}[G.act]||'';if(b.dataset.t!==tx){b.dataset.t=tx;b.hidden=!tx;b.textContent=tx;b.className='h'+(G.act==='back'?' k':'')}
