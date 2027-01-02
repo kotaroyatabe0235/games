@@ -40,12 +40,12 @@ const kaitai=(a,b)=>{const fresh=!a;b=obj(b);a=fresh?{...b,t:[],log:[],jb:[],sg:
  const sg=uni(a.sg,arr(b.sg).map(g=>({...g,i:id.get(g?.i)||0})),g=>g.k+g.s+' '+g.e).sort((x,y)=>x.s-y.s).slice(-3000);
  const f=a.f&&(a.f.k==='b'||r.some(x=>x.id===a.f.id&&!x.ok))?a.f:null;
  return{...b,...a,t:r,log,jb,sg,seq,f,pt:Math.max(a.pt||0,base+sum(jb)),ren:a.ren===0||b.ren===0?0:1,n:a.day===b.day?big(a.n,b.n)||0:a.n||0}};
-/* 摩天楼：番号で見分ける。終わったほうが勝ち、ほかは新しく直したほう。消したものは、もう片方からも消える。こなした日と時間は両方から */
-const matenro=(a,b)=>{const fresh=!a;b=obj(b);a=fresh?{...b,t:[],b:[],i:[],g:[],off:[],x:[],y:[],f:null}:a;const x=[...new Set([...arr(a.x),...arr(b.x)])],X=new Set(x),ok=l=>arr(l).filter(q=>q&&Number.isInteger(q.id)&&!X.has(q.id)),two=(p,q,f=(m,n,w)=>w)=>{const m=new Map(ok(p).map(v=>[v.id,v]));for(const v of ok(q)){const o=m.get(v.id);m.set(v.id,o?f(o,v,{...((v.u||0)>(o.u||0)?v:o)}):v)}return[...m.values()]};
- const bs=two(a.b,b.b),B=new Set(bs.map(v=>v.id)),ts=two(a.t,b.t,(o,v,w)=>{w.ok=o.ok&&v.ok?Math.min(o.ok,v.ok):o.ok||v.ok||0;return w}).filter(t=>B.has(t.b)),is=two(a.i,b.i,(o,v,w)=>{w.hs=[...new Set([...arr(o.hs),...arr(v.hs)])].sort((m,n)=>m-n);w.at=Math.min(o.at||0,v.at||0);const k=w.w??o.w??v.w;if(k!==undefined)w.w=k;return w});
+/* 摩天楼：番号で見分ける。終わったほうが勝ち、ほかは新しく直したほう（付けたラベルは、付けた時刻の新しいほう。ラベルの名前は、直した時刻の新しいほう）。消したものは、もう片方からも消える。こなした日と時間は両方から */
+const matenro=(a,b)=>{const fresh=!a;b=obj(b);a=fresh?{...b,t:[],b:[],i:[],g:[],off:[],x:[],y:[],f:null,lb:[]}:a;const x=[...new Set([...arr(a.x),...arr(b.x)])],X=new Set(x),ok=l=>arr(l).filter(q=>q&&Number.isInteger(q.id)&&!X.has(q.id)),two=(p,q,f=(m,n,w)=>w)=>{const m=new Map(ok(p).map(v=>[v.id,v]));for(const v of ok(q)){const o=m.get(v.id);m.set(v.id,o?f(o,v,{...((v.u||0)>(o.u||0)?v:o)}):v)}return[...m.values()]},lab=(o,v,w)=>{const k=(v.lu||0)>(o.lu||0)?v:o;delete w.l;delete w.lu;if(k.l)w.l=k.l;if(k.lu)w.lu=k.lu;return w},lb=two(a.lb,b.lb,(o,v,w)=>(o.u||0)===(v.u||0)&&v.m&&!o.m?v:w);
+ const bs=two(a.b,b.b),B=new Set(bs.map(v=>v.id)),ts=two(a.t,b.t,(o,v,w)=>{w.ok=o.ok&&v.ok?Math.min(o.ok,v.ok):o.ok||v.ok||0;return lab(o,v,w)}).filter(t=>B.has(t.b)),is=two(a.i,b.i,(o,v,w)=>{w.hs=[...new Set([...arr(o.hs),...arr(v.hs)])].sort((m,n)=>m-n);w.at=Math.min(o.at||0,v.at||0);const k=w.w??o.w??v.w;if(k!==undefined)w.w=k;return lab(o,v,w)});
  const off=new Map;for(const r of[...arr(a.off),...arr(b.off)])if(Array.isArray(r)&&(!off.has(r[0])||!off.get(r[0])))off.set(r[0],r[1]);
  const g=uni(a.g,b.g,q=>q[0]+' '+q[1]+' '+q[2]+' '+(q[4]?q[3]:'')).sort((m,n)=>m[2]-n[2]),f=a.f&&(a.f.k==='b'||ts.some(t=>t.id===a.f.id&&!t.ok))?a.f:null;
- return{...b,...a,b:bs,t:ts,i:is,g,off:[...off].sort((m,n)=>m[0]-n[0]),x,y:[...new Set([...arr(a.y),...arr(b.y)])].sort((m,n)=>m-n),f,km:a.km||b.km?1:0,n:a.day===b.day?big(a.n,b.n)||0:a.n||0}};
+ const r={...b,...a};delete r.lb;if(lb.length)r.lb=lb;return{...r,b:bs,t:ts,i:is,g,off:[...off].sort((m,n)=>m[0]-n[0]),x,y:[...new Set([...arr(a.y),...arr(b.y)])].sort((m,n)=>m-n),f,km:a.km||b.km?1:0,n:a.day===b.day?big(a.n,b.n)||0:a.n||0}};
 /* 車を入れ替える前（kuruma が 2 より前）の7台目の記録は、今の7台目とは別の車なので渡さない */
 const oldCar=d=>{if((J(d['shuto.kuruma'])||1)>=2)return;for(const k in d){if(/^shuto\..*best\.6$/.test(k))delete d[k];else if(/^shuto\..*win$/.test(k)){const w=J(d[k]);if(w){delete w[6];d[k]=JSON.stringify(w)}}}};
 
